@@ -74,6 +74,30 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;b
 .bn button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:8px 4px;cursor:pointer}
 .bn button.on{color:var(--ok);font-weight:700}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+
+/* Pantalla de bienvenida */
+.welcome-hero{background:linear-gradient(145deg,#2a3d25 0%,#1a2617 100%);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.welcome-hero h2{font-size:28px;margin:0 0 8px}
+.welcome-feats{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.feat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.feat b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.feat span{font-size:13px;color:var(--mut)}
+
+/* Adaptación para PC / escritorio */
+@media (min-width:860px){
+  #app{max-width:1080px}
+  .top{padding:14px 24px}
+  main{padding:24px 24px 48px}
+  .bn{position:sticky;top:68px;bottom:auto;max-width:1080px;border-top:0;border-bottom:1px solid var(--line);padding:6px 16px}
+  .bn button{flex:0 0 auto;padding:10px 18px;font-size:14px;border-radius:8px}
+  .grid-pc{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+  .welcome-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:start}
+  .welcome-feats{grid-template-columns:repeat(3,1fr)}
+  .hero canvas{width:100%;max-width:460px}
+  .paper canvas#ic{width:100%;max-width:460px}
+  .paper canvas#pc{width:100%;max-width:520px}
+  #toast{bottom:28px}
+}
 </style>
 </head>
 <body>
@@ -104,7 +128,6 @@ if(t=='O'){px(c,x+p,y+p,6*p,6*p,'rgba(0,0,0,0.15)');px(c,x+3*p,y+3*p,2*p,2*p,'rg
 if(t=='Y'){px(c,x,y+2*p,s,p*0.8,d);px(c,x,y+6*p,s,p*0.8,d)}
 if(t=='R'){px(c,x,y+p,s,p,'rgba(0,0,0,0.35)');px(c,x,y+6*p,s,p,'rgba(0,0,0,0.35)')}
 c.strokeStyle='rgba(0,0,0,0.4)';c.lineWidth=1;c.strokeRect(x+0.5,y+0.5,s-1,s-1)}
-function swc(it,s){var c=document.createElement('canvas');c.width=c.height=s||28;c.className='ic';c.style.width=c.style.height=(s||28)+'px';c.style.borderWidth='1px';var g=c.getContext('2d');if(it.t)tex(g,it.t,0,0,s||28,5);else{px(g,0,0,s||28,s||28,it.c||'#888');g.strokeStyle='rgba(0,0,0,.4)';g.strokeRect(.5,.5,(s||28)-1,(s||28)-1)}return c}
 var SWL=[];function sw(it){SWL.push(it);return '<canvas class="ic sw" width="28" height="28" data-i="'+(SWL.length-1)+'" style="width:28px;height:28px;border-width:1px"></canvas>'}
 function paintSw(){document.querySelectorAll('canvas.sw').forEach(function(c){var it=SWL[+c.dataset.i],g=c.getContext('2d');if(it.t)tex(g,it.t,0,0,28,5);else{px(g,0,0,28,28,it.c||'#888');g.strokeStyle='rgba(0,0,0,.4)';g.strokeRect(.5,.5,27,27)}})}
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2400)}
@@ -118,7 +141,7 @@ function isPath(u,v){return u>=11&&u<=13&&v>=8&&v<=13}
 var NW=0,B1=0,B2=0,B3=0,NF=0,u0,v0;
 for(u0=0;u0<25;u0++)for(v0=0;v0<20;v0++){if(isW(u0,v0))NW++;var bb=bank(u0,v0);if(bb==1)B1++;if(bb==2)B2++;if(bb==3)B3++;if(isFence(u0,v0))NF++}
 var NB=B1+B2+B3;
-function plan(cv,stage,all,s){var g=cv.getContext('2d'),u,v;s=s||11;
+function plan(cv,stage,all,s){if(!cv)return;var g=cv.getContext('2d'),u,v;s=s||11;
 for(u=0;u<25;u++)for(v=0;v<20;v++){var f='#86b85a';
 if(u>=6&&u<=18&&v>=1&&v<=7&&(all||stage>=2))f='#d9c3a0';
 if(isW(u,v)){if(!all&&stage==3)f='#6b4a2a';else if(!all&&stage==4)f='#878790';else if(all||stage>=5)f='#5fa8d3'}
@@ -130,7 +153,7 @@ if(!all&&stage==2&&(u==0||u==24)&&(v==0||v==19))f='#ffd54a';
 g.fillStyle=f;g.fillRect(u*s,v*s,s,s);g.strokeStyle='rgba(0,0,0,0.12)';g.strokeRect(u*s+0.5,v*s+0.5,s-1,s-1)}
 g.fillStyle='#4a2f14';g.fillRect(10*s,19*s,s,s);g.fillRect(14*s,19*s,s,s)}
 var PR=['PGGGP','HBABH','FATAF','FBBAH','LTABL','HMMMF','FABTH','HBTAF','LAABL','FMMMH','FTBAF','HATBF','LBABL'],PM={P:'A',G:'A',H:'H',F:'H',L:'H',A:'A',B:'B',T:'T',M:'M'};
-function pathPlan(cv){var g=cv.getContext('2d');PR.forEach(function(r,i){for(var j=0;j<5;j++)tex(g,PM[r[j]],j*20,i*20,20,i*7+j+1)})}
+function pathPlan(cv){if(!cv)return;var g=cv.getContext('2d');PR.forEach(function(r,i){for(var j=0;j<5;j++)tex(g,PM[r[j]],j*20,i*20,20,i*7+j+1)})}
 
 /* ---------- guía A: camino y entrada ---------- */
 var GA=[
@@ -152,7 +175,6 @@ var GB=[
 {t:'El puente',i:'Cruza el canal del frente, justo frente a la entrada. Es de 5 x 5 y los 3 del centro son el paso.',plan:6,tk:['Cubierta: 25 tablas de roble oscuro (5 de ancho x 5 de largo), cubriendo las 2 orillas y los 3 bloques de agua.','Postes del lado del hábitat: en las 2 esquinas de adentro pon 2 troncos desollados uno sobre otro (4 troncos) y 1 linterna encima de cada poste.','Barandas: 4 vallas por lado, en el borde, desde el poste hasta la entrada (8). Deja libres los 3 del centro.'],b:[{n:'Tablas de roble oscuro',q:25,t:'D',nt:'5 x 5'},{n:'Tronco de roble oscuro desollado',q:4,t:'W'},{n:'Valla de roble oscuro',q:8,c:'#4a2f14',nt:'con la entrada Estilo 2 usa 3 por lado'},{n:'Linterna',q:2,c:'#ffd54a'}],med:['Cubierta: 5 x 5 = 25','Paso libre: 3 de ancho','Postes: 2 de 2 bloques + linterna','Barandas: 8 vallas']},
 {t:'La valla exterior',i:'Cierra todo el hábitat con vallas, dejando el hueco de la entrada.',plan:7,tk:['Lado izquierdo: 20 vallas. Lado derecho: 20 vallas.','Lado de atrás: 23 vallas entre las dos esquinas.','Lado de adelante: 9 a la izquierda y 9 a la derecha de la entrada. Total: '+NF+'.','Pon 1 linterna encima de la valla de cada esquina (4).'],b:[{n:'Valla de roble oscuro',q:NF,c:'#4a2f14',nt:'20 + 20 + 23 + 18'},{n:'Linterna',q:4,c:'#ffd54a',nt:'esquinas'}],med:['Perímetro: 86 bloques menos 5 de la entrada','Vallas: '+NF,'Altura: 1 bloque (más la linterna)']},
 {t:'Camino interior',i:'Del puente hasta donde irá el pabellón: 3 de ancho por 6 de largo.',plan:8,tk:['Empieza justo después del puente, en el centro, y sigue hacia atrás 6 filas de 3 bloques.','Mezcla 6 adoquín, 6 ladrillos de piedra y 6 tierra gruesa, 1 de cada uno por fila.','Deja el resto del patio con pasto: ahí irán las gallinas.'],b:[{n:'Adoquín',q:6,t:'A'},{n:'Ladrillos de piedra',q:6,t:'B'},{n:'Tierra gruesa',q:6,t:'T'}],med:['Camino: 3 x 6 = 18 bloques','Altura: 0, al ras del suelo']}];
-
 
 /* ---------- pabellón estilo pagoda: modelo por capas ---------- */
 var PW=15,PD=9,PH=10,PX=[];
@@ -190,7 +212,6 @@ var GC=[
 function newGrid(W,D,H){var X=[],y,z,x;for(y=0;y<H;y++){X[y]=[];for(z=0;z<D;z++){X[y][z]=[];for(x=0;x<W;x++)X[y][z][x]='.'}}return X}
 var MODELS={};
 MODELS.p={name:'Pabellón estilo pagoda',W:PW,D:PD,H:PH,X:PX,N:PN,C:PC,ord:'BTODFYKLEPZM',ground:true,slab:'Z',back:'fila 1 = fondo (valla de atrás)',front:'fila 9 = frente (puente)',T:[['Base de piedra y piso','Borde de ladrillos de piedra y el centro de tierra gruesa.'],['Pilares, pared y nidos','Los 10 pilares empiezan a subir. Pared de atrás, vallas a los lados, nidos de heno y el cofre.'],['Pilares y pared','Segundo tronco de cada pilar y segunda fila de la pared de atrás.'],['Pilares, pared y linternas','Tercer tronco, última fila de la pared y 3 linternas colgando del frente.'],['Vigas','Cuarto tronco y las vigas que unen los pilares. Las 4 linternas de las esquinas se cuelgan al terminar el alero.'],['Alero del techo','Anillo grande de escaleras de pizarra profunda, de 15 x 9.'],['Segundo escalón','Anillo de 13 x 7, un bloque hacia adentro y uno más arriba. Las 4 losas de las esquinas levantan la punta como pagoda.'],['Tercer escalón','Anillo de 11 x 5, otro bloque hacia adentro y arriba.'],['Techo cerrado con musgo','Relleno de 9 x 3 con ladrillos de pizarra profunda y 4 bloques de musgo.'],['Punta del techo','7 losas en fila con un bloque de musgo en el medio.']]};
-/* entrada y camino */
 var EX=newGrid(7,15,10);
 (function(){var E=[['.......','.AAAAA.','.......'],['.......','.BGGGB.','.......'],['.......','.O...O.','.......'],['.......','.OL.LO.','.......'],['.......','.ODDDO.','.......'],['.......','.O...O.','.......'],['.......','DDDDDDD','.......'],['SSSSSSS','SSSSSSS','SSSSSSS'],['.....M.','CC.M...','.....M.'],['.......','C......','.......']],j,i,r,mp={A:'A',B:'B',T:'T',M:'N'};
 E.forEach(function(L,n){for(j=0;j<3;j++)for(i=0;i<7;i++)if(L[j][i]!='.')EX[n][j][i]=L[j][i]});
@@ -202,7 +223,6 @@ MODELS.e={name:'Camino y entrada',W:7,D:15,H:10,X:EX,ground:true,slab:'S',back:'
 N:{A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Tablas de abeto',G:'Portón de abeto',O:'Tronco de roble oscuro',D:'Tablas de roble oscuro',S:'Losa de roble oscuro',L:'Linterna',M:'Alfombra de musgo',C:'Hojas de cerezo',U:'Muro de ladrillos de piedra',F:'Azalea florida',Q:'Caldero con agua',Y:'Fardo de heno',R:'Barril'},
 C:{A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#c8a064',G:'#8a6a3a',O:'#4e341e',D:'#5a3a22',S:'#3a2410',L:'#ffd54a',M:'#5f9a32',C:'#ee9fc2',U:'#aeb0b4',F:'#d96fa4',Q:'#4a4a4a',Y:'#d6b040',R:'#87603a'},
 T:[['Suelo: camino y fila 0','Adoquín en la fila 0 y el camino de 3 de ancho con adoquín, ladrillos, tierra y tablas de abeto.'],['Base de postes, portones y farolas','2 ladrillos de piedra, 3 portones, los muros de las 6 farolas, las azaleas, el caldero, el heno y el barril.'],['Primer tronco y linternas de farola','Primer tronco de cada poste, las 6 linternas sobre los muros y el segundo fardo de heno.'],['Segundo tronco y linternas colgantes','Segundo tronco. Las 2 linternas cuelgan debajo de la viga baja.'],['Tercer tronco y viga baja','La viga baja de 3 tablas marca el techo del paso: quedan 3 bloques libres.'],['Cuarto tronco','Los postes terminan: 5 bloques de alto en total.'],['Viga larga','7 tablas de roble oscuro. Sobresale 1 bloque a cada lado.'],['Tapa de losas','21 losas, 7 de ancho por 3 de fondo.'],['Musgo y hojas','3 alfombras de musgo y 2 hojas de cerezo.'],['Última hoja','1 hoja de cerezo encima de las otras.']]};
-/* hábitat: canal, puente y valla */
 var HX=newGrid(25,20,6);
 (function(){var u,v,pr=['BAT','ATB','TBA','BAT','ATB','TBA'];
 for(v=0;v<20;v++)for(u=0;u<25;u++){if(isW(u,v)){HX[0][v][u]='V';HX[1][v][u]='W'}
@@ -249,11 +269,13 @@ if(V.tab=='bl'){var m={};for(var L=1;L<=M.H;L++){var q=pCounts(M,L);Object.keys(
 h+='<div class="tx">Todo lo que necesitas y en qué capas va.</div><table><tr><th></th><th>Bloque</th><th style="text-align:right">Cant.</th><th>Capas</th></tr>';var tt=0;
 M.ord.split('').forEach(function(t){if(m[t]){if(t!='W')tt+=m[t].q;h+='<tr><td>'+chip(M,t)+'</td><td>'+M.N[t]+'</td><td class="n">'+m[t].q+'</td><td>'+m[t].l.join(', ')+'</td></tr>'}});
 return h+'<tr><td></td><td><b>Total</b></td><td class="n">'+tt+'</td><td></td></tr></table></main>'+bnav()}
-if(V.tab=='3d')h+='<div class="how"><b>Cómo usarlo:</b> mueve la barra para subir capa por capa. La capa con borde amarillo es la que estás construyendo.</div><div class="paper" style="background:#cfe8f7"><canvas id="ic" width="340" height="350"></canvas></div>';
-else h+='<div class="how"><b>Cómo leerlo:</b> es la capa vista desde arriba. Lo pálido ya lo pusiste en la capa de abajo. Cada letra es un bloque de la lista.</div><div class="paper"><canvas id="pc" width="345" height="236"></canvas></div>';
-h+='<div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly-1)">-</button><div style="flex:1;text-align:center"><b id="lbn">Capa '+N+' de '+M.H+'</b><input id="rg" type="range" min="1" max="'+M.H+'" value="'+N+'" oninput="setLy(this.value)" style="width:100%;accent-color:#8bd35f"></div><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly+1)">+</button></div>';
-if(V.tab=='3d')h+='<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bex" class="btn sec2'+(V.ex?' on2':'')+'" style="padding:10px" onclick="togg(\'ex\')">Separar capas</button><button id="bso" class="btn sec2'+(V.solo?' on2':'')+'" style="padding:10px" onclick="togg(\'solo\')">Solo esta capa</button></div>';
-return h+'<div id="linfo">'+pLayerInfo(M,N)+'</div></main>'+bnav()}
+var leftCol='',rightCol='';
+if(V.tab=='3d')leftCol+='<div class="how"><b>Cómo usarlo:</b> mueve la barra para subir capa por capa. La capa con borde amarillo es la que estás construyendo.</div><div class="paper" style="background:#cfe8f7"><canvas id="ic" width="340" height="350"></canvas></div>';
+else leftCol+='<div class="how"><b>Cómo leerlo:</b> es la capa vista desde arriba. Lo pálido ya lo pusiste en la capa de abajo. Cada letra es un bloque de la lista.</div><div class="paper"><canvas id="pc" width="345" height="236"></canvas></div>';
+rightCol+='<div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly-1)">-</button><div style="flex:1;text-align:center"><b id="lbn">Capa '+N+' de '+M.H+'</b><input id="rg" type="range" min="1" max="'+M.H+'" value="'+N+'" oninput="setLy(this.value)" style="width:100%;accent-color:#8bd35f"></div><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly+1)">+</button></div>';
+if(V.tab=='3d')rightCol+='<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bex" class="btn sec2'+(V.ex?' on2':'')+'" style="padding:10px" onclick="togg(\'ex\')">Separar capas</button><button id="bso" class="btn sec2'+(V.solo?' on2':'')+'" style="padding:10px" onclick="togg(\'solo\')">Solo esta capa</button></div>';
+rightCol+='<div id="linfo">'+pLayerInfo(M,N)+'</div>';
+return h+'<div class="grid-pc"><div>'+leftCol+'</div><div>'+rightCol+'</div></div></main>'+bnav()}
 var G={a:{name:'Camino y entrada',sub:'Torii rústico · 5 x 13',steps:GA,ic:['A','B']},b:{name:'Canal, puente y valla',sub:'Hábitat 25 x 20',steps:GB,ic:['V','G']},c:{name:'Pabellón estilo pagoda',sub:'13 x 7 · 10 capas',steps:GC,ic:['W','D']}};
 function agg(g){var m={},o=[];G[g].steps.forEach(function(s){(s.b||[]).forEach(function(it){if(!m[it.n]){m[it.n]={n:it.n,q:0,t:it.t,c:it.c,tool:it.tool};o.push(m[it.n])}if(it.tool)m[it.n].q=1;else m[it.n].q+=it.q})});return o}
 function steps(g){var a=agg(g);return [{t:'Materiales',i:'Consigue estos bloques. Marca cada uno cuando lo tengas.',mat:1,tk:a.map(function(x){return x.n}),b:a}].concat(G[g].steps)}
@@ -305,11 +327,13 @@ c.setLineDash([4,3]);c.strokeStyle='#d32f2f';c.strokeRect(gx+2*cs+1,gy+6*cs+1,3*
 c.fillStyle='#d32f2f';c.textAlign='center';c.font='bold 11px sans-serif';c.fillText('Paso libre',gx+3.5*cs,gy+7*cs+cs/2-7);c.fillText('3 x 3',gx+3.5*cs,gy+7*cs+cs/2+7)}
 
 /* ---------- pantallas ---------- */
-var V={s:'home',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,m:'p',from:'guide'};
+var V={s:'welcome',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,m:'p',from:'guide'};
 function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,0)}
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
-function bnav(){var s=V.s,h=(s=='home'||s=='proj'||s=='guide'||s=='layers'||s=='p3d')?'on':'';return '<div class="bn"><button class="'+h+'" onclick="go(\'home\')">Proyectos</button><button class="'+(s=='mats'?'on':'')+'" onclick="go(\'mats\')">Materiales</button><button class="'+(s=='prog'?'on':'')+'" onclick="go(\'prog\')">Mi progreso</button></div>'}
+function bnav(){var s=V.s,h=(s=='proj'||s=='guide'||s=='layers'||s=='p3d')?'on':'';return '<div class="bn"><button class="'+(s=='welcome'?'on':'')+'" onclick="go(\'welcome\')">Portada</button><button class="'+(s=='home'||h?'on':'')+'" onclick="go(\'home\')">Proyectos</button><button class="'+(s=='mats'?'on':'')+'" onclick="go(\'mats\')">Materiales</button><button class="'+(s=='prog'?'on':'')+'" onclick="go(\'prog\')">Mi progreso</button></div>'}
 function pct(x){return Math.round(x*100)}
+function screenWelcome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
+return hdr('Mis construcciones','Guías visuales para tu mundo')+'<main><div class="welcome-grid"><div class="welcome-hero"><span class="badge">EDICIÓN WEB · OFFLINE</span><h2>Construye sin perderte</h2><p class="tx" style="margin:8px 0 16px">Planos paso a paso, visor 3D por capas y conteo de materiales para levantar tus construcciones bloque por bloque en PC o móvil.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:200px" onclick="go(\'home\')">Entrar a mis proyectos</button><button class="btn sec2" style="flex:1;min-width:180px" onclick="go(\'proj\')">Abrir Hábitat de gallinas</button></div><div class="stats" style="margin-top:16px"><span>1 proyecto activo</span><span>'+tot+' bloques totales</span><span>Progreso: '+pct(p)+'%</span></div></div><div class="card"><div class="hero" style="margin-bottom:10px"><canvas id="wp" width="275" height="220"></canvas></div><b>Hábitat de gallinas (25 x 20)</b><span class="nt" style="margin-top:4px">Camino y entrada · Canal, puente y valla · Pabellón estilo pagoda</span></div></div><div class="welcome-feats"><div class="feat"><b>Visor 3D por capas</b><span>Sube capa por capa, separa niveles o revisa el plano cenital con coordenadas.</span></div><div class="feat"><b>Lista de materiales</b><span>Suma todos los bloques necesarios y marca lo que ya tienes en tu inventario.</span></div><div class="feat"><b>Guardado automático</b><span>Tu avance queda guardado en el navegador para retomarlo cuando quieras.</span></div></div></main>'+bnav()}
 function screenHome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3;
 return hdr('Mis construcciones','Planos paso a paso de tu mundo')+'<main><div class="sec">PROYECTOS</div>'+
 '<div class="card row" onclick="go(\'proj\')"><canvas class="ic" id="h1" width="48" height="48"></canvas><div class="grow"><b>Hábitat de gallinas</b><span>25 x 20 bloques · 3 guías</span><div class="bar"><i style="width:'+pct(p)+'%"></i></div></div><span class="badge">'+pct(p)+'%</span></div>'+
@@ -318,10 +342,10 @@ return hdr('Mis construcciones','Planos paso a paso de tu mundo')+'<main><div cl
 '<button class="btn sec2" onclick="toast(\'Pronto podrás crear tus propios proyectos aquí\')">+ Nuevo proyecto</button></main>'+bnav()}
 function iconDraw(id,t,seed){var e=document.getElementById(id);if(e)tex(e.getContext('2d'),t,0,0,48,seed)}
 function screenProj(){var tot=gTotal('a')+gTotal('b')+gTotal('c');
-var h=hdr('Hábitat de gallinas','25 x 20 bloques','go(\'home\')')+'<main><div class="hero"><canvas id="hp" width="275" height="220"></canvas></div><div class="stats"><span>25 x 20 bloques</span><span>'+tot+' bloques</span><span>3 guías</span></div><div class="sec">VER EN 3D</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'e\',ly:10,tab:\'3d\',from:\'proj\'})">Entrada</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'h\',ly:6,tab:\'3d\',from:\'proj\'})">Canal y valla</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'p\',ly:10,tab:\'3d\',from:\'proj\'})">Pabellón</button></div><div class="sec">GUÍAS</div>';
+var h=hdr('Hábitat de gallinas','25 x 20 bloques','go(\'home\')')+'<main><div class="grid-pc"><div><div class="hero"><canvas id="hp" width="275" height="220"></canvas></div><div class="stats"><span>25 x 20 bloques</span><span>'+tot+' bloques</span><span>3 guías</span></div><div class="sec">VER EN 3D</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'e\',ly:10,tab:\'3d\',from:\'proj\'})">Entrada</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'h\',ly:6,tab:\'3d\',from:\'proj\'})">Canal y valla</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'p\',ly:10,tab:\'3d\',from:\'proj\'})">Pabellón</button></div></div><div><div class="sec" style="margin-top:0">GUÍAS</div>';
 ['a','b','c'].forEach(function(k){var g=G[k],p=gProg(k);
 h+='<div class="card row '+(g.soon?'lock':'')+'" '+(g.soon?'':'onclick="go(\'guide\',{g:\''+k+'\',n:'+(ST.p[k]||0)+'})"')+'><canvas class="ic" id="gi'+k+'" width="48" height="48"></canvas><div class="grow"><b>'+g.name+'</b><span>'+g.sub+(g.soon?'':' · '+steps(k).length+' pasos')+'</span>'+(g.soon?'':'<div class="bar"><i style="width:'+pct(p)+'%"></i></div>')+'</div><span class="badge '+(g.soon?'g':'')+'">'+(g.soon?'Pronto':p>=1?'Listo':pct(p)+'%')+'</span></div>'});
-return h+'</main>'+bnav()}
+return h+'</div></div></main>'+bnav()}
 function screenGuide(){var g=V.g,n=V.n,st=steps(g),s=st[n],N=st.length,h=hdr(G[g].name,'Paso '+(n+1)+' de '+N,'go(\'proj\')')+'<main>';
 h+='<div class="dots">';st.forEach(function(x,i){h+='<button class="'+(stepDone(g,i)?'d ':'')+(i==n?'c':'')+'" onclick="go(\'guide\',{n:'+i+'})">'+(i+1)+'</button>'});h+='</div>';
 h+='<h2>'+s.t+'</h2><div class="bar" style="margin:6px 0 8px"><i style="width:'+((n+1)*100/N)+'%"></i></div><div class="tx">'+s.i+'</div>';
@@ -361,10 +385,11 @@ function markAll(){var g=V.g,s=steps(g)[V.n];s.tk.forEach(function(t,i){ST.c[g+'
 function finish(){ST.p[V.g]=0;save();toast('¡Guía terminada!');go('proj')}
 function resetAll(){if(confirm('¿Seguro que quieres borrar todo tu progreso?')){ST={c:{},p:{}};save();render()}}
 function render(){var s=V.s,h='';SWL=[];if(V.s=='guide'){ST.p[V.g]=V.n;save()}
-h=s=='home'?screenHome():s=='proj'?screenProj():s=='guide'?screenGuide():s=='layers'?screenLayers():s=='p3d'?screenP3d():s=='mats'?screenMats():screenProg();
+h=s=='welcome'?screenWelcome():s=='home'?screenHome():s=='proj'?screenProj():s=='guide'?screenGuide():s=='layers'?screenLayers():s=='p3d'?screenP3d():s=='mats'?screenMats():screenProg();
 document.getElementById('app').innerHTML=h;
 after()}
 function after(){var s=V.s;
+if(s=='welcome'){plan(document.getElementById('wp'),8,true,11)}
 if(s=='home'){iconDraw('h1','B',3);iconDraw('h2','Y',5);iconDraw('h3','R',7)}
 if(s=='proj'){var hp=document.getElementById('hp');plan(hp,8,true,11);iconDraw('gia','B',4);iconDraw('gib','V',6);iconDraw('gic','W',8)}
 if(s=='guide'){var sp=document.getElementById('sp'),st=steps(V.g)[V.n];if(sp){if(st.plan)plan(sp,st.plan,false,11);else pathPlan(sp)}}
