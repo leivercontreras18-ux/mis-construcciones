@@ -112,7 +112,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .steve-av{width:30px;height:30px;border-radius:50%;background:#b7a6fb;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .steve-av svg{width:20px;height:20px;shape-rendering:crispEdges}
 
-/* ---------- Portada (Diseño Mockup) ---------- */
+/* ---------- Barra superior compartida (Portada y Proyectos) ---------- */
 .wc-top{position:sticky;top:0;z-index:10;min-height:60px;background:var(--panel2);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .wc-crumb{display:flex;align-items:center;gap:8px;font-size:13.5px}
 .wc-crumb-mut{color:var(--mut);font-weight:500}
@@ -130,6 +130,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .wc-top-av{width:28px;height:28px;cursor:pointer}
 .wc-top-av svg{width:18px;height:18px}
 
+/* ---------- Vista Portada (screenWelcome) ---------- */
 .wc-main{display:flex;flex-direction:column;gap:18px}
 .wc-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0}
 .wc-grid{display:grid;grid-template-columns:1fr;gap:18px}
@@ -163,6 +164,48 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .wc-feat-d{font-size:12.5px;line-height:1.52;color:var(--mut);margin:0 0 14px}
 .wc-tag{margin-top:auto;align-self:flex-start;background:#212532;border:1px solid var(--line-hi);color:var(--mut);font-size:11px;font-weight:500;padding:4px 9px;border-radius:6px}
 
+/* ---------- Vista Proyectos: Galería 16:10 (screenHome) ---------- */
+.hm-main{padding:16px 16px 96px;display:flex;flex-direction:column;gap:18px}
+.hm-head{display:flex;flex-direction:column;gap:14px}
+.hm-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}
+.hm-title{font-size:24px;font-weight:700;color:#ffffff;margin:0;letter-spacing:-0.02em;line-height:1.15}
+.hm-count-pill{background:#212532;border:1px solid var(--line-hi);color:#cbd0dc;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hm-sub{font-size:13.5px;color:var(--mut);margin:0;line-height:1.5}
+.hm-new-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);color:#ffffff;border:1px solid var(--line-hi);border-radius:9px;padding:10px 15px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;align-self:flex-start;transition:background-color .15s,border-color .15s}
+.hm-new-btn:hover{background:#1f232e;border-color:var(--accent)}
+.hm-new-plus{color:#9d8ffc;font-size:16px;font-weight:600;line-height:1}
+
+.hm-sec-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:2px 0 -4px}
+
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.hm-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s}
+.hm-card:hover{border-color:#3a4258}
+
+.hm-media{position:relative;width:100%;aspect-ratio:16/10;background:#12151d;border-bottom:1px solid var(--line);overflow:hidden}
+.hm-cv{width:100%;height:100%;display:block;object-fit:cover;image-rendering:auto}
+.hm-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s ease,transform .25s ease}
+.hm-img.ok{opacity:1}
+.hm-card:hover .hm-img.ok{transform:scale(1.02)}
+
+.hm-body{padding:18px;display:flex;flex-direction:column;flex:1}
+.hm-badge{align-self:flex-start;background:#242142;border:1px solid #3d366e;color:#afa4ff;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:6px;margin-bottom:10px}
+.hm-badge.done{background:var(--okd);border-color:#23543b;color:var(--ok)}
+.hm-card-title{font-size:18px;font-weight:700;color:#ffffff;margin:0 0 4px;letter-spacing:-0.015em;line-height:1.25}
+.hm-card-specs{font-size:12.5px;color:var(--mut);margin:0 0 16px}
+
+.hm-prog{margin-bottom:18px}
+.hm-prog-txt{font-size:12.5px;color:var(--mut);margin-bottom:7px}
+.hm-prog-txt b{color:#ffffff;font-weight:700}
+.hm-prog-bar{height:7px;background:#252a38;border-radius:999px;overflow:hidden}
+.hm-prog-fill{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s ease}
+
+.hm-btns{display:flex;align-items:center;gap:10px;margin-top:auto}
+.hm-btn-pri{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:#ffffff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s}
+.hm-btn-pri:hover{background:var(--accent-hv)}
+.hm-btn-sec{display:inline-flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--txt);border:1px solid var(--line-hi);border-radius:8px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
+.hm-btn-sec:hover{background:#1d212c;border-color:#454e68}
+
+/* ---------- Adaptación Escritorio (>= 860px) ---------- */
 @media (min-width:860px){
   body{display:block;min-height:100vh}
   .bn{
@@ -198,7 +241,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 
   #app{margin-left:224px;max-width:none;width:calc(100% - 224px)}
   .top{padding:14px 28px;min-height:60px}
-  main{padding:24px 28px 44px;max-width:1240px;width:100%}
+  main{padding:24px 28px 44px;max-width:1260px;width:100%}
 
   .wc-top{padding:0 28px;height:60px}
   .wc-search{display:flex}
@@ -208,6 +251,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
   .wc-hero-title{font-size:34px}
   .wc-feats{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 
+  .hm-main{padding:24px 28px 44px;max-width:1260px;margin:0 auto;gap:20px}
+  .hm-head{flex-direction:row;align-items:center;justify-content:space-between}
+  .hm-title{font-size:28px}
+  .hm-new-btn{align-self:center}
+
   .grid-pc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;align-items:start}
   .hero canvas{width:100%;max-width:520px}
   .paper canvas#ic{width:100%;max-width:520px}
@@ -215,13 +263,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
   #toast{left:calc(224px + (100% - 224px)/2);bottom:24px}
 }
 
-@media (min-width:1100px){
+@media (min-width:1080px){
   .wc-grid{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:20px;align-items:stretch}
+  .hm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 }
 </style>
 </head>
 <body>
-<!-- Avatar pixel-art reutilizable fuera de #app para persistir en cada render() -->
+<!-- Definición reutilizable del avatar pixel-art de Steve -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <g id="steve-face">
@@ -267,7 +316,7 @@ if(t=='C'){for(k=0;k<10;k++)px(c,x+Math.floor(r()*8)*p,y+Math.floor(r()*8)*p,p,p
 if(t=='W'){px(c,x+p,y,p*0.8,s,'rgba(0,0,0,0.3)');px(c,x+4*p,y,p*0.8,s,'rgba(0,0,0,0.25)');px(c,x+6*p,y,p*0.8,s,'rgba(0,0,0,0.3)')}
 if(t=='D'){px(c,x,y+2*p,s,p*0.7,d);px(c,x,y+5*p,s,p*0.7,d)}
 if(t=='O'){px(c,x+p,y+p,6*p,6*p,'rgba(0,0,0,0.15)');px(c,x+3*p,y+3*p,2*p,2*p,'rgba(255,255,255,0.15)')}
-if(t=='Y'){px(c,x,y+2*p,s,p*0.8,d);px(c,x+0,y+6*p,s,p*0.8,d)}
+if(t=='Y'){px(c,x,y+2*p,s,p*0.8,d);px(c,x,y+6*p,s,p*0.8,d)}
 if(t=='R'){px(c,x,y+p,s,p,'rgba(0,0,0,0.35)');px(c,x,y+6*p,s,p,'rgba(0,0,0,0.35)')}
 c.strokeStyle='rgba(0,0,0,0.4)';c.lineWidth=1;c.strokeRect(x+0.5,y+0.5,s-1,s-1)}
 var SWL=[];function sw(it){SWL.push(it);return '<canvas class="ic sw" width="28" height="28" data-i="'+(SWL.length-1)+'" style="width:28px;height:28px;border-width:1px"></canvas>'}
@@ -352,6 +401,8 @@ var GC=[
 {t:'Vigas y linternas',i:'Aquí termina la estructura de madera.',v3:5,tk:['Cuarto tronco: sube 1 tronco más en cada uno de los 10 pilares ('+cO5+').','Vigas: entre los pilares, arriba del frente, del fondo y de los dos lados, pon tablas de roble oscuro ('+cD5+').','Linternas del frente: cuelga '+cL4+' linternas debajo de la viga del frente, en las columnas 3, 6 y 9.'],b:pitems([5],'OD').concat(pitems([4],'L')),med:['Pilares: 4 bloques de alto','Vigas: '+cD5+' tablas, a 5 bloques del suelo','Linternas del frente: '+cL4]},
 {t:'Techo: aleros',i:'El techo de pagoda con tejas de pizarra profunda. Las escaleras van con la parte alta hacia adentro.',v3:6,tk:['Alero (capa 6): rodea todo con escaleras, 1 bloque afuera de los pilares: un rectángulo de 15 x 9 ('+cE6+' escaleras).','Segundo anillo (capa 7): 13 x 7, 1 bloque hacia adentro y 1 más arriba ('+cE7+' escaleras).','Puntas de pagoda: pon 1 losa encima de cada esquina del alero ('+cZ7+' losas) para que se levanten.','Linternas de las esquinas: cuelga '+cL5+' linternas debajo de las 4 esquinas del alero.'],b:pitems([6,7],'EZ').concat(pitems([5],'L')),med:['Alero: 15 x 9 bloques','Segundo anillo: 13 x 7','Linternas de esquina: '+cL5]},
 {t:'Techo: parte alta',i:'Cierra el techo y ponle el musgo.',v3:8,tk:['Tercer anillo (capa 8): 11 x 5, otro bloque hacia adentro y arriba ('+cE8+' escaleras).','Tapa (capa 9): rellena el centro de 9 x 3 con ladrillos de pizarra profunda ('+cP9+') y mezcla '+cM9+' bloques de musgo.','Punta (capa 10): pon '+cZ10+' losas en fila al centro y 1 bloque de musgo en el medio.'],b:pitems([8,9,10],'EPZM'),med:['Tercer anillo: 11 x 5','Tapa: 9 x 3','Punta: 7 de largo','Alto total: 10 capas']}];
+
+/* ---------- modelos 3D ---------- */
 function newGrid(W,D,H){var X=[],y,z,x;for(y=0;y<H;y++){X[y]=[];for(z=0;z<D;z++){X[y][z]=[];for(x=0;x<W;x++)X[y][z][x]='.'}}return X}
 var MODELS={};
 MODELS.p={name:'Pabellón estilo pagoda',W:PW,D:PD,H:PH,X:PX,N:PN,C:PC,ord:'BTODFYKLEPZM',ground:true,slab:'Z',back:'fila 1 = fondo (valla de atrás)',front:'fila 9 = frente (puente)',T:[['Base de piedra y piso','Borde de ladrillos de piedra y el centro de tierra gruesa.'],['Pilares, pared y nidos','Los 10 pilares empiezan a subir. Pared de atrás, vallas a los lados, nidos de heno y el cofre.'],['Pilares y pared','Segundo tronco de cada pilar y segunda fila de la pared de atrás.'],['Pilares, pared y linternas','Tercer tronco, última fila de la pared y 3 linternas colgando del frente.'],['Vigas','Cuarto tronco y las vigas que unen los pilares. Las 4 linternas de las esquinas se cuelgan al terminar el alero.'],['Alero del techo','Anillo grande de escaleras de pizarra profunda, de 15 x 9.'],['Segundo escalón','Anillo de 13 x 7, un bloque hacia adentro y uno más arriba. Las 4 losas de las esquinas levantan la punta como pagoda.'],['Tercer escalón','Anillo de 11 x 5, otro bloque hacia adentro y arriba.'],['Techo cerrado con musgo','Relleno de 9 x 3 con ladrillos de pizarra profunda y 4 bloques de musgo.'],['Punta del techo','7 losas en fila con un bloque de musgo en el medio.']]};
@@ -380,6 +431,8 @@ C:{V:'#878790',W:'#3f76e4',G:'#9fb08f',D:'#5a3a22',A:'#9aa0a6',B:'#bfc1c4',T:'#8
 T:[['Fondo del canal','Grava en todo el fondo del canal en forma de U.'],['Agua del canal','El agua llena el canal. Se pone con el cubo.'],['Superficie: orillas, puente y camino','Orillas de piedra musgosa, el puente de 5 x 5, el camino interior, los nenúfares y el bambú.'],['Vallas, barandas y primer tronco','La valla de todo el hábitat, las barandas del puente y el primer tronco de los 2 postes.'],['Segundo tronco y linternas de esquina','Segundo tronco de los postes del puente y 1 linterna sobre la valla de cada esquina.'],['Linternas del puente','1 linterna encima de cada poste del puente.']]};
 (function(){for(var k in MODELS){var M=MODELS[k];M.V=[];for(var y=0;y<M.H;y++)for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++)if(M.X[y][z][x]!='.')M.V.push({x:x,y:y,z:z,t:M.X[y][z][x]})}})();
 [1,1,6,8,5,10,3,3].forEach(function(n,i){GA[i].v3=n});[1,1,3,3,6,5,3].forEach(function(n,i){GB[i].v3=n});
+
+/* ---------- visor 3D y planos cenitales ---------- */
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return 'rgb('+Math.round(r*f)+','+Math.round(g*f)+','+Math.round(b*f)+')'}
 function lum(hex){var n=parseInt(hex.slice(1),16);return (((n>>16)&255)*0.3+((n>>8)&255)*0.59+(n&255)*0.11)}
 function rotCoord(x,z,W,D,rot){
@@ -454,6 +507,8 @@ if(V.tab=='3d'){
 }
 rightCol+='</div><div class="card" id="linfo">'+pLayerInfo(M,N)+'</div>';
 return h+'<div class="grid-pc"><div>'+leftCol+'</div><div>'+rightCol+'</div></div></main>'+bnav()}
+
+/* ---------- progreso y agregación de guías ---------- */
 var G={a:{name:'Camino y entrada',sub:'Torii rústico · 7 x 15 (paso 5 x 13)',steps:GA,ic:['A','B']},b:{name:'Canal, puente y valla',sub:'Hábitat 25 x 20',steps:GB,ic:['V','G']},c:{name:'Pabellón estilo pagoda',sub:'15 x 9 con aleros · 10 capas',steps:GC,ic:['W','D']}};
 function agg(g){var m={},o=[];G[g].steps.forEach(function(s){(s.b||[]).forEach(function(it){if(!m[it.n]){m[it.n]={n:it.n,q:0,t:it.t,c:it.c,tool:it.tool};o.push(m[it.n])}if(it.tool)m[it.n].q=1;else m[it.n].q+=it.q})});return o}
 function steps(g){var a=agg(g);return [{t:'Materiales',i:'Consigue estos bloques (las herramientas no suman al total). Marca cada uno cuando lo tengas.',mat:1,tk:a.map(function(x){return x.n}),b:a}].concat(G[g].steps)}
@@ -504,7 +559,7 @@ br(1,5,'Poste: 5');br(6,6,'Viga larga');br(7,7,'Tapa 7 x 3');br(8,9,'Hojas');
 c.setLineDash([4,3]);c.strokeStyle='#d32f2f';c.strokeRect(gx+2*cs+1,gy+6*cs+1,3*cs-2,3*cs-2);c.setLineDash([]);
 c.fillStyle='#d32f2f';c.textAlign='center';c.font='bold 11px sans-serif';c.fillText('Paso libre',gx+3.5*cs,gy+7*cs+cs/2-7);c.fillText('3 x 3',gx+3.5*cs,gy+7*cs+cs/2+7)}
 
-/* ---------- pantallas y navegación ---------- */
+/* ---------- navegación y barra lateral ---------- */
 var V={s:'welcome',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,rot:0,m:'p',from:'guide'};
 function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,0)}
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
@@ -517,9 +572,11 @@ function wcSearch(e,el){
   if(q.indexOf('pabell')>=0||q.indexOf('pagoda')>=0)go('p3d',{m:'p',ly:10,tab:'3d',rot:0,from:'proj'});
   else if(q.indexOf('canal')>=0||q.indexOf('puente')>=0||q.indexOf('valla')>=0)go('p3d',{m:'h',ly:6,tab:'3d',rot:0,from:'proj'});
   else if(q.indexOf('entrada')>=0||q.indexOf('camino')>=0||q.indexOf('torii')>=0)go('p3d',{m:'e',ly:10,tab:'3d',rot:0,from:'proj'});
+  else if(q.indexOf('gallina')>=0)go('proj');
+  else if(q.indexOf('vaca')>=0||q.indexOf('cerdo')>=0||q.indexOf('oveja')>=0){go('home');toast('Proyecto visible en tu biblioteca')}
   else if(q.indexOf('mat')>=0||q.indexOf('inv')>=0||q.indexOf('bloque')>=0)go('mats');
   else if(q.indexOf('prog')>=0||q.indexOf('avance')>=0)go('prog');
-  else go('proj');
+  else go('home');
 }
 
 function bnav(){
@@ -558,6 +615,7 @@ function bnav(){
   +'</nav>';
 }
 
+/* ---------- pantalla: Portada ---------- */
 function screenWelcome(){
   var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
   return '<header class="wc-top">'
@@ -579,7 +637,6 @@ function screenWelcome(){
     +'</header>'
     +'<main class="wc-main">'
       +'<div class="wc-grid">'
-        /* HERO CARD */
         +'<section class="wc-card wc-hero">'
           +'<div class="wc-hero-copy">'
             +'<h1 class="wc-hero-title">Construye sin<br>perderte</h1>'
@@ -643,7 +700,6 @@ function screenWelcome(){
           +'</div>'
         +'</section>'
 
-        /* ESTADO DEL ENTORNO */
         +'<aside class="wc-card wc-env">'
           +'<div>'
             +'<h2 class="wc-env-hd">Estado del entorno</h2>'
@@ -666,7 +722,6 @@ function screenWelcome(){
         +'</aside>'
       +'</div>'
 
-      /* 3 TARJETAS INFERIORES */
       +'<section class="wc-feats">'
         +'<article class="wc-card wc-feat" onclick="go(\'home\')">'
           +'<div class="wc-feat-ill" aria-hidden="true">'
@@ -687,7 +742,7 @@ function screenWelcome(){
           +'</div>'
           +'<h3 class="wc-feat-t">1. Elegir plano</h3>'
           +'<p class="wc-feat-d">Abre tus esquemas locales y sigue las guías paso a paso desde tu galería.</p>'
-          +'<span class="wc-tag">3 esquemas 3D listos</span>'
+          +'<span class="wc-tag">3 construcciones activas</span>'
         +'</article>'
 
         +'<article class="wc-card wc-feat" onclick="go(\'p3d\',{m:\'p\',ly:6,tab:\'3d\',rot:0,from:\'proj\'})">'
@@ -737,12 +792,218 @@ function screenWelcome(){
     +'</main>'+bnav();
 }
 
-function screenHome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3;
-return hdr('Proyectos','Planos paso a paso de tu mundo')+'<main><div class="sec">PROYECTOS</div>'+
-'<div class="card row" onclick="go(\'proj\')"><canvas class="ic" id="h1" width="48" height="48"></canvas><div class="grow"><b>Hábitat de gallinas</b><span>25 x 20 bloques · 3 guías</span><div class="bar"><i style="width:'+pct(p)+'%"></i></div></div><span class="badge">'+pct(p)+'%</span></div>'+
-'<div class="card row lock"><canvas class="ic" id="h2" width="48" height="48"></canvas><div class="grow"><b>Corral de vacas</b><span>Después de las gallinas</span></div><span class="badge g">Pronto</span></div>'+
-'<div class="card row lock"><canvas class="ic" id="h3" width="48" height="48"></canvas><div class="grow"><b>Corral de cerdos y ovejas</b><span>Después de las gallinas</span></div><span class="badge g">Pronto</span></div>'+
-'<button class="btn sec2" onclick="toast(\'Pronto podrás crear tus propios proyectos aquí\')">+ Nuevo proyecto</button></main>'+bnav()}
+/* ---------- escenas 3D de respaldo y pantalla: Proyectos ---------- */
+function drawMcScene(id,kind){
+  var cv=document.getElementById(id);if(!cv)return;
+  var c=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var sky=c.createLinearGradient(0,0,0,90);
+  sky.addColorStop(0,'#74abff');sky.addColorStop(1,'#b8d8ff');
+  c.fillStyle=sky;c.fillRect(0,0,W,95);
+  px(c,0,66,W,H-66,'#5c9338');
+
+  var ox=200,oy=78,hw=12,hh=6,vh=9.5;
+  function P(x,z,y){return [(x-z)*hw+ox,(x+z)*hh-y*vh+oy]}
+  function poly(pts,f,st){
+    c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+    for(var i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+    c.closePath();c.fillStyle=f;c.fill();
+    if(st){c.strokeStyle=st;c.lineWidth=0.6;c.stroke()}
+  }
+  function box(x,z,y,w,d,h,colHex,noLine){
+    var st=noLine?null:'rgba(0,0,0,0.22)';
+    poly([P(x,z+d,y),P(x+w,z+d,y),P(x+w,z+d,y+h),P(x,z+d,y+h)],shade(colHex,0.78),st);
+    poly([P(x+w,z,y),P(x+w,z+d,y),P(x+w,z+d,y+h),P(x+w,z,y+h)],shade(colHex,0.62),st);
+    poly([P(x,z,y+h),P(x+w,z,y+h),P(x+w,z+d,y+h),P(x,z+d,y+h)],colHex,st);
+  }
+
+  /* Plataforma de pradera y árboles de fondo */
+  box(-2.5,-2.5,-0.5,19,19,0.5,'#6ba343',true);
+  [[-2.2,1],[-2.2,6.5],[-2.2,11.5],[1.5,-2.2],[7.5,-2.2],[12.5,-2.2]].forEach(function(t){
+    box(t[0],t[1],0,0.9,0.9,2,'#5c3d22');
+    box(t[0]-0.9,t[1]-0.9,2,2.7,2.7,1.8,'#3f782c');
+    box(t[0]-0.4,t[1]-0.4,3.8,1.7,1.7,1,'#4b8b35');
+  });
+
+  if(kind=='gallinas'){
+    box(0.8,0.8,-0.08,12.4,12.4,0.12,'#72ad47');
+    box(2,5,-0.3,2,6,0.34,'#3d7ee3');
+    box(10,5,-0.3,2,6,0.34,'#3d7ee3');
+    box(4,9,-0.3,6,2,0.34,'#3d7ee3');
+    box(5.5,8.5,0,3,3,0.35,'#7a5430');
+    /* Pabellón pagoda */
+    box(3.5,1.5,0,7,4,0.4,'#9fa3ad');
+    [[4,2],[9.5,2],[4,4.8],[9.5,4.8]].forEach(function(p){box(p[0],p[1],0.4,0.6,0.6,2.5,'#4d331d')});
+    box(3,1,2.9,8,5,0.55,'#555c69');
+    box(4,1.7,3.45,6,3.6,0.55,'#626a78');
+    box(5,2.4,4,4,2.2,0.5,'#484e59');
+    /* Valla y Torii */
+    box(0.5,0.5,0,13,0.3,0.9,'#6e4927');
+    box(0.5,0.5,0,0.3,13,0.9,'#6e4927');
+    box(13.2,0.5,0,0.3,13,0.9,'#6e4927');
+    box(0.5,13.2,0,4.8,0.3,0.9,'#6e4927');
+    box(8.7,13.2,0,4.8,0.3,0.9,'#6e4927');
+    box(5.3,13,0,0.6,0.6,3.4,'#4a301a');
+    box(8.1,13,0,0.6,0.6,3.4,'#4a301a');
+    box(4.6,12.8,3.4,4.8,1,0.5,'#3b2412');
+    /* Gallinas */
+    [[2.4,11.3],[10.8,11.5],[7,6.6],[2.8,3.6]].forEach(function(m){
+      box(m[0],m[1],0,0.7,0.9,0.7,'#f3f4f6');
+      box(m[0]+0.1,m[1]+0.7,0.5,0.5,0.4,0.5,'#ffffff');
+      box(m[0]+0.2,m[1]+1.1,0.6,0.3,0.2,0.2,'#eab308',true);
+    });
+  }else if(kind=='vacas'){
+    box(0.8,0.8,-0.08,12.4,12.4,0.12,'#758f43');
+    box(3,5,-0.06,8,7,0.12,'#8a6743');
+    /* Establo y heno */
+    box(2,1.5,0,9.5,4.5,3.1,'#8c663b');
+    box(2.5,2,0,8.5,4.2,2.7,'#5e4326');
+    box(3,2.3,0,1.5,1.5,1.6,'#d9b23f');
+    box(4.6,2.3,0,1.5,1.5,1,'#d9b23f');
+    box(9.4,4.2,0,1.2,1.2,0.9,'#4b5563');
+    box(9.5,4.3,0.9,1,1,0.1,'#3b82f6',true);
+    box(1.5,1,3.1,10.5,5.5,0.55,'#a87e4b');
+    box(2.2,1.6,3.65,9.1,4.3,0.55,'#b68b56');
+    box(3,2.2,4.2,7.5,3.1,0.5,'#c29760');
+    /* Comedero y cercado */
+    box(1.5,6.8,0,2,4,2.1,'#7c5832');
+    box(1.2,6.5,2.1,2.6,4.6,0.4,'#a87e4b');
+    box(0.8,0.8,0,12.4,0.3,0.9,'#967042');
+    box(0.8,0.8,0,0.3,12.4,0.9,'#967042');
+    box(12.9,0.8,0,0.3,12.4,0.9,'#967042');
+    box(0.8,12.9,0,12.4,0.3,0.9,'#967042');
+    /* Vacas */
+    [[5.2,7.5],[8.2,8.8],[6.4,10.3]].forEach(function(m){
+      box(m[0],m[1],0,1.1,1.7,1.1,'#4d3423');
+      box(m[0]+0.2,m[1]+0.4,1.1,0.7,0.6,0.08,'#e5e7eb',true);
+      box(m[0]+0.15,m[1]+1.5,0.5,0.8,0.6,0.8,'#5c3f2b');
+    });
+  }else{
+    /* Doble corral: cerdos y ovejas */
+    box(0.8,0.8,-0.08,6,12.4,0.12,'#785334');
+    box(2,4,-0.06,3.8,7,0.12,'#5e3e24');
+    box(6.8,0.8,-0.08,6.4,12.4,0.12,'#6da844');
+    /* Cobertizo y barril */
+    box(4.5,1.2,0,5.5,3.5,2.3,'#7a5530');
+    box(4,0.9,2.3,6.5,4.2,0.5,'#ad834e');
+    box(4.6,1.4,2.8,5.3,3.2,0.5,'#bc915a');
+    box(8.3,2,0,1.1,1.1,1.1,'#87603a');
+    /* Cercado perimetral y división */
+    box(0.8,0.8,0,12.4,0.3,0.9,'#967042');
+    box(0.8,0.8,0,0.3,12.4,0.9,'#967042');
+    box(12.9,0.8,0,0.3,12.4,0.9,'#967042');
+    box(0.8,12.9,0,12.4,0.3,0.9,'#967042');
+    box(6.7,1.1,0,0.3,11.8,0.9,'#967042');
+    /* Cerdos */
+    [[2.2,5.5],[3.8,8.2],[2.1,10.2]].forEach(function(m){
+      box(m[0],m[1],0,1,1.5,0.9,'#f299bf');
+      box(m[0]+0.1,m[1]+1.3,0.3,0.8,0.5,0.7,'#f7accb');
+    });
+    /* Ovejas */
+    [[8.2,5.4],[10.4,6.8],[8.4,9.4],[10.5,10.1]].forEach(function(m){
+      box(m[0],m[1],0,1.1,1.6,1.1,'#f3f4f6');
+      box(m[0]+0.2,m[1]+1.4,0.4,0.7,0.5,0.65,'#d6b39c');
+    });
+  }
+}
+
+function screenHome(){
+  var pa=gProg('a'),pb=gProg('b'),pc=gProg('c'),p=(pa+pb+pc)/3;
+  var tot=gTotal('a')+gTotal('b')+gTotal('c');
+  var curG=pa<1?'a':(pb<1?'b':'c'),curN=ST.p[curG]||0;
+
+  var cards=[
+    {
+      id:'gallinas',
+      title:'Hábitat de gallinas',
+      img:'gallinas.png',
+      specs:'25 × 20 · 3 guías · '+tot+' bloques',
+      pct:pct(p),
+      open:"go('proj')",
+      guide:"event.stopPropagation();go('guide',{g:'"+curG+"',n:"+curN+"})",
+      v3d:"event.stopPropagation();go('p3d',{m:'p',ly:10,tab:'3d',rot:0,from:'proj'})"
+    },
+    {
+      id:'vacas',
+      title:'Corral de vacas',
+      img:'vacas.png',
+      specs:'22 × 18 · 2 guías · 480 bloques',
+      pct:0,
+      open:"toast('Corral de vacas: listo para cargar sus pasos y capas')",
+      guide:"event.stopPropagation();toast('Guía de Corral de vacas en preparación')",
+      v3d:"event.stopPropagation();toast('Modelo 3D de Corral de vacas en preparación')"
+    },
+    {
+      id:'cerdos',
+      title:'Corral de cerdos y ovejas',
+      img:'cerdos.png',
+      specs:'24 × 18 · 2 guías · 530 bloques',
+      pct:0,
+      open:"toast('Corral de cerdos y ovejas: listo para cargar sus pasos y capas')",
+      guide:"event.stopPropagation();toast('Guía de Corral de cerdos y ovejas en preparación')",
+      v3d:"event.stopPropagation();toast('Modelo 3D de Corral de cerdos y ovejas en preparación')"
+    }
+  ];
+
+  var h='<header class="wc-top">'
+      +'<div class="wc-crumb"><span class="wc-crumb-mut">Proyectos</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">Biblioteca de planos</span></div>'
+      +'<div class="wc-actions">'
+        +'<label class="wc-search">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+          +'<input type="text" placeholder="Buscar planos, bloques, capas..." onkeydown="wcSearch(event,this)">'
+        +'</label>'
+        +'<button class="wc-icbtn" type="button" aria-label="Resumen" onclick="toast(\'3 construcciones activas en tu biblioteca local\')">'
+          +'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+        +'</button>'
+        +'<div class="wc-sync">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>'
+          +'3 activos · Local'
+        +'</div>'
+        +'<div class="steve-av wc-top-av" onclick="go(\'prog\')" title="Mi progreso"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
+      +'</div>'
+    +'</header>'
+    +'<main class="hm-main">'
+      +'<section class="hm-head">'
+        +'<div>'
+          +'<div class="hm-title-row">'
+            +'<h1 class="hm-title">Proyectos</h1>'
+            +'<span class="hm-count-pill">3 activos</span>'
+          +'</div>'
+          +'<p class="hm-sub">Planos paso a paso, desglose por capas y modelos 3D guardados localmente en tu mundo.</p>'
+        +'</div>'
+        +'<button type="button" class="hm-new-btn" onclick="toast(\'Pronto podrás crear tus propios proyectos aquí\')">'
+          +'<span class="hm-new-plus">+</span>Nuevo proyecto'
+        +'</button>'
+      +'</section>'
+      +'<div class="hm-sec-lbl">Construcciones activas</div>'
+      +'<section class="hm-grid">';
+
+  cards.forEach(function(c){
+    var done=c.pct>=100;
+    h+='<article class="hm-card" onclick="'+c.open+'">'
+        +'<div class="hm-media">'
+          +'<canvas class="hm-cv" id="hm-cv-'+c.id+'" width="400" height="250"></canvas>'
+          +'<img class="hm-img" src="'+c.img+'" alt="'+c.title+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">'
+        +'</div>'
+        +'<div class="hm-body">'
+          +'<span class="hm-badge'+(done?' done':'')+'">'+(done?'Completado':'En construcción')+'</span>'
+          +'<h2 class="hm-card-title">'+c.title+'</h2>'
+          +'<p class="hm-card-specs">'+c.specs+'</p>'
+          +'<div class="hm-prog">'
+            +'<div class="hm-prog-txt">Progreso: <b>'+c.pct+'%</b></div>'
+            +'<div class="hm-prog-bar"><i class="hm-prog-fill" style="width:'+c.pct+'%"></i></div>'
+          +'</div>'
+          +'<div class="hm-btns">'
+            +'<button type="button" class="hm-btn-pri" onclick="'+c.guide+'">Continuar guía <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>'
+            +'<button type="button" class="hm-btn-sec" onclick="'+c.v3d+'">Ver 3D</button>'
+          +'</div>'
+        +'</div>'
+      +'</article>';
+  });
+
+  return h+'</section></main>'+bnav();
+}
+
+/* ---------- pantallas internas: Proyecto, Guía, Capas, Materiales y Progreso ---------- */
 function iconDraw(id,t,seed){var e=document.getElementById(id);if(e)tex(e.getContext('2d'),t,0,0,48,seed)}
 function screenProj(){var tot=gTotal('a')+gTotal('b')+gTotal('c');
 var h=hdr('Hábitat de gallinas','25 x 20 bloques','go(\'home\')')+'<main><div class="grid-pc"><div><div class="hero"><canvas id="hp" width="275" height="220"></canvas></div><div class="stats"><span>25 x 20 bloques</span><span>'+tot+' bloques</span><span>3 guías</span></div><div class="sec">VER EN 3D</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sec2" style="flex:1;padding:11px 4px;font-size:13px" onclick="go(\'p3d\',{m:\'e\',ly:10,tab:\'3d\',rot:0,from:\'proj\'})">Entrada</button><button class="btn sec2" style="flex:1;padding:11px 4px;font-size:13px" onclick="go(\'p3d\',{m:\'h\',ly:6,tab:\'3d\',rot:0,from:\'proj\'})">Canal y valla</button><button class="btn sec2" style="flex:1;padding:11px 4px;font-size:13px" onclick="go(\'p3d\',{m:\'p\',ly:10,tab:\'3d\',rot:0,from:\'proj\'})">Pabellón</button></div></div><div><div class="sec" style="margin-top:0">GUÍAS</div>';
@@ -784,6 +1045,8 @@ o.forEach(function(x,i){if(!x.tool)tot+=x.q;var k='m:'+x.n;if(ck(k))have++;h+='<
 return h+'<div class="tot">Total: '+tot+' bloques · Tienes '+have+' de '+o.length+' materiales</div></div></main>'+bnav()}
 function screenProg(){var h=hdr('Mi progreso','Lo que ya construiste')+'<main>';['a','b','c'].forEach(function(k){var p=gProg(k);h+='<div class="card"><b>'+G[k].name+'</b><div class="bar"><i style="width:'+pct(p)+'%"></i></div><span class="nt" style="margin-top:6px">'+pct(p)+'% · '+steps(k).length+' pasos</span></div>'});
 return h+'<button class="btn sec2" style="margin-top:20px" onclick="resetAll()">Borrar todo mi progreso</button></main>'+bnav()}
+
+/* ---------- acciones y ciclo de renderizado ---------- */
 function tick(k){ST.c[k]=!ST.c[k];save();var y=window.scrollY;render();window.scrollTo(0,y)}
 function markAll(){var g=V.g,s=steps(g)[V.n];s.tk.forEach(function(t,i){ST.c[g+':'+V.n+':'+i]=true});save();render()}
 function finish(){ST.p[V.g]=0;save();toast('¡Guía terminada!');go('proj')}
@@ -793,7 +1056,7 @@ h=s=='welcome'?screenWelcome():s=='home'?screenHome():s=='proj'?screenProj():s==
 document.getElementById('app').innerHTML=h;
 after()}
 function after(){var s=V.s;
-if(s=='home'){iconDraw('h1','B',3);iconDraw('h2','Y',5);iconDraw('h3','R',7)}
+if(s=='home'){drawMcScene('hm-cv-gallinas','gallinas');drawMcScene('hm-cv-vacas','vacas');drawMcScene('hm-cv-cerdos','cerdos')}
 if(s=='proj'){var hp=document.getElementById('hp');plan(hp,8,true,11);iconDraw('gia','B',4);iconDraw('gib','V',6);iconDraw('gic','W',8)}
 if(s=='guide'){var sp=document.getElementById('sp'),st=steps(V.g)[V.n];if(sp){if(st.plan)plan(sp,st.plan,false,11);else pathPlan(sp)}}
 if(s=='layers'){var lc=document.getElementById('lc'),fc=document.getElementById('fc');if(lc)drawLayer(lc,V.ly);if(fc)drawFront(fc);document.querySelectorAll('canvas.ls').forEach(function(c){topc(c.getContext('2d'),c.dataset.t,0,0,28,3)})}
