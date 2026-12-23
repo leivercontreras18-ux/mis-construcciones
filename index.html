@@ -396,8 +396,38 @@ function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
 function bnav(){var s=V.s,h=(s=='proj'||s=='guide'||s=='layers'||s=='p3d')?'on':'';return '<nav class="bn"><div class="profile-box"><div class="avatar">MC</div><div class="grow"><b>Launcher</b><span>Modo local · PWA</span></div></div><button class="'+(s=='welcome'?'on':'')+'" onclick="go(\'welcome\')">Portada</button><button class="'+(s=='home'||h?'on':'')+'" onclick="go(\'home\')">Proyectos</button><button class="'+(s=='mats'?'on':'')+'" onclick="go(\'mats\')">Materiales</button><button class="'+(s=='prog'?'on':'')+'" onclick="go(\'prog\')">Mi progreso</button></nav>'}
 function pct(x){return Math.round(x*100)}
-function screenWelcome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
-return hdr('Mis construcciones','Launcher de planos y visor 3D')+'<main><div class="welcome-grid"><div class="launcher-hero"><span class="badge">EDICIÓN WEB · OFFLINE</span><h2>Construye sin perderte</h2><p class="tx" style="margin:8px 0 16px">Planos paso a paso, visor 3D por capas con 4 ángulos y conteo de materiales para levantar tus construcciones bloque por bloque en PC o móvil.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:200px" onclick="go(\'home\')">Entrar a mis proyectos</button><button class="btn sec2" style="flex:1;min-width:180px" onclick="go(\'proj\')">Abrir Hábitat de gallinas</button></div><div class="stats" style="margin-top:16px"><span>1 proyecto activo</span><span>'+tot+' bloques</span><span>Progreso: '+pct(p)+'%</span></div></div><div class="card"><div class="hero" style="margin-bottom:10px"><canvas id="wp" width="275" height="220"></canvas></div><b>Hábitat de gallinas (25 x 20)</b><span class="nt" style="margin-top:4px">Camino y entrada · Canal, puente y valla · Pabellón estilo pagoda</span></div></div><div class="launcher-feats"><div class="feat"><b>Visor 3D por capas</b><span>Gira en 4 ángulos, separa niveles o revisa el plano cenital con coordenadas.</span></div><div class="feat"><b>Lista de materiales</b><span>Suma todos los bloques colocables y marca lo que ya tienes en tu inventario.</span></div><div class="feat"><b>Guardado automático</b><span>Tu avance queda guardado en el navegador para retomarlo cuando quieras.</span></div></div></main>'+bnav()}
+function screenWelcome(){
+  var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
+  return hdr('Mis construcciones','Launcher de planos y visor 3D')
+    +'<main><div class="welcome-grid">'
+      +'<div class="launcher-hero">'
+        +'<span class="badge">EDICIÓN WEB · OFFLINE</span>'
+        +'<h2>Construye sin perderte</h2>'
+        +'<p class="tx" style="margin:8px 0 18px">Espacio de trabajo para revisar planos por capas, rotar modelos en 4 ángulos y llevar el control de materiales sin depender de conexión.</p>'
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
+          +'<button class="btn" style="max-width:260px" onclick="go(\'home\')">Entrar a mis proyectos</button>'
+        +'</div>'
+        +'<div class="stats" style="margin-top:18px">'
+          +'<span>1 proyecto activo</span>'
+          +'<span>'+tot+' bloques totales</span>'
+          +'<span>Avance global: '+pct(p)+'%</span>'
+        +'</div>'
+      +'</div>'
+      +'<div class="card">'
+        +'<div class="sec" style="margin-top:0">ESTADO DEL ENTORNO</div>'
+        +'<div class="bl"><span class="grow">Modo</span><b>Local · PWA</b></div>'
+        +'<div class="bl"><span class="grow">Persistencia</span><b>localStorage</b></div>'
+        +'<div class="bl"><span class="grow">Visor</span><b>4 ángulos (0°–270°)</b></div>'
+        +'<div class="tx" style="margin:12px 0 0;font-size:13px">Las construcciones y sus planos viven en la pestaña <b>Proyectos</b>; aquí solo se resume el estado del taller.</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="launcher-feats">'
+      +'<div class="feat"><b>1. Elegir plano</b><span>Abre un proyecto y entra directo a su guía o visor.</span></div>'
+      +'<div class="feat"><b>2. Revisar capas</b><span>Alterna entre 3D por capas, plano cenital y desglose.</span></div>'
+      +'<div class="feat"><b>3. Marcar inventario</b><span>Suma bloques colocables y guarda tu avance al instante.</span></div>'
+    +'</div>'
+    +'</main>'+bnav()
+}
 function screenHome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3;
 return hdr('Proyectos','Planos paso a paso de tu mundo')+'<main><div class="sec">PROYECTOS</div>'+
 '<div class="card row" onclick="go(\'proj\')"><canvas class="ic" id="h1" width="48" height="48"></canvas><div class="grow"><b>Hábitat de gallinas</b><span>25 x 20 bloques · 3 guías</span><div class="bar"><i style="width:'+pct(p)+'%"></i></div></div><span class="badge">'+pct(p)+'%</span></div>'+
@@ -454,7 +484,6 @@ h=s=='welcome'?screenWelcome():s=='home'?screenHome():s=='proj'?screenProj():s==
 document.getElementById('app').innerHTML=h;
 after()}
 function after(){var s=V.s;
-if(s=='welcome'){plan(document.getElementById('wp'),8,true,11)}
 if(s=='home'){iconDraw('h1','B',3);iconDraw('h2','Y',5);iconDraw('h3','R',7)}
 if(s=='proj'){var hp=document.getElementById('hp');plan(hp,8,true,11);iconDraw('gia','B',4);iconDraw('gib','V',6);iconDraw('gic','W',8)}
 if(s=='guide'){var sp=document.getElementById('sp'),st=steps(V.g)[V.n];if(sp){if(st.plan)plan(sp,st.plan,false,11);else pathPlan(sp)}}
