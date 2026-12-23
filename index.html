@@ -233,19 +233,40 @@ MODELS.h={name:'Canal, puente y valla',W:25,D:20,H:6,X:HX,ground:true,slab:'',ba
 N:{V:'Grava',W:'Agua (con el cubo)',G:'Ladrillos de piedra musgosos',D:'Tablas de roble oscuro',A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Nenúfar',K:'Bambú',F:'Valla de roble oscuro',O:'Tronco de roble oscuro desollado',L:'Linterna'},
 C:{V:'#878790',W:'#3f76e4',G:'#9fb08f',D:'#5a3a22',A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#3d8f3a',K:'#6aa84f',F:'#6b4423',O:'#4e341e',L:'#ffd54a'},
 T:[['Fondo del canal','Grava en todo el fondo del canal en forma de U.'],['Agua del canal','El agua llena el canal. Se pone con el cubo.'],['Superficie: orillas, puente y camino','Orillas de piedra musgosa, el puente de 5 x 5, el camino interior, los nenúfares y el bambú.'],['Vallas, barandas y primer tronco','La valla de todo el hábitat, las barandas del puente y el primer tronco de los 2 postes.'],['Segundo tronco y linternas de esquina','Segundo tronco de los postes del puente y 1 linterna sobre la valla de cada esquina.'],['Linternas del puente','1 linterna encima de cada poste del puente.']]};
-(function(){for(var k in MODELS){var M=MODELS[k];M.V=[];for(var y=0;y<M.H;y++)for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++)if(M.X[y][z][x]!='.')M.V.push({x:x,y:y,z:z,t:M.X[y][z][x]});M.V.sort(function(a,b){return (a.x+a.z)-(b.x+b.z)||a.y-b.y})}})();
+(function(){for(var k in MODELS){var M=MODELS[k];M.V=[];for(var y=0;y<M.H;y++)for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++)if(M.X[y][z][x]!='.')M.V.push({x:x,y:y,z:z,t:M.X[y][z][x]})}})();
 [1,1,6,8,5,10,3,3].forEach(function(n,i){GA[i].v3=n});[1,1,3,3,6,5,3].forEach(function(n,i){GB[i].v3=n});
 function shade(hex,f){var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return 'rgb('+Math.round(r*f)+','+Math.round(g*f)+','+Math.round(b*f)+')'}
 function lum(hex){var n=parseInt(hex.slice(1),16);return (((n>>16)&255)*0.3+((n>>8)&255)*0.59+(n&255)*0.11)}
-function isoDraw(cv,M,N,ex,solo){var c=cv.getContext('2d'),W=cv.width,H=cv.height,hw=Math.min(12,Math.floor(310/(M.W+M.D))),hh=hw/2,cb=hw+1,sp=ex?cb*1.5:cb;px(c,0,0,W,H,'#cfe8f7');
-var ox=M.D*hw+(W-(M.W+M.D)*hw)/2,oy=M.H*sp+(H-((M.W+M.D)*hh+M.H*sp))/2+4;
-function P(x,z,yb,hg){return [(x-z)*hw+ox,(x+z)*hh-yb*sp-hg*cb+oy]}
-function poly(a,f,st){c.beginPath();c.moveTo(a[0][0],a[0][1]);for(var i=1;i<a.length;i++)c.lineTo(a[i][0],a[i][1]);c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=st||'rgba(0,0,0,0.28)';c.lineWidth=st?1.6:0.6;c.stroke()}
-if(M.ground)poly([P(0,0,0,0),P(M.W,0,0,0),P(M.W,M.D,0,0),P(0,M.D,0,0)],'#a5d27c','rgba(0,0,0,0.15)');
-M.V.forEach(function(v){if(v.y>=N)return;if(solo&&v.y!=N-1)return;var hg=(M.slab&&M.slab.indexOf(v.t)>=0)?0.5:1,x=v.x,z=v.z,y=v.y,cur=(v.y==N-1),base=M.C[v.t],st=cur?'#ffe066':null;
-poly([P(x,z+1,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,0.82),st);
-poly([P(x+1,z,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x+1,z,y,hg)],shade(base,0.62),st);
-poly([P(x,z,y,hg),P(x+1,z,y,hg),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,1.08),st)})}
+function rotCoord(x,z,W,D,rot){
+  if(rot==1)return {x:D-1-z,z:x,W:D,D:W};
+  if(rot==2)return {x:W-1-x,z:D-1-z,W:W,D:D};
+  if(rot==3)return {x:z,z:W-1-x,W:D,D:W};
+  return {x:x,z:z,W:W,D:D};
+}
+function isoDraw(cv,M,N,ex,solo,rot){
+  rot=((rot||0)%4+4)%4;
+  var rW=(rot%2==1)?M.D:M.W,rD=(rot%2==1)?M.W:M.D;
+  var c=cv.getContext('2d'),W=cv.width,H=cv.height,hw=Math.min(12,Math.floor(310/(rW+rD))),hh=hw/2,cb=hw+1,sp=ex?cb*1.5:cb;
+  px(c,0,0,W,H,'#cfe8f7');
+  var ox=rD*hw+(W-(rW+rD)*hw)/2,oy=M.H*sp+(H-((rW+rD)*hh+M.H*sp))/2+4;
+  function P(x,z,yb,hg){return [(x-z)*hw+ox,(x+z)*hh-yb*sp-hg*cb+oy]}
+  function poly(a,f,st){c.beginPath();c.moveTo(a[0][0],a[0][1]);for(var i=1;i<a.length;i++)c.lineTo(a[i][0],a[i][1]);c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=st||'rgba(0,0,0,0.28)';c.lineWidth=st?1.6:0.6;c.stroke()}
+  if(M.ground)poly([P(0,0,0,0),P(rW,0,0,0),P(rW,rD,0,0),P(0,rD,0,0)],'#a5d27c','rgba(0,0,0,0.15)');
+  var list=[];
+  M.V.forEach(function(v){
+    if(v.y>=N)return;
+    if(solo&&v.y!=N-1)return;
+    var rc=rotCoord(v.x,v.z,M.W,M.D,rot);
+    list.push({x:rc.x,z:rc.z,y:v.y,t:v.t});
+  });
+  list.sort(function(a,b){return (a.x+a.z)-(b.x+b.z)||a.y-b.y});
+  list.forEach(function(v){
+    var hg=(M.slab&&M.slab.indexOf(v.t)>=0)?0.5:1,x=v.x,z=v.z,y=v.y,cur=(v.y==N-1),base=M.C[v.t],st=cur?'#ffe066':null;
+    poly([P(x,z+1,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,0.82),st);
+    poly([P(x+1,z,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x+1,z,y,hg)],shade(base,0.62),st);
+    poly([P(x,z,y,hg),P(x+1,z,y,hg),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,1.08),st);
+  });
+}
 var COLS='ABCDEFGHIJKLMNOPQRSTUVWXY';
 function pPlan(cv,M,N){var s=Math.min(21,Math.floor(300/M.W)),gx=22,gy=20,c=cv.getContext('2d'),i,j;cv.height=gy+M.D*s+18;px(c,0,0,cv.width,cv.height,'#f4f1e8');c.fillStyle='#555';c.font='11px sans-serif';c.textAlign='center';c.textBaseline='middle';
 for(i=0;i<M.W;i++)c.fillText(COLS[i],gx+i*s+s/2,10);for(j=0;j<M.D;j++)c.fillText(j+1,10,gy+j*s+s/2);
@@ -257,21 +278,32 @@ function chip(M,t){return '<span style="width:24px;height:24px;border-radius:5px
 function pLayerInfo(M,N){var m=pCounts(M,N),h='<h2>Capa '+N+' de '+M.H+': '+M.T[N-1][0]+'</h2><div class="tx">'+M.T[N-1][1]+'</div>',tot=0;
 Object.keys(m).forEach(function(t){if(t!='W')tot+=m[t];h+='<div class="bl">'+chip(M,t)+'<span class="grow">'+M.N[t]+'</span><b>x '+m[t]+'</b></div>'});
 return h+'<div class="tot">Total de la capa: '+tot+' bloques</div>'}
-function updP3d(){var M=MODELS[V.m],N=V.ly;if(V.tab=='3d'){var cv=document.getElementById('ic');if(cv)isoDraw(cv,M,N,V.ex,V.solo)}else{var pc=document.getElementById('pc');if(pc)pPlan(pc,M,N)}
+var ANG=['0° (N)','90° (E)','180° (S)','270° (O)'];
+function updP3d(){var M=MODELS[V.m],N=V.ly;if(V.tab=='3d'){var cv=document.getElementById('ic');if(cv)isoDraw(cv,M,N,V.ex,V.solo,V.rot)}else{var pc=document.getElementById('pc');if(pc)pPlan(pc,M,N)}
 var e=document.getElementById('linfo');if(e)e.innerHTML=pLayerInfo(M,N);var r=document.getElementById('rg');if(r)r.value=N;var lb=document.getElementById('lbn');if(lb)lb.textContent='Capa '+N+' de '+M.H;
-var a=document.getElementById('bex');if(a)a.className='btn sec2'+(V.ex?' on2':'');var b=document.getElementById('bso');if(b)b.className='btn sec2'+(V.solo?' on2':'')}
+var a=document.getElementById('bex');if(a)a.className='btn sec2'+(V.ex?' on2':'');var b=document.getElementById('bso');if(b)b.className='btn sec2'+(V.solo?' on2':'');
+var ang=document.getElementById('anglb');if(ang)ang.textContent='Ángulo: '+ANG[((V.rot||0)%4+4)%4]}
 function setLy(v){V.ly=Math.max(1,Math.min(MODELS[V.m].H,+v));updP3d()}
 function togg(k){V[k]=!V[k];updP3d()}
-function screenP3d(){var M=MODELS[V.m],N=Math.min(V.ly,M.H),back=V.from=='proj'?"go('proj')":"go('guide',{g:'"+V.g+"',n:"+V.n+"})",h=hdr(M.name,M.W+' x '+M.D+' · '+M.H+' capas',back)+'<main><div class="tabs"><button class="'+(V.tab=='3d'?'on':'')+'" onclick="go(\'p3d\',{tab:\'3d\'})">3D por capas</button><button class="'+(V.tab=='pl'?'on':'')+'" onclick="go(\'p3d\',{tab:\'pl\'})">Plano</button><button class="'+(V.tab=='bl'?'on':'')+'" onclick="go(\'p3d\',{tab:\'bl\'})">Bloques</button></div>';
+function rot3d(d){V.rot=(((V.rot||0)+d)%4+4)%4;updP3d()}
+function setRot(r){V.rot=((r%4)+4)%4;updP3d()}
+function screenP3d(){var M=MODELS[V.m],N=Math.min(V.ly,M.H),rot=((V.rot||0)%4+4)%4,back=V.from=='proj'?"go('proj')":"go('guide',{g:'"+V.g+"',n:"+V.n+"})",h=hdr(M.name,M.W+' x '+M.D+' · '+M.H+' capas',back)+'<main><div class="tabs"><button class="'+(V.tab=='3d'?'on':'')+'" onclick="go(\'p3d\',{tab:\'3d\'})">3D por capas</button><button class="'+(V.tab=='pl'?'on':'')+'" onclick="go(\'p3d\',{tab:\'pl\'})">Plano</button><button class="'+(V.tab=='bl'?'on':'')+'" onclick="go(\'p3d\',{tab:\'bl\'})">Bloques</button></div>';
 if(V.tab=='bl'){var m={};for(var L=1;L<=M.H;L++){var q=pCounts(M,L);Object.keys(q).forEach(function(t){m[t]=m[t]||{q:0,l:[]};m[t].q+=q[t];m[t].l.push(L)})}
 h+='<div class="tx">Todo lo que necesitas y en qué capas va.</div><table><tr><th></th><th>Bloque</th><th style="text-align:right">Cant.</th><th>Capas</th></tr>';var tt=0;
 M.ord.split('').forEach(function(t){if(m[t]){if(t!='W')tt+=m[t].q;h+='<tr><td>'+chip(M,t)+'</td><td>'+M.N[t]+'</td><td class="n">'+m[t].q+'</td><td>'+m[t].l.join(', ')+'</td></tr>'}});
 return h+'<tr><td></td><td><b>Total</b></td><td class="n">'+tt+'</td><td></td></tr></table></main>'+bnav()}
 var leftCol='',rightCol='';
-if(V.tab=='3d')leftCol+='<div class="how"><b>Cómo usarlo:</b> mueve la barra para subir capa por capa. La capa con borde amarillo es la que estás construyendo.</div><div class="paper" style="background:#cfe8f7"><canvas id="ic" width="340" height="350"></canvas></div>';
+if(V.tab=='3d')leftCol+='<div class="how"><b>Cómo usarlo:</b> mueve la barra para subir capa por capa y usa los botones para girar el modelo en 4 ángulos.</div><div class="paper" style="background:#cfe8f7"><canvas id="ic" width="340" height="350"></canvas></div>';
 else leftCol+='<div class="how"><b>Cómo leerlo:</b> es la capa vista desde arriba. Lo pálido ya lo pusiste en la capa de abajo. Cada letra es un bloque de la lista.</div><div class="paper"><canvas id="pc" width="345" height="236"></canvas></div>';
 rightCol+='<div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly-1)">-</button><div style="flex:1;text-align:center"><b id="lbn">Capa '+N+' de '+M.H+'</b><input id="rg" type="range" min="1" max="'+M.H+'" value="'+N+'" oninput="setLy(this.value)" style="width:100%;accent-color:#8bd35f"></div><button class="btn sec2" style="width:48px;padding:10px" onclick="setLy(V.ly+1)">+</button></div>';
-if(V.tab=='3d')rightCol+='<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bex" class="btn sec2'+(V.ex?' on2':'')+'" style="padding:10px" onclick="togg(\'ex\')">Separar capas</button><button id="bso" class="btn sec2'+(V.solo?' on2':'')+'" style="padding:10px" onclick="togg(\'solo\')">Solo esta capa</button></div>';
+if(V.tab=='3d'){
+  rightCol+='<div class="lbl" style="margin-top:6px">Rotación (4 ángulos) · <span id="anglb">Ángulo: '+ANG[rot]+'</span></div>';
+  rightCol+='<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">';
+  [0,1,2,3].forEach(function(a){rightCol+='<button class="btn sec2'+(rot==a?' on2':'')+'" style="flex:1;min-width:66px;padding:9px 4px;font-size:13px" onclick="setRot('+a+')">'+ANG[a]+'</button>'});
+  rightCol+='</div>';
+  rightCol+='<div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn sec2" style="padding:10px" onclick="rot3d(-1)">Girar -90°</button><button class="btn sec2" style="padding:10px" onclick="rot3d(1)">Girar +90°</button></div>';
+  rightCol+='<div style="display:flex;gap:8px;margin-bottom:8px"><button id="bex" class="btn sec2'+(V.ex?' on2':'')+'" style="padding:10px" onclick="togg(\'ex\')">Separar capas</button><button id="bso" class="btn sec2'+(V.solo?' on2':'')+'" style="padding:10px" onclick="togg(\'solo\')">Solo esta capa</button></div>';
+}
 rightCol+='<div id="linfo">'+pLayerInfo(M,N)+'</div>';
 return h+'<div class="grid-pc"><div>'+leftCol+'</div><div>'+rightCol+'</div></div></main>'+bnav()}
 var G={a:{name:'Camino y entrada',sub:'Torii rústico · 7 x 15 (paso 5 x 13)',steps:GA,ic:['A','B']},b:{name:'Canal, puente y valla',sub:'Hábitat 25 x 20',steps:GB,ic:['V','G']},c:{name:'Pabellón estilo pagoda',sub:'15 x 9 con aleros · 10 capas',steps:GC,ic:['W','D']}};
@@ -325,13 +357,13 @@ c.setLineDash([4,3]);c.strokeStyle='#d32f2f';c.strokeRect(gx+2*cs+1,gy+6*cs+1,3*
 c.fillStyle='#d32f2f';c.textAlign='center';c.font='bold 11px sans-serif';c.fillText('Paso libre',gx+3.5*cs,gy+7*cs+cs/2-7);c.fillText('3 x 3',gx+3.5*cs,gy+7*cs+cs/2+7)}
 
 /* ---------- pantallas ---------- */
-var V={s:'welcome',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,m:'p',from:'guide'};
+var V={s:'welcome',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,rot:0,m:'p',from:'guide'};
 function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,0)}
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
 function bnav(){var s=V.s,h=(s=='proj'||s=='guide'||s=='layers'||s=='p3d')?'on':'';return '<div class="bn"><button class="'+(s=='welcome'?'on':'')+'" onclick="go(\'welcome\')">Portada</button><button class="'+(s=='home'||h?'on':'')+'" onclick="go(\'home\')">Proyectos</button><button class="'+(s=='mats'?'on':'')+'" onclick="go(\'mats\')">Materiales</button><button class="'+(s=='prog'?'on':'')+'" onclick="go(\'prog\')">Mi progreso</button></div>'}
 function pct(x){return Math.round(x*100)}
 function screenWelcome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
-return hdr('Mis construcciones','Guías visuales para tu mundo')+'<main><div class="welcome-grid"><div class="welcome-hero"><span class="badge">EDICIÓN WEB · OFFLINE</span><h2>Construye sin perderte</h2><p class="tx" style="margin:8px 0 16px">Planos paso a paso, visor 3D por capas y conteo de materiales para levantar tus construcciones bloque por bloque en PC o móvil.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:200px" onclick="go(\'home\')">Entrar a mis proyectos</button><button class="btn sec2" style="flex:1;min-width:180px" onclick="go(\'proj\')">Abrir Hábitat de gallinas</button></div><div class="stats" style="margin-top:16px"><span>1 proyecto activo</span><span>'+tot+' bloques</span><span>Progreso: '+pct(p)+'%</span></div></div><div class="card"><div class="hero" style="margin-bottom:10px"><canvas id="wp" width="275" height="220"></canvas></div><b>Hábitat de gallinas (25 x 20)</b><span class="nt" style="margin-top:4px">Camino y entrada · Canal, puente y valla · Pabellón estilo pagoda</span></div></div><div class="welcome-feats"><div class="feat"><b>Visor 3D por capas</b><span>Sube capa por capa, separa niveles o revisa el plano cenital con coordenadas.</span></div><div class="feat"><b>Lista de materiales</b><span>Suma todos los bloques colocables y marca lo que ya tienes en tu inventario.</span></div><div class="feat"><b>Guardado automático</b><span>Tu avance queda guardado en el navegador para retomarlo cuando quieras.</span></div></div></main>'+bnav()}
+return hdr('Mis construcciones','Guías visuales para tu mundo')+'<main><div class="welcome-grid"><div class="welcome-hero"><span class="badge">EDICIÓN WEB · OFFLINE</span><h2>Construye sin perderte</h2><p class="tx" style="margin:8px 0 16px">Planos paso a paso, visor 3D por capas con 4 ángulos y conteo de materiales para levantar tus construcciones bloque por bloque en PC o móvil.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:200px" onclick="go(\'home\')">Entrar a mis proyectos</button><button class="btn sec2" style="flex:1;min-width:180px" onclick="go(\'proj\')">Abrir Hábitat de gallinas</button></div><div class="stats" style="margin-top:16px"><span>1 proyecto activo</span><span>'+tot+' bloques</span><span>Progreso: '+pct(p)+'%</span></div></div><div class="card"><div class="hero" style="margin-bottom:10px"><canvas id="wp" width="275" height="220"></canvas></div><b>Hábitat de gallinas (25 x 20)</b><span class="nt" style="margin-top:4px">Camino y entrada · Canal, puente y valla · Pabellón estilo pagoda</span></div></div><div class="welcome-feats"><div class="feat"><b>Visor 3D por capas</b><span>Gira en 4 ángulos, separa niveles o revisa el plano cenital con coordenadas.</span></div><div class="feat"><b>Lista de materiales</b><span>Suma todos los bloques colocables y marca lo que ya tienes en tu inventario.</span></div><div class="feat"><b>Guardado automático</b><span>Tu avance queda guardado en el navegador para retomarlo cuando quieras.</span></div></div></main>'+bnav()}
 function screenHome(){var p=(gProg('a')+gProg('b')+gProg('c'))/3;
 return hdr('Mis construcciones','Planos paso a paso de tu mundo')+'<main><div class="sec">PROYECTOS</div>'+
 '<div class="card row" onclick="go(\'proj\')"><canvas class="ic" id="h1" width="48" height="48"></canvas><div class="grow"><b>Hábitat de gallinas</b><span>25 x 20 bloques · 3 guías</span><div class="bar"><i style="width:'+pct(p)+'%"></i></div></div><span class="badge">'+pct(p)+'%</span></div>'+
@@ -340,7 +372,7 @@ return hdr('Mis construcciones','Planos paso a paso de tu mundo')+'<main><div cl
 '<button class="btn sec2" onclick="toast(\'Pronto podrás crear tus propios proyectos aquí\')">+ Nuevo proyecto</button></main>'+bnav()}
 function iconDraw(id,t,seed){var e=document.getElementById(id);if(e)tex(e.getContext('2d'),t,0,0,48,seed)}
 function screenProj(){var tot=gTotal('a')+gTotal('b')+gTotal('c');
-var h=hdr('Hábitat de gallinas','25 x 20 bloques','go(\'home\')')+'<main><div class="grid-pc"><div><div class="hero"><canvas id="hp" width="275" height="220"></canvas></div><div class="stats"><span>25 x 20 bloques</span><span>'+tot+' bloques</span><span>3 guías</span></div><div class="sec">VER EN 3D</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'e\',ly:10,tab:\'3d\',from:\'proj\'})">Entrada</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'h\',ly:6,tab:\'3d\',from:\'proj\'})">Canal y valla</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'p\',ly:10,tab:\'3d\',from:\'proj\'})">Pabellón</button></div></div><div><div class="sec" style="margin-top:0">GUÍAS</div>';
+var h=hdr('Hábitat de gallinas','25 x 20 bloques','go(\'home\')')+'<main><div class="grid-pc"><div><div class="hero"><canvas id="hp" width="275" height="220"></canvas></div><div class="stats"><span>25 x 20 bloques</span><span>'+tot+' bloques</span><span>3 guías</span></div><div class="sec">VER EN 3D</div><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'e\',ly:10,tab:\'3d\',rot:0,from:\'proj\'})">Entrada</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'h\',ly:6,tab:\'3d\',rot:0,from:\'proj\'})">Canal y valla</button><button class="btn sec2" style="flex:1;padding:12px 4px;font-size:14px" onclick="go(\'p3d\',{m:\'p\',ly:10,tab:\'3d\',rot:0,from:\'proj\'})">Pabellón</button></div></div><div><div class="sec" style="margin-top:0">GUÍAS</div>';
 ['a','b','c'].forEach(function(k){var g=G[k],p=gProg(k);
 h+='<div class="card row '+(g.soon?'lock':'')+'" '+(g.soon?'':'onclick="go(\'guide\',{g:\''+k+'\',n:'+(ST.p[k]||0)+'})"')+'><canvas class="ic" id="gi'+k+'" width="48" height="48"></canvas><div class="grow"><b>'+g.name+'</b><span>'+g.sub+(g.soon?'':' · '+steps(k).length+' pasos')+'</span>'+(g.soon?'':'<div class="bar"><i style="width:'+pct(p)+'%"></i></div>')+'</div><span class="badge '+(g.soon?'g':'')+'">'+(g.soon?'Pronto':p>=1?'Listo':pct(p)+'%')+'</span></div>'});
 return h+'</div></div></main>'+bnav()}
@@ -350,7 +382,7 @@ h+='<h2>'+s.t+'</h2><div class="bar" style="margin:6px 0 8px"><i style="width:'+
 if(s.med)h+='<div class="med">'+s.med.join('<br>')+'</div>';
 if(s.plan){h+='<div class="lbl">Plano visto desde arriba (abajo = lado de la entrada)</div><div class="hero"><canvas id="sp" width="275" height="220"></canvas></div><div class="lgd"><span><i style="background:#86b85a"></i>Pasto</span><span><i style="background:#6b4a2a"></i>Cavado</span><span><i style="background:#9fb08f"></i>Orilla</span><span><i style="background:#5fa8d3"></i>Agua</span><span><i style="background:#a8743a"></i>Puente</span><span><i style="background:#6b4423"></i>Valla</span><span><i style="background:#c4b08a"></i>Camino</span><span><i style="background:#d9c3a0"></i>Pabellón (próximo)</span></div>'}
 if(s.path)h+='<div class="lbl">Plano del camino desde arriba (arriba = lado del hábitat)</div><div class="hero"><canvas id="sp" width="100" height="260" style="width:150px"></canvas></div>';
-if(s.v3)h+='<button class="btn sec2" style="margin:6px 0" onclick="go(\'p3d\',{m:\''+({a:'e',b:'h',c:'p'})[g]+'\',ly:'+s.v3+',tab:\'3d\',from:\'guide\'})">Ver en 3D por capas</button>';
+if(s.v3)h+='<button class="btn sec2" style="margin:6px 0" onclick="go(\'p3d\',{m:\''+({a:'e',b:'h',c:'p'})[g]+'\',ly:'+s.v3+',tab:\'3d\',rot:0,from:\'guide\'})">Ver en 3D por capas</button>';
 if(s.lay)h+='<button class="btn sec2" style="margin:6px 0" onclick="go(\'layers\',{ly:'+(n==3?2:n==4?6:n==5?1:8)+',tab:\'cap\'})">Ver plano por capas de la entrada</button>';
 h+='<div class="lbl">'+(s.mat?'Materiales (marca los que ya tienes)':'Qué hacer (marca cada tarea)')+'</div>';
 var a=s.mat?s.b:null;
