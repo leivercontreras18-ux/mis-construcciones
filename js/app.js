@@ -352,7 +352,7 @@ function screenP3d(){
 }
 
 /* ---------- progreso y agregación de guías ---------- */
-var G={a:{name:'Camino y entrada',sub:'Torii rústico · 7 x 15 (paso 5 x 13)',steps:GA,ic:['A','B']},b:{name:'Canal, puente y valla',sub:'Hábitat 25 x 20',steps:GB,ic:['V','G']},c:{name:'Pabellón estilo pagoda',sub:'15 x 9 con aleros · 10 capas',steps:GC,ic:['W','D']}};
+var G={a:{name:'Camino y entrada',short:'1. Entrada',sub:'Torii rústico · 7 x 15 (paso 5 x 13)',steps:GA,ic:['A','B']},b:{name:'Canal, puente y valla',short:'2. Canal y valla',sub:'Hábitat 25 x 20',steps:GB,ic:['V','G']},c:{name:'Pabellón estilo pagoda',short:'3. Pabellón',sub:'15 x 9 con aleros · 10 capas',steps:GC,ic:['W','D']}};
 function agg(g){var m={},o=[];G[g].steps.forEach(function(s){(s.b||[]).forEach(function(it){if(!m[it.n]){m[it.n]={n:it.n,q:0,t:it.t,c:it.c,tool:it.tool};o.push(m[it.n])}if(it.tool)m[it.n].q=1;else m[it.n].q+=it.q})});return o}
 function steps(g){var a=agg(g);return [{t:'Materiales',i:'Consigue estos bloques (las herramientas no suman al total). Marca cada uno cuando lo tengas.',mat:1,tk:a.map(function(x){return x.n}),b:a}].concat(G[g].steps)}
 function ck(k){return !!ST.c[k]}
@@ -440,7 +440,7 @@ function bnav(){
     +'</div>'
     +'<div class="bn-nav">'
       +'<button class="bn-btn '+(s=='welcome'?'on':'')+'" onclick="go(\'welcome\')"><span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Portada</span></span></button>'
-      +'<button class="bn-btn '+(s=='home'||h?'on':'')+'" onclick="go(\'home\')"><span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span><span class="bn-badge">3</span></button>'
+      +'<button class="bn-btn '+(s=='home'||h?'on':'')+'" onclick="go(\'home\')"><span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span><span class="bn-badge">1</span></button>'
       +'<button class="bn-btn '+(s=='mats'?'on':'')+'" onclick="go(\'mats\')"><span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg><span>Materiales</span></span></button>'
       +'<button class="bn-btn '+(s=='prog'?'on':'')+'" onclick="go(\'prog\')"><span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></svg><span>Mi progreso</span></span></button>'
       +'<div class="bn-extra">'
@@ -517,7 +517,7 @@ function screenWelcome(){
           +'</svg></div>'
           +'<h3 class="wc-feat-t">1. Elegir plano</h3>'
           +'<p class="wc-feat-d">Abre tus esquemas locales y sigue las guías paso a paso desde tu galería.</p>'
-          +'<span class="wc-tag">3 construcciones activas</span>'
+          +'<span class="wc-tag">1 construcción activa</span>'
         +'</article>'
         +'<article class="wc-card wc-feat" onclick="go(\'p3d\',{m:\'e\',ly:0,tab:\'3d\',rot:0,from:\'proj\'})">'
           +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 245 120" fill="none">'
@@ -556,8 +556,8 @@ function screenWelcome(){
     +'</main>'+bnav();
 }
 
-/* ---------- escenas 3D de respaldo y pantalla: Proyectos ---------- */
-function drawMcScene(id,kind){
+/* ---------- escena 3D de respaldo (solo gallinas) y pantalla: Proyectos ---------- */
+function drawMcScene(id){
   var cv=document.getElementById(id);if(!cv)return;
   var c=cv.getContext('2d'),W=cv.width,H=cv.height;
   var sky=c.createLinearGradient(0,0,0,90);
@@ -570,27 +570,12 @@ function drawMcScene(id,kind){
   function box(x,z,y,w,d,h,colHex,noLine){var st=noLine?null:'rgba(0,0,0,0.22)';poly([P(x,z+d,y),P(x+w,z+d,y),P(x+w,z+d,y+h),P(x,z+d,y+h)],shade(colHex,0.78),st);poly([P(x+w,z,y),P(x+w,z+d,y),P(x+w,z+d,y+h),P(x+w,z,y+h)],shade(colHex,0.62),st);poly([P(x,z,y+h),P(x+w,z,y+h),P(x+w,z+d,y+h),P(x,z+d,y+h)],colHex,st)}
   box(-2.5,-2.5,-0.5,19,19,0.5,'#6ba343',true);
   [[-2.2,1],[-2.2,6.5],[-2.2,11.5],[1.5,-2.2],[7.5,-2.2],[12.5,-2.2]].forEach(function(t){box(t[0],t[1],0,0.9,0.9,2,'#5c3d22');box(t[0]-0.9,t[1]-0.9,2,2.7,2.7,1.8,'#3f782c');box(t[0]-0.4,t[1]-0.4,3.8,1.7,1.7,1,'#4b8b35')});
-  if(kind=='gallinas'){
-    box(0.8,0.8,-0.08,12.4,12.4,0.12,'#72ad47');box(2,5,-0.3,2,6,0.34,'#3d7ee3');box(10,5,-0.3,2,6,0.34,'#3d7ee3');box(4,9,-0.3,6,2,0.34,'#3d7ee3');box(5.5,8.5,0,3,3,0.35,'#7a5430');
-    box(3.5,1.5,0,7,4,0.4,'#9fa3ad');[[4,2],[9.5,2],[4,4.8],[9.5,4.8]].forEach(function(p){box(p[0],p[1],0.4,0.6,0.6,2.5,'#4d331d')});
-    box(3,1,2.9,8,5,0.55,'#555c69');box(4,1.7,3.45,6,3.6,0.55,'#626a78');box(5,2.4,4,4,2.2,0.5,'#484e59');
-    box(0.5,0.5,0,13,0.3,0.9,'#6e4927');box(0.5,0.5,0,0.3,13,0.9,'#6e4927');box(13.2,0.5,0,0.3,13,0.9,'#6e4927');box(0.5,13.2,0,4.8,0.3,0.9,'#6e4927');box(8.7,13.2,0,4.8,0.3,0.9,'#6e4927');
-    box(5.3,13,0,0.6,0.6,3.4,'#4a301a');box(8.1,13,0,0.6,0.6,3.4,'#4a301a');box(4.6,12.8,3.4,4.8,1,0.5,'#3b2412');
-    [[2.4,11.3],[10.8,11.5],[7,6.6],[2.8,3.6]].forEach(function(m){box(m[0],m[1],0,0.7,0.9,0.7,'#f3f4f6');box(m[0]+0.1,m[1]+0.7,0.5,0.5,0.4,0.5,'#ffffff');box(m[0]+0.2,m[1]+1.1,0.6,0.3,0.2,0.2,'#eab308',true)});
-  }else if(kind=='vacas'){
-    box(0.8,0.8,-0.08,12.4,12.4,0.12,'#758f43');box(3,5,-0.06,8,7,0.12,'#8a6743');
-    box(2,1.5,0,9.5,4.5,3.1,'#8c663b');box(2.5,2,0,8.5,4.2,2.7,'#5e4326');box(3,2.3,0,1.5,1.5,1.6,'#d9b23f');box(4.6,2.3,0,1.5,1.5,1,'#d9b23f');box(9.4,4.2,0,1.2,1.2,0.9,'#4b5563');
-    box(1.5,1,3.1,10.5,5.5,0.55,'#a87e4b');box(2.2,1.6,3.65,9.1,4.3,0.55,'#b68b56');box(3,2.2,4.2,7.5,3.1,0.5,'#c29760');
-    box(1.5,6.8,0,2,4,2.1,'#7c5832');box(1.2,6.5,2.1,2.6,4.6,0.4,'#a87e4b');
-    box(0.8,0.8,0,12.4,0.3,0.9,'#967042');box(0.8,0.8,0,0.3,12.4,0.9,'#967042');box(12.9,0.8,0,0.3,12.4,0.9,'#967042');box(0.8,12.9,0,12.4,0.3,0.9,'#967042');
-    [[5.2,7.5],[8.2,8.8],[6.4,10.3]].forEach(function(m){box(m[0],m[1],0,1.1,1.7,1.1,'#4d3423');box(m[0]+0.2,m[1]+0.4,1.1,0.7,0.6,0.08,'#e5e7eb',true);box(m[0]+0.15,m[1]+1.5,0.5,0.8,0.6,0.8,'#5c3f2b')});
-  }else{
-    box(0.8,0.8,-0.08,6,12.4,0.12,'#785334');box(2,4,-0.06,3.8,7,0.12,'#5e3e24');box(6.8,0.8,-0.08,6.4,12.4,0.12,'#6da844');
-    box(4.5,1.2,0,5.5,3.5,2.3,'#7a5530');box(4,0.9,2.3,6.5,4.2,0.5,'#ad834e');box(4.6,1.4,2.8,5.3,3.2,0.5,'#bc915a');box(8.3,2,0,1.1,1.1,1.1,'#87603a');
-    box(0.8,0.8,0,12.4,0.3,0.9,'#967042');box(0.8,0.8,0,0.3,12.4,0.9,'#967042');box(12.9,0.8,0,0.3,12.4,0.9,'#967042');box(0.8,12.9,0,12.4,0.3,0.9,'#967042');box(6.7,1.1,0,0.3,11.8,0.9,'#967042');
-    [[2.2,5.5],[3.8,8.2],[2.1,10.2]].forEach(function(m){box(m[0],m[1],0,1,1.5,0.9,'#f299bf');box(m[0]+0.1,m[1]+1.3,0.3,0.8,0.5,0.7,'#f7accb')});
-    [[8.2,5.4],[10.4,6.8],[8.4,9.4],[10.5,10.1]].forEach(function(m){box(m[0],m[1],0,1.1,1.6,1.1,'#f3f4f6');box(m[0]+0.2,m[1]+1.4,0.4,0.7,0.5,0.65,'#d6b39c')});
-  }
+  box(0.8,0.8,-0.08,12.4,12.4,0.12,'#72ad47');box(2,5,-0.3,2,6,0.34,'#3d7ee3');box(10,5,-0.3,2,6,0.34,'#3d7ee3');box(4,9,-0.3,6,2,0.34,'#3d7ee3');box(5.5,8.5,0,3,3,0.35,'#7a5430');
+  box(3.5,1.5,0,7,4,0.4,'#9fa3ad');[[4,2],[9.5,2],[4,4.8],[9.5,4.8]].forEach(function(p){box(p[0],p[1],0.4,0.6,0.6,2.5,'#4d331d')});
+  box(3,1,2.9,8,5,0.55,'#555c69');box(4,1.7,3.45,6,3.6,0.55,'#626a78');box(5,2.4,4,4,2.2,0.5,'#484e59');
+  box(0.5,0.5,0,13,0.3,0.9,'#6e4927');box(0.5,0.5,0,0.3,13,0.9,'#6e4927');box(13.2,0.5,0,0.3,13,0.9,'#6e4927');box(0.5,13.2,0,4.8,0.3,0.9,'#6e4927');box(8.7,13.2,0,4.8,0.3,0.9,'#6e4927');
+  box(5.3,13,0,0.6,0.6,3.4,'#4a301a');box(8.1,13,0,0.6,0.6,3.4,'#4a301a');box(4.6,12.8,3.4,4.8,1,0.5,'#3b2412');
+  [[2.4,11.3],[10.8,11.5],[7,6.6],[2.8,3.6]].forEach(function(m){box(m[0],m[1],0,0.7,0.9,0.7,'#f3f4f6');box(m[0]+0.1,m[1]+0.7,0.5,0.5,0.4,0.5,'#ffffff');box(m[0]+0.2,m[1]+1.1,0.6,0.3,0.2,0.2,'#eab308',true)});
 }
 
 function screenHome(){
@@ -599,27 +584,44 @@ function screenHome(){
   var curG=pa<1?'a':(pb<1?'b':'c'),curN=ST.p[curG]||0;
   var cards=[
     {id:'gallinas',title:'Hábitat de gallinas',img:'gallinas.png',specs:'25 × 20 · 3 guías · '+tot+' bloques',pct:pct(p),open:"go('proj')",guide:"event.stopPropagation();go('guide',{g:'"+curG+"',n:"+curN+"})",v3d:"event.stopPropagation();go('p3d',{m:'e',ly:0,tab:'3d',rot:0,from:'proj'})"},
-    {id:'vacas',title:'Corral de vacas',img:'vacas.png',specs:'22 × 18 · 2 guías · 480 bloques',pct:0,open:"toast('Corral de vacas: listo para cargar sus pasos y capas')",guide:"event.stopPropagation();toast('Guía de Corral de vacas en preparación')",v3d:"event.stopPropagation();toast('Modelo 3D de Corral de vacas en preparación')"},
-    {id:'cerdos',title:'Corral de cerdos y ovejas',img:'cerdos.png',specs:'24 × 18 · 2 guías · 530 bloques',pct:0,open:"toast('Corral de cerdos y ovejas: listo para cargar sus pasos y capas')",guide:"event.stopPropagation();toast('Guía de Corral de cerdos y ovejas en preparación')",v3d:"event.stopPropagation();toast('Modelo 3D de Corral de cerdos y ovejas en preparación')"}
+    {id:'vacas',locked:true,title:'Corral de vacas',specs:'Diseño y medidas por definir'},
+    {id:'cerdos',locked:true,title:'Corral de cerdos y ovejas',specs:'Diseño y medidas por definir'}
   ];
 
   var h='<header class="wc-top">'
       +'<div class="wc-crumb"><span class="wc-crumb-mut">Proyectos</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">Biblioteca de planos</span></div>'
       +'<div class="wc-actions">'
         +'<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, bloques, capas..." onkeydown="wcSearch(event,this)"></label>'
-        +'<div class="wc-sync">3 activos · Local</div>'
+        +'<div class="wc-sync">1 activo · Local</div>'
         +'<div class="steve-av wc-top-av" onclick="go(\'prog\')" title="Mi progreso"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
       +'</div>'
     +'</header>'
     +'<main class="hm-main">'
       +'<section class="hm-head">'
-        +'<div><div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">3 activos</span></div><p class="hm-sub">Planos paso a paso, fase de excavación y modelos 3D guardados localmente en tu mundo.</p></div>'
+        +'<div><div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">1 activo · 2 próximamente</span></div><p class="hm-sub">Planos paso a paso, fase de excavación y modelos 3D guardados localmente en tu mundo.</p></div>'
         +'<button type="button" class="hm-new-btn" onclick="toast(\'Pronto podrás crear tus propios proyectos aquí\')"><span class="hm-new-plus">+</span>Nuevo proyecto</button>'
       +'</section>'
-      +'<div class="hm-sec-lbl">Construcciones activas</div>'
+      +'<div class="hm-sec-lbl">Construcciones</div>'
       +'<section class="hm-grid">';
 
   cards.forEach(function(c){
+    if(c.locked){
+      h+='<article class="hm-card" style="opacity:0.72;cursor:default" onclick="toast(\''+c.title+': disponible próximamente\')">'
+          +'<div class="hm-media" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background-image:linear-gradient(to right,#1c202b 1px,transparent 1px),linear-gradient(to bottom,#1c202b 1px,transparent 1px);background-size:20px 20px">'
+            +'<div style="width:46px;height:46px;border-radius:12px;background:#181b23;border:1px solid #2d3344;display:flex;align-items:center;justify-content:center;color:#949ba8">'
+              +'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+            +'</div>'
+            +'<span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#949ba8;background:#181b23;border:1px solid #2d3344;padding:4px 10px;border-radius:999px">Próximamente</span>'
+          +'</div>'
+          +'<div class="hm-body">'
+            +'<span class="hm-badge" style="background:#1c202b;border-color:#2d3344;color:#949ba8">Bloqueado</span>'
+            +'<h2 class="hm-card-title">'+c.title+'</h2>'
+            +'<p class="hm-card-specs">'+c.specs+'</p>'
+            +'<div class="hm-btns" style="margin-top:auto"><button type="button" class="hm-btn-sec" style="width:100%;opacity:0.65;cursor:default" disabled>En preparación</button></div>'
+          +'</div>'
+        +'</article>';
+      return;
+    }
     var done=c.pct>=100;
     h+='<article class="hm-card" onclick="'+c.open+'">'
         +'<div class="hm-media"><canvas class="hm-cv" id="hm-cv-'+c.id+'" width="400" height="250"></canvas><img class="hm-img" src="'+c.img+'" alt="'+c.title+'" onload="this.classList.add(\'ok\')" onerror="this.remove()"></div>'
@@ -703,7 +705,7 @@ function screenProj(){
   return h;
 }
 
-/* ---------- pantalla: Guía Paso a Paso (coherente y con Zoom/Pan) ---------- */
+/* ---------- pantalla: Guía Paso a Paso (con selector rápido de guías) ---------- */
 function parseMedTiles(med){
   return (med||[]).map(function(line){
     var idx=line.indexOf(':');
@@ -723,6 +725,9 @@ function screenGuide(){
   var g=V.g,n=V.n,st=steps(g),s=st[n],N=st.length,doneCount=0;
   st.forEach(function(_,i){if(stepDone(g,i))doneCount++});
   var ok=stepDone(g,n),modelKey=({a:'e',b:'h',c:'p'})[g],stepLayer=guideStepLayer(g,n);
+  var nextG=g=='a'?'b':(g=='b'?'c':null);
+  var nextLbl=n==N-1?(nextG?('Siguiente guía: '+G[nextG].short+' →'):'Terminar proyecto ✓'):'Listo, siguiente →';
+  var nextAct=n==N-1?(nextG?("go('guide',{g:'"+nextG+"',n:0})"):'finish()'):("go('guide',{n:"+(n+1)+"})");
 
   var h='<header class="pj-top">'
       +'<div class="pj-top-left">'
@@ -735,6 +740,12 @@ function screenGuide(){
       +'</div>'
     +'</header>'
     +'<main class="gd-main">'
+      +'<div class="tabs" style="margin-bottom:0">';
+  ['a','b','c'].forEach(function(k){
+    var p=pct(gProg(k));
+    h+='<button type="button" class="'+(k==g?'on':'')+'" onclick="go(\'guide\',{g:\''+k+'\',n:'+(ST.p[k]||0)+'})">'+G[k].short+' · '+p+'%</button>';
+  });
+  h+='</div>'
       +'<section class="gd-stepper-card"><div class="gd-dots">';
   st.forEach(function(_,i){
     var isDone=stepDone(g,i),isCur=(i==n);
@@ -785,7 +796,7 @@ function screenGuide(){
 
   h+='<div class="gd-nav">'
             +'<button type="button" class="gd-nav-back" '+(n==0?'disabled':'')+' onclick="go(\'guide\',{n:'+(n-1)+'})">← Atrás</button>'
-            +'<button type="button" class="gd-nav-next" '+(ok?'':'disabled')+' onclick="'+(n==N-1?'finish()':'go(\'guide\',{n:'+(n+1)+'})')+'">'+(n==N-1?'Terminar guía':'Listo, siguiente →')+'</button>'
+            +'<button type="button" class="gd-nav-next" '+(ok?'':'disabled')+' onclick="'+nextAct+'">'+nextLbl+'</button>'
           +'</div>'
         +'</div>'
       +'</div>'
@@ -817,14 +828,14 @@ return h+'<button class="btn sec2" style="margin-top:20px" onclick="resetAll()">
 /* ---------- acciones y ciclo de renderizado ---------- */
 function tick(k){ST.c[k]=!ST.c[k];save();var y=window.scrollY;render();window.scrollTo(0,y)}
 function markAll(){var g=V.g,s=steps(g)[V.n];s.tk.forEach(function(t,i){ST.c[g+':'+V.n+':'+i]=true});save();render()}
-function finish(){ST.p[V.g]=0;save();toast('¡Guía terminada!');go('proj')}
+function finish(){ST.p[V.g]=0;save();toast('¡Proyecto completado!');go('proj')}
 function resetAll(){if(confirm('¿Seguro que quieres borrar todo tu progreso?')){ST={c:{},p:{},ly:{}};save();render()}}
 function render(){var s=V.s,h='';SWL=[];if(V.s=='guide'){ST.p[V.g]=V.n;save()}
 h=s=='welcome'?screenWelcome():s=='home'?screenHome():s=='proj'?screenProj():s=='guide'?screenGuide():s=='layers'?screenLayers():s=='p3d'?screenP3d():s=='mats'?screenMats():screenProg();
 document.getElementById('app').innerHTML=h;
 after()}
 function after(){var s=V.s;
-if(s=='home'){drawMcScene('hm-cv-gallinas','gallinas');drawMcScene('hm-cv-vacas','vacas');drawMcScene('hm-cv-cerdos','cerdos')}
+if(s=='home'){drawMcScene('hm-cv-gallinas')}
 if(s=='proj'){var hp=document.getElementById('hp');plan(hp,8,true,18);iconDraw('gia','B',4);iconDraw('gib','V',6);iconDraw('gic','W',8)}
 if(s=='guide'){
   var sp=document.getElementById('sp'),st=steps(V.g)[V.n];
