@@ -588,7 +588,7 @@ function screenHome(){
   var tot=gTotal('a')+gTotal('b')+gTotal('c');
   var curG=pa<1?'a':(pb<1?'b':'c'),curN=ST.p[curG]||0;
   var cards=[
-    {id:'gallinas',title:'Hábitat de gallinas',img:'gallinas.png',specs:'25 × 20 · 3 guías · '+tot+' bloques',pct:pct(p),open:"go('proj')",guide:"event.stopPropagation();go('guide',{g:'"+curG+"',n:"+curN+"})",v3d:"event.stopPropagation();go('p3d',{m:'e',ly:0,tab:'3d',rot:0,from:'proj'})"},
+    {id:'gallinas',title:'Hábitat de gallinas',img:'gallinas.png.jpeg',specs:'25 × 20 · 3 guías · '+tot+' bloques',pct:pct(p),open:"go('proj')",guide:"event.stopPropagation();go('guide',{g:'"+curG+"',n:"+curN+"})",v3d:"event.stopPropagation();go('p3d',{m:'e',ly:0,tab:'3d',rot:0,from:'proj'})"},
     {id:'vacas',locked:true,title:'Corral de vacas',specs:'Diseño y medidas por definir'},
     {id:'cerdos',locked:true,title:'Corral de cerdos y ovejas',specs:'Diseño y medidas por definir'}
   ];
