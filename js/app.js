@@ -149,7 +149,9 @@ function topbar(section, current) {
 /* ---------- Portada ---------- */
 function screenWelcome() {
   var pct = progressPct();
-  var resumeLbl = V.phase === 'done' ? 'Ver proyecto listo' : (V.phase === 'build' ? 'Retomar: Hábitat (Capa ' + V.layer + ')' : (V.phase === 'dig' ? 'Retomar: Excavación' : 'Retomar: Materiales'));
+  var resumeLbl = V.phase === 'done'
+    ? 'Ver proyecto listo'
+    : (V.phase === 'build' ? 'Retomar: Hábitat (Capa ' + V.layer + ')' : (V.phase === 'dig' ? 'Retomar: Excavación' : 'Retomar: Materiales'));
 
   return topbar('Portada', 'Panel principal')
     + '<main class="wc-main">'
@@ -167,25 +169,35 @@ function screenWelcome() {
             + '<svg viewBox="0 0 330 236" fill="none">'
               + '<polygon points="168,116 266,170 168,224 70,170" fill="#161923" stroke="#3c445c" stroke-width="0.8"/>'
               + '<g stroke="#282d3f" stroke-width="0.6"><line x1="94" y1="156" x2="192" y2="210"/><line x1="119" y1="143" x2="217" y2="197"/><line x1="143" y1="129" x2="241" y2="183"/><line x1="94" y1="183" x2="192" y2="129"/><line x1="119" y1="197" x2="217" y2="143"/><line x1="143" y1="210" x2="241" y2="156"/></g>'
-              + '<g stroke-width="1.3" stroke-linecap="round"><line x1="168" y1="116" x2="168" y2="28" stroke="#22c55e"/><line x1="168" y1="116" x2="54" y2="179" stroke="#ef4444"/><line x1="168" y1="116" x2="282" y2="179" stroke="#3b82f6"/></g>'
-              + '<text x="168" y="18" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">Y</text><text x="44" y="186" fill="#ef4444" font-size="10" font-weight="700">X</text><text x="288" y="186" fill="#3b82f6" font-size="10" font-weight="700">Z</text>'
-              + '<text x="248" y="103" fill="#8e9bb5" font-size="8.5">H: 10m</text><text x="206" y="218" fill="#8e9bb5" font-size="8.5" transform="rotate(-28,206,218)">Base: 25×20</text>'
-              + '<g stroke="#8e9bb5" stroke-width="1.05" fill="#1e2230" fill-opacity="0.75"><polygon points="168,144 224,174 168,204 112,174"/><polygon points="168,86 232,120 168,154 104,120" fill="#252a3b"/><polygon points="168,48 218,75 168,102 118,75" fill="#2a3044"/><polygon points="168,36 192,49 168,62 144,49" fill="#323952"/></g>'
+              + '<g stroke-width="1.3" stroke-linecap="round"><line x1="168" y1="116" x2="168" y2="28" stroke="#22c55e"/><polyline points="164,34 168,27 172,34" stroke="#22c55e"/><line x1="168" y1="116" x2="54" y2="179" stroke="#ef4444"/><polyline points="62,179 53,179 57,172" stroke="#ef4444"/><line x1="168" y1="116" x2="282" y2="179" stroke="#3b82f6"/><polyline points="274,179 283,179 279,172" stroke="#3b82f6"/></g>'
+              + '<text x="168" y="18" fill="#22c55e" font-size="10" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle">Y</text><text x="44" y="186" fill="#ef4444" font-size="10" font-family="Inter,sans-serif" font-weight="700">X</text><text x="288" y="186" fill="#3b82f6" font-size="10" font-family="Inter,sans-serif" font-weight="700">Z</text>'
+              + '<g stroke="#4f5b74" stroke-width="0.8"><line x1="228" y1="42" x2="244" y2="42"/><line x1="228" y1="158" x2="244" y2="158"/><line x1="238" y1="42" x2="238" y2="158" stroke-dasharray="2 2"/><line x1="176" y1="220" x2="238" y2="186"/></g>'
+              + '<text x="248" y="103" fill="#8e9bb5" font-size="8.5" font-family="Inter,sans-serif">H: 10m</text><text x="206" y="218" fill="#8e9bb5" font-size="8.5" font-family="Inter,sans-serif" transform="rotate(-28,206,218)">Base: 25×20</text>'
+              + '<g stroke="#8e9bb5" stroke-width="1.05" fill="#1e2230" fill-opacity="0.75">'
+                + '<polygon points="168,144 224,174 168,204 112,174"/><polygon points="112,174 168,204 168,212 112,182"/><polygon points="168,204 224,174 224,182 168,212"/>'
+                + '<polygon points="126,166 168,189 168,136 126,113"/><polygon points="168,189 210,166 210,113 168,136"/>'
+                + '<polygon points="168,86 232,120 168,154 104,120" fill="#252a3b"/><polygon points="104,120 168,154 168,160 104,126"/><polygon points="168,154 232,120 232,126 168,160"/>'
+                + '<polygon points="138,116 168,132 168,94 138,78"/><polygon points="168,132 198,116 198,78 168,94"/>'
+                + '<polygon points="168,48 218,75 168,102 118,75" fill="#2a3044"/><polygon points="118,75 168,102 168,107 118,80"/><polygon points="168,102 218,75 218,80 168,107"/>'
+                + '<polygon points="168,36 192,49 168,62 144,49" fill="#323952"/>'
+              + '</g>'
+              + '<g fill="#ffcf5a" stroke="#d29a24" stroke-width="0.7"><circle cx="104" cy="126" r="2.2"/><circle cx="232" cy="126" r="2.2"/><circle cx="168" cy="160" r="2.2"/><circle cx="118" cy="80" r="2.2"/><circle cx="218" cy="80" r="2.2"/></g>'
+              + '<g stroke="#cbd5e1" stroke-width="0.9"><line x1="142" y1="122" x2="142" y2="174"/><line x1="154" y1="128" x2="154" y2="181"/><line x1="182" y1="128" x2="182" y2="181"/><line x1="194" y1="122" x2="194" y2="174"/></g>'
             + '</svg>'
           + '</div>'
         + '</section>'
         + '<aside class="wc-card wc-env">'
           + '<div><h2 class="wc-env-hd">Estado del entorno</h2><div class="wc-env-list">'
-            + '<div class="wc-env-item"><div class="wc-env-ic ok">✓</div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
-            + '<div class="wc-env-item"><div class="wc-env-ic">DB</div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
-            + '<div class="wc-env-item"><div class="wc-env-ic">3D</div><div class="wc-env-copy"><div class="wc-env-t">Terreno real + 4 ángulos</div><div class="wc-env-s">Ciclo 0 → 10 sincronizado</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Terreno real + 4 ángulos</div><div class="wc-env-s">Ciclo 0 → 10 sincronizado</div></div></div>'
           + '</div></div><div class="wc-env-ft">1 proyecto activo · ' + H.totalBlocks.toLocaleString() + ' bloques</div>'
         + '</aside>'
       + '</div>'
       + '<section class="wc-feats">'
-        + '<article class="wc-card wc-feat" onclick="go(\'home\')"><div class="wc-feat-ic">1</div><h3 class="wc-feat-t">1. Elegir plano</h3><p class="wc-feat-d">Explora tu biblioteca y selecciona el Hábitat de gallinas.</p><span class="wc-tag">1 activo</span></article>'
-        + '<article class="wc-card wc-feat" onclick="openCycle(\'dig\')"><div class="wc-feat-ic">2</div><h3 class="wc-feat-t">2. Revisar capas</h3><p class="wc-feat-d">Excavación (Capa 0) y avance 3D sincronizado hasta la Capa 10.</p><span class="wc-tag">Capa por capa</span></article>'
-        + '<article class="wc-card wc-feat" onclick="openCycle(\'materials\')"><div class="wc-feat-ic">3</div><h3 class="wc-feat-t">3. Marcar inventario</h3><p class="wc-feat-d">Prepara los bloques en tu cofre antes de iniciar la obra.</p><span class="wc-tag">Lista de bloques</span></article>'
+        + '<article class="wc-card wc-feat" onclick="go(\'home\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="14" y1="12" x2="14" y2="20"/></svg></div><h3 class="wc-feat-t">1. Elegir plano</h3><p class="wc-feat-d">Explora la biblioteca de construcciones y selecciona tu próximo objetivo.</p><span class="wc-tag">1 activo</span></article>'
+        + '<article class="wc-card wc-feat" onclick="openCycle(\'dig\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div><h3 class="wc-feat-t">2. Revisar capas</h3><p class="wc-feat-d">Inspecciona la fase de excavación y avanza nivel por nivel en 3D.</p><span class="wc-tag">Capa por capa</span></article>'
+        + '<article class="wc-card wc-feat" onclick="openCycle(\'materials\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div><h3 class="wc-feat-t">3. Marcar inventario</h3><p class="wc-feat-d">Organiza tus materiales y marca los bloques listos en tu cofre.</p><span class="wc-tag">Lista de bloques</span></article>'
       + '</section>'
     + '</main>' + bnav();
 }
@@ -224,10 +236,10 @@ function screenHome() {
 /* ---------- Ciclo unificado (4 fases) ---------- */
 function stepperHtml() {
   var phases = [
-    { id: 'materials', t: '1. Materiales', s: 'Inventario del cofre' },
-    { id: 'dig',       t: '2. Excavación', s: 'Capa 0 · Terreno' },
+    { id: 'materials', t: '1. Materiales',   s: 'Inventario del cofre' },
+    { id: 'dig',       t: '2. Excavación',   s: 'Capa 0 · Terreno' },
     { id: 'build',     t: '3. Construcción', s: 'Capa ' + Math.max(1, V.layer) + ' de 10' },
-    { id: 'done',      t: '4. Finalizado', s: V.phase === 'done' ? '100% listo' : 'Cierre del hábitat' }
+    { id: 'done',      t: '4. Finalizado',   s: V.phase === 'done' ? '100% listo' : 'Cierre del hábitat' }
   ];
   var order = ['materials', 'dig', 'build', 'done'];
   var curIdx = order.indexOf(V.phase);
@@ -337,12 +349,23 @@ function screenCycle() {
     var counts = V.layer >= 1 ? H.countLayer(V.layer) : {};
     var keys = Object.keys(counts);
 
+    var excBox = '';
+    if (V.layer === 0 && H.excavationSpecs) {
+      excBox = '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de Tierra antes de colocar Agua o muros.</div>'
+        + '<div class="mat-hd"><span>Medidas exactas por excavación</span></div>'
+        + '<div class="stat-list">'
+          + H.excavationSpecs.map(function (sp) {
+              return '<div><b>' + sp.label.split(' (')[0] + ':</b> ' + sp.width + ' ancho × ' + sp.length + ' largo × ' + sp.depth + ' prof.</div>';
+            }).join('')
+        + '</div>';
+    }
+
     body = '<div class="build-grid">'
       + viewerCardHtml(V.layer)
       + '<div class="gd-card">'
         + '<h2 class="gd-title">' + info.title + '</h2>'
         + '<p class="gd-desc">' + info.desc + '</p>'
-        + (V.layer === 0 ? '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de tierra antes de colocar agua o muros.</div>' : '')
+        + excBox
         + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa</span><span class="mat-cnt">' + keys.length + ' tipos</span></div>'
             + keys.map(function (k) {
               var b = H.blocks[k];
