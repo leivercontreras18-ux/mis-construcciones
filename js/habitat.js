@@ -1,24 +1,27 @@
+/* ==========================================================================
+   HÁBITAT DE GALLINAS — Plano maestro 25×20 con nombres oficiales de Minecraft
+   ========================================================================== */
 window.HABITAT = (function () {
-  var W = 25;
-  var D = 20;
+  var W = 25; // X: 0..24 (Ancho)
+  var D = 20; // Z: 0..19 (Largo)
 
   var BLOCKS = {
-    dark_oak_log:    { name: 'Tronco de roble oscuro',    cat: 'madera',     top: '#422b15', left: '#332010', right: '#26170b', accent: '#5a3d22' },
-    spruce_planks:   { name: 'Tablones de abeto',         cat: 'madera',     top: '#725430', left: '#5f4527', right: '#4d371e', accent: '#87653d' },
-    dark_oak_planks: { name: 'Tablones de roble oscuro',  cat: 'madera',     top: '#422b15', left: '#352211', right: '#291a0d', accent: '#57391e' },
-    fence:           { name: 'Valla de roble oscuro',     cat: 'madera',     top: '#4a3018', left: '#3b2613', right: '#2d1c0e', accent: '#624123', shape: 'fence' },
-    gate:            { name: 'Puerta de valla de abeto',  cat: 'madera',     top: '#725430', left: '#5f4527', right: '#4d371e', accent: '#8c6940', shape: 'gate' },
-    cobble:          { name: 'Adoquín',                   cat: 'piedra',     top: '#7d7d7d', left: '#686868', right: '#545454', accent: '#969696' },
-    stone_brick:     { name: 'Ladrillos de piedra',       cat: 'piedra',     top: '#7a7a7a', left: '#646464', right: '#525252', accent: '#8f8f8f' },
-    moss_stone:      { name: 'Adoquín musgoso',           cat: 'piedra',     top: '#667c55', left: '#536645', right: '#415236', accent: '#7c9668' },
-    water:           { name: 'Agua',                      cat: 'naturaleza', top: '#2f6fd6', left: '#2458ad', right: '#1b4487', accent: '#5994f2', shape: 'water' },
-    hay:             { name: 'Fardo de heno',             cat: 'naturaleza', top: '#d8b726', left: '#b8981c', right: '#967a12', accent: '#a8392b' },
-    sugarcane:       { name: 'Caña de azúcar',            cat: 'naturaleza', top: '#78b848', left: '#639e38', right: '#4e802a', accent: '#94d462', shape: 'cane' },
-    lily:            { name: 'Nenúfar',                   cat: 'naturaleza', top: '#2f7d2b', left: '#256622', right: '#1c4f19', accent: '#489e43', shape: 'flat' },
-    moss:            { name: 'Bloque de musgo',           cat: 'naturaleza', top: '#597d2e', left: '#496824', right: '#3a541c', accent: '#6f9b3a' },
-    leaves:          { name: 'Hojas de roble',            cat: 'naturaleza', top: '#4a7a26', left: '#3b631e', right: '#2e4f17', accent: '#629c34' },
-    lantern:         { name: 'Linterna',                  cat: 'luces',      top: '#4b525e', left: '#ffcf5a', right: '#e0a224', accent: '#fff2b2', shape: 'lantern', glow: true },
-    chicken:         { name: 'Gallina',                   cat: 'luces',      top: '#ffffff', left: '#e5e7eb', right: '#cbd5e1', accent: '#e04836', shape: 'chicken', ignoreMat: true }
+    dark_oak_log:    { name: 'Tronco de roble oscuro',   cat: 'madera',     top: '#4a331c', left: '#382513', right: '#2b1c0e', accent: '#634629', tex: 'log' },
+    spruce_planks:   { name: 'Tablones de abeto',        cat: 'madera',     top: '#755632', left: '#614628', right: '#4f381f', accent: '#8a673e', tex: 'planks' },
+    dark_oak_planks: { name: 'Tablones de roble oscuro', cat: 'madera',     top: '#452e18', left: '#372412', right: '#2a1b0d', accent: '#593c20', tex: 'planks' },
+    fence:           { name: 'Valla de roble oscuro',    cat: 'madera',     top: '#4d331a', left: '#3d2814', right: '#2e1e0f', accent: '#634324', shape: 'fence', tex: 'planks' },
+    gate:            { name: 'Puerta de valla de abeto', cat: 'madera',     top: '#785833', left: '#634829', right: '#503920', accent: '#916c42', shape: 'gate', tex: 'planks' },
+    cobble:          { name: 'Adoquín',                  cat: 'piedra',     top: '#808080', left: '#6a6a6a', right: '#565656', accent: '#999999', tex: 'cobble' },
+    stone_brick:     { name: 'Ladrillos de piedra',      cat: 'piedra',     top: '#7c7c7c', left: '#666666', right: '#535353', accent: '#949494', tex: 'bricks' },
+    moss_stone:      { name: 'Adoquín musgoso',          cat: 'piedra',     top: '#687f56', left: '#556946', right: '#435437', accent: '#809c6a', tex: 'cobble' },
+    water:           { name: 'Cubo de agua',             cat: 'naturaleza', top: '#2b6fdb', left: '#2158b0', right: '#19458c', accent: '#5c97f5', shape: 'water', tex: 'water' },
+    hay:             { name: 'Fardo de heno',            cat: 'naturaleza', top: '#dbb927', left: '#bd9d1c', right: '#9c8014', accent: '#ad3828', tex: 'hay' },
+    sugarcane:       { name: 'Caña de azúcar',           cat: 'naturaleza', top: '#7ab848', left: '#659e38', right: '#4f802a', accent: '#97d663', shape: 'cane', tex: 'noise' },
+    lily:            { name: 'Nenúfar',                  cat: 'naturaleza', top: '#31802c', left: '#266622', right: '#1d4f1a', accent: '#48a143', shape: 'flat', tex: 'noise' },
+    moss:            { name: 'Bloque de musgo',          cat: 'naturaleza', top: '#5c8230', left: '#4b6b26', right: '#3b571d', accent: '#729e3d', tex: 'noise' },
+    leaves:          { name: 'Hojas de roble',           cat: 'naturaleza', top: '#497a26', left: '#3a631e', right: '#2d4f17', accent: '#629c35', tex: 'leaves' },
+    lantern:         { name: 'Farol',                    cat: 'luces',      top: '#4b5361', left: '#ffd15c', right: '#e0a324', accent: '#fff3b8', shape: 'lantern', glow: true, tex: 'noise' },
+    chicken:         { name: 'Gallina',                  cat: 'luces',      top: '#ffffff', left: '#e5e7eb', right: '#cbd5e1', accent: '#e04836', shape: 'chicken', ignoreMat: true }
   };
 
   var CATS = [
@@ -28,33 +31,179 @@ window.HABITAT = (function () {
     { id: 'luces',      name: 'Iluminación' }
   ];
 
+  /* Desglose exacto de excavación (234 + 63 + 21 = 318 bloques de Tierra) */
   var EXCAVATION_SPECS = [
-    { id: 'canal',    label: 'Canal en U (tramos X:3..21, Z:3..15)', width: 19, length: 13, depth: 2, note: 'Brazos laterales de 3×13 y frente de 19×3; el centro queda ocupado por patio y pabellón.' },
-    { id: 'pabellon', label: 'Base del pabellón (X:8..16, Z:3..9)',      width: 9,  length: 7,  depth: 1, note: 'Huella rectangular para cimientos de Ladrillos de piedra.' },
-    { id: 'camino',   label: 'Camino de acceso (X:11..13, Z:10..19)',    width: 3,  length: 10, depth: 1, note: 'Pasillo alineado al arco de entrada (cruza el puente sobre el canal).' }
+    {
+      id: 'canal',
+      title: 'Canal en U (-2 prof.)',
+      dims: '2 brazos 3×13 + frente 13×3',
+      blocks: 234,
+      depth: 2,
+      color: '#f97316',
+      coords: 'Brazos X:3..5 y X:19..21 (Z:3..15) · Frente X:6..18 (Z:13..15)'
+    },
+    {
+      id: 'pabellon',
+      title: 'Base del pabellón (-1 prof.)',
+      dims: '9 ancho × 7 largo',
+      blocks: 63,
+      depth: 1,
+      color: '#eab308',
+      coords: 'Rectángulo central en X:8..16, Z:3..9'
+    },
+    {
+      id: 'camino',
+      title: 'Camino de acceso (-1 prof.)',
+      dims: 'ext. 3×4 + int. 3×3',
+      blocks: 21,
+      depth: 1,
+      color: '#facc15',
+      coords: 'Entrada X:11..13 (Z:16..19) y tramo interior X:11..13 (Z:10..12)'
+    }
   ];
 
   var LAYERS = [
     {
-      id: 0, short: 'Excavación', title: 'Capa 0: Excavación del terreno',
-      desc: 'Retira Tierra antes de colocar bloques. Revisa ancho × largo × profundidad de cada tramo.',
+      id: 0, short: 'Excavación (Capa 0)', title: 'Capa 0: Excavación del terreno',
+      desc: 'Retira Tierra antes de colocar bloques. Verifica los márgenes y marca cada tramo excavado.',
+      calloutList: [
+        { x: 4,  y: -1, z: 8,  side: 'left',   text: 'Canal en U: 2 brazos 3×13 + frente 13×3 · prof. -2', color: '#fb923c' },
+        { x: 1,  y: 0,  z: 10, side: 'left',   text: 'Margen libre: 3 bloq. en laterales y fondo',          color: '#94a3b8' },
+        { x: 12, y: -1, z: 6,  side: 'right',  text: 'Base pabellón: 9×7 · prof. -1',                       color: '#facc15' },
+        { x: 12, y: -1, z: 17, side: 'bottom', text: 'Camino: ext. 3×4 + int. 3×3 · prof. -1',              color: '#fde047' }
+      ],
       steps: [
-        'Delimita el perímetro de 25 × 20 bloques sobre Bloque de césped.',
-        'Excava Canal en U: 19 × 13 × 2 de profundidad (tramos de 3 bloques de ancho).',
-        'Excava Base del pabellón: 9 × 7 × 1 de profundidad.',
-        'Excava Camino de acceso: 3 × 10 × 1 de profundidad.'
+        'Deja 3 bloques de Bloque de césped libre en laterales y fondo como margen perimetral.',
+        'Delimita el terreno total de 25 × 20 bloques.',
+        'Excava el Canal en U a 2 bloques de profundidad (234 bloques de Tierra).',
+        'Excava la Base del pabellón (9 × 7 × 1) y los dos tramos del Camino de acceso (ext. 3×4 + int. 3×3 × 1).'
       ]
     },
-    { id: 1, short: 'Fondo y cimientos', title: 'Capa 1: Fondo del canal', desc: 'Reviste el fondo del canal (-2) con Adoquín y Adoquín musgoso.', steps: ['Cubre el fondo del canal con Adoquín y Adoquín musgoso.'] },
-    { id: 2, short: 'Agua y suelo', title: 'Capa 2: Agua, camino y base', desc: 'Llena el canal con Agua, coloca Adoquín en el camino y Ladrillos de piedra en la base.', steps: ['Vierte Agua en el canal en U.', 'Completa el camino y la plataforma 9×7.'] },
-    { id: 3, short: 'Bases y puente', title: 'Capa 3: Zócalo, puente y pilares', desc: 'Instala el borde de Ladrillos de piedra, tablero de Tablones de abeto y Tronco de roble oscuro.', steps: ['Levanta el zócalo perimetral y el puente.', 'Marca esquinas con Tronco de roble oscuro.'] },
-    { id: 4, short: 'Vallas y muros', title: 'Capa 4: Vallas y muros bajos', desc: 'Coloca Valla de roble oscuro, Puerta de valla de abeto y Tablones de abeto.', steps: ['Rodea el perímetro con Valla de roble oscuro.', 'Instala las puertas de valla y muros bajos.'] },
-    { id: 5, short: 'Patio y altura media', title: 'Capa 5: Heno, Caña de azúcar y Nenúfar', desc: 'Añade Fardo de heno, Caña de azúcar, Nenúfar y Hojas de roble.', steps: ['Coloca Fardo de heno en las esquinas.', 'Planta Caña de azúcar y Nenúfar en el canal.'] },
-    { id: 6, short: 'Vigas y luces', title: 'Capa 6: Vigas y Linterna perimetral', desc: 'Une vigas de Tronco de roble oscuro y coloca Linterna en postes.', steps: ['Coloca travesaños superiores.', 'Añade Linterna en esquinas y puente.'] },
-    { id: 7, short: 'Alero del techo', title: 'Capa 7: Alero de la pagoda', desc: 'Arma el primer nivel escalonado (11 × 9) con Ladrillos de piedra y Tablones de roble oscuro.', steps: ['Construye el alero sobresaliente.', 'Remata el arco frontal con Linterna.'] },
-    { id: 8, short: 'Cuerpo del techo', title: 'Capa 8: Segundo nivel del techo', desc: 'Reduce a 9 × 7 manteniendo bordes de Tablones de roble oscuro.', steps: ['Coloca el segundo anillo del techo.'] },
-    { id: 9, short: 'Cumbrera', title: 'Capa 9: Cumbrera superior', desc: 'Cierra el techo (7 × 5) y la cresta central con Tablones de roble oscuro.', steps: ['Completa la cumbrera superior.'] },
-    { id: 10, short: 'Acabados finales', title: 'Capa 10: Bloque de musgo y Linterna', desc: 'Añade Bloque de musgo, Hojas de roble, Linterna en esquinas y Gallina.', steps: ['Aplica Bloque de musgo y Hojas de roble.', 'Cuelga Linterna en esquinas y ubica Gallina.'] }
+    {
+      id: 1, short: 'Fondo y cimientos', title: 'Capa 1: Fondo del canal (-2)',
+      desc: 'Cubre el fondo excavado del canal con Adoquín y Adoquín musgoso.',
+      calloutList: [
+        { x: 4, y: -1, z: 9, side: 'left', text: 'Fondo canal: Adoquín + Adoquín musgoso (Y = -2)', color: '#93c5fd' }
+      ],
+      steps: [
+        'Rellena los dos brazos laterales (3 × 13) y el frente (13 × 3) en el nivel -2 con Adoquín y Adoquín musgoso.',
+        'La huella del pabellón (9 × 7) y el camino permanecen a -1 listos para la Capa 2.'
+      ]
+    },
+    {
+      id: 2, short: 'Agua y suelo', title: 'Capa 2: Cubo de agua, camino y piso 9×7',
+      desc: 'Vierte Cubo de agua en el canal en U, coloca Adoquín en el camino y Ladrillos de piedra en el pabellón.',
+      calloutList: [
+        { x: 4,  y: 0, z: 9,  side: 'left',   text: 'Canal lleno con Cubo de agua (nivel -1)', color: '#60a5fa' },
+        { x: 12, y: 0, z: 6,  side: 'right',  text: 'Piso pabellón: Ladrillos de piedra 9×7',  color: '#cbd5e1' },
+        { x: 12, y: 0, z: 17, side: 'bottom', text: 'Camino: Adoquín + Adoquín musgoso',       color: '#cbd5e1' }
+      ],
+      steps: [
+        'Coloca Cubo de agua en todo el canal en U hasta que la corriente quede completamente nivelada.',
+        'Rellena el camino exterior (3 × 4) e interior (3 × 3) con Adoquín y Adoquín musgoso.',
+        'Completa la losa base de 9 × 7 con Ladrillos de piedra.'
+      ]
+    },
+    {
+      id: 3, short: 'Bases y puente', title: 'Capa 3: Zócalo perimetral, puente y pilares',
+      desc: 'Levanta el zócalo exterior (23 × 17), el puente sobre el canal y las bases de Tronco de roble oscuro.',
+      calloutList: [
+        { x: 1,  y: 1, z: 8,  side: 'left',   text: 'Zócalo perimetral: 23 × 17 bloq.',        color: '#cbd5e1' },
+        { x: 12, y: 1, z: 14, side: 'bottom', text: 'Puente: 5 ancho × 3 largo',               color: '#fdba74' },
+        { x: 16, y: 1, z: 3,  side: 'right',  text: 'Pilares: Tronco de roble oscuro (9×7)',   color: '#d8b4fe' }
+      ],
+      steps: [
+        'Construye el borde perimetral en X:1..23, Z:1..17 con Ladrillos de piedra y postes de Tronco de roble oscuro (deja libre la entrada X:11..13, Z:17).',
+        'Cruza el canal frontal con el puente de 5 × 3 (Tablones de abeto al centro y Tablones de roble oscuro en los bordes).',
+        'Levanta el zócalo y las 4 esquinas del pabellón 9 × 7.'
+      ]
+    },
+    {
+      id: 4, short: 'Vallas y muros', title: 'Capa 4: Valla de roble oscuro, puertas y muros',
+      desc: 'Instala toda la Valla de roble oscuro perimetral, las 3 Puerta de valla de abeto y muros bajos.',
+      calloutList: [
+        { x: 1,  y: 2, z: 9,  side: 'left',   text: 'Valla de roble oscuro sobre el zócalo',  color: '#fdba74' },
+        { x: 12, y: 1, z: 17, side: 'bottom', text: '3 × Puerta de valla de abeto (entrada)', color: '#fde047' },
+        { x: 16, y: 2, z: 6,  side: 'right',  text: 'Muros bajos: Tablones de abeto',         color: '#cbd5e1' }
+      ],
+      steps: [
+        'Coloca Valla de roble oscuro sobre todo el muro perimetral entre cada poste de Tronco de roble oscuro.',
+        'Instala 3 Puerta de valla de abeto en la entrada frontal (X:11..13, Z:17) y las barandas del puente.',
+        'Sube el primer nivel de paredes de Tablones de abeto en el pabellón dejando la puerta central.'
+      ]
+    },
+    {
+      id: 5, short: 'Patio y altura media', title: 'Capa 5: Ventanas, Fardo de heno y vegetación',
+      desc: 'Completa la altura media de muros y decora el patio con Fardo de heno, Caña de azúcar y Nenúfar.',
+      calloutList: [
+        { x: 6,  y: 2, z: 6,  side: 'left',  text: 'Caña de azúcar en orillas + Nenúfar',    color: '#86efac' },
+        { x: 17, y: 2, z: 11, side: 'right', text: 'Fardo de heno en esquinas del patio',    color: '#fde047' }
+      ],
+      steps: [
+        'Sube un bloque más los postes del arco frontal y las paredes del pabellón (usa Valla de roble oscuro como ventanas).',
+        'Apila Fardo de heno a ambos lados del patio interior.',
+        'Planta Caña de azúcar de 2 bloques junto al agua, coloca Nenúfar en el canal y Hojas de roble al frente.'
+      ]
+    },
+    {
+      id: 6, short: 'Vigas y luces', title: 'Capa 6: Vigas superiores y Farol perimetral',
+      desc: 'Une con Tronco de roble oscuro el arco de entrada y el marco del pabellón, y coloca cada Farol.',
+      calloutList: [
+        { x: 12, y: 4, z: 17, side: 'bottom', text: 'Viga del arco Torii: 7 bloq. de ancho', color: '#fdba74' },
+        { x: 1,  y: 3, z: 6,  side: 'left',   text: 'Farol sobre postes perimetrales',       color: '#fde047' }
+      ],
+      steps: [
+        'Tiende la viga horizontal de 7 bloques de Tronco de roble oscuro sobre los postes de entrada (X:9..15, Z:17).',
+        'Cierra el anillo superior de vigas de 9 × 7 sobre las paredes del pabellón.',
+        'Coloca un Farol encima de cada poste del perímetro y en la entrada del puente.'
+      ]
+    },
+    {
+      id: 7, short: 'Alero del techo', title: 'Capa 7: Alero de la pagoda (11×9) y remate Torii',
+      desc: 'Construye el primer alero sobresaliente del techo y corona el arco frontal.',
+      calloutList: [
+        { x: 17, y: 5, z: 6,  side: 'right',  text: 'Alero pagoda: 11 × 9 (vuelo de 1 bloq.)', color: '#cbd5e1' },
+        { x: 12, y: 5, z: 17, side: 'bottom', text: 'Remate Torii: 9 bloq. + 2 Farol',         color: '#fde047' }
+      ],
+      steps: [
+        'Corona el arco frontal con 9 Tablones de roble oscuro (X:8..16, Z:17) y cuelga 2 Farol debajo de los extremos.',
+        'Construye el anillo exterior del techo (11 × 9) con Ladrillos de piedra y esquinas de Tablones de roble oscuro.'
+      ]
+    },
+    {
+      id: 8, short: 'Cuerpo del techo', title: 'Capa 8: Segundo nivel escalonado (9×7)',
+      desc: 'Sube el segundo anillo del techo pagoda apoyado sobre el marco del pabellón.',
+      calloutList: [
+        { x: 16, y: 6, z: 6, side: 'right', text: 'Segundo nivel techo: 9 × 7 bloq.', color: '#cbd5e1' }
+      ],
+      steps: [
+        'Coloca el anillo de 9 × 7 con Ladrillos de piedra y esquinas de Tablones de roble oscuro un nivel más arriba.'
+      ]
+    },
+    {
+      id: 9, short: 'Cumbrera', title: 'Capa 9: Cierre superior y cumbrera (7×5)',
+      desc: 'Cierra la tapa del techo y remata la cresta central con Tablones de roble oscuro.',
+      calloutList: [
+        { x: 12, y: 8, z: 6, side: 'right', text: 'Cumbrera central: 9 bloq. de largo', color: '#fdba74' }
+      ],
+      steps: [
+        'Rellena la plataforma superior de 7 × 5 para sellar por completo el techo.',
+        'Coloca la hilera central de 9 Tablones de roble oscuro (X:8..16, Z:6) como cumbrera.'
+      ]
+    },
+    {
+      id: 10, short: 'Acabados finales', title: 'Capa 10: Bloque de musgo, Farol y Gallina',
+      desc: 'Decora el techo con Bloque de musgo y Hojas de roble, cuelga los 4 Farol del alero e introduce tus gallinas.',
+      calloutList: [
+        { x: 12, y: 8, z: 5,  side: 'right', text: 'Bloque de musgo + Hojas de roble en techo', color: '#86efac' },
+        { x: 7,  y: 4, z: 10, side: 'left',  text: '4 × Farol colgantes en esquinas de pagoda', color: '#fde047' }
+      ],
+      steps: [
+        'Salpica Bloque de musgo y Hojas de roble sobre el techo de piedra.',
+        'Cuelga un Farol debajo de cada una de las 4 esquinas del alero (Capa 7).',
+        'Lleva tus gallinas con semillas de trigo al interior y cierra las puertas de valla.'
+      ]
+    }
   ];
 
   var voxels = [];
@@ -85,6 +234,20 @@ window.HABITAT = (function () {
     return (x >= 8 && x <= 16 && z >= 3 && z <= 9);
   }
 
+  function digDepth(x, z) {
+    if (x < 0 || x >= W || z < 0 || z >= D) return 0;
+    if (isCanal(x, z)) return 2;
+    if (isPavilion(x, z) || isPath(x, z)) return 1;
+    return 0;
+  }
+
+  function digZoneName(x, z) {
+    if (isCanal(x, z)) return 'Canal en U (Prof. -2)';
+    if (isPavilion(x, z)) return 'Base del pabellón 9×7 (Prof. -1)';
+    if (isPath(x, z)) return 'Camino de acceso (Prof. -1)';
+    return 'Bloque de césped (Nivel 0)';
+  }
+
   var x, z;
   for (z = 0; z < D; z++) {
     for (x = 0; x < W; x++) {
@@ -94,12 +257,14 @@ window.HABITAT = (function () {
     }
   }
 
+  // Capa 1: Fondo del canal
   for (z = 0; z < D; z++) {
     for (x = 0; x < W; x++) {
       if (isCanal(x, z)) add(x, -1, z, ((x * 7 + z * 13) % 5 === 0) ? 'moss_stone' : 'cobble', 1);
     }
   }
 
+  // Capa 2: Agua, camino y base pabellón
   for (z = 0; z < D; z++) {
     for (x = 0; x < W; x++) {
       if (isCanal(x, z)) add(x, 0, z, 'water', 2);
@@ -119,6 +284,7 @@ window.HABITAT = (function () {
     return false;
   }
 
+  // Capa 3
   for (z = 1; z <= 17; z++) {
     for (x = 1; x <= 23; x++) {
       if (!isPerimeter(x, z) || (z === 17 && x >= 10 && x <= 14)) continue;
@@ -140,6 +306,7 @@ window.HABITAT = (function () {
     }
   }
 
+  // Capa 4
   for (z = 1; z <= 17; z++) {
     for (x = 1; x <= 23; x++) {
       if (!isPerimeter(x, z) || (z === 17 && x >= 10 && x <= 14)) continue;
@@ -160,6 +327,7 @@ window.HABITAT = (function () {
     }
   }
 
+  // Capa 5
   add(10, 3, 17, 'dark_oak_log', 5); add(14, 3, 17, 'dark_oak_log', 5);
   for (z = 3; z <= 9; z++) {
     for (x = 8; x <= 16; x++) {
@@ -178,6 +346,7 @@ window.HABITAT = (function () {
   [[4,6],[4,11],[20,7],[20,11],[7,14],[17,14]].forEach(function (p) { add(p[0], 1, p[1], 'lily', 5); });
   [[3,18],[4,18],[7,18],[17,18],[20,18],[21,18]].forEach(function (p) { add(p[0], 1, p[1], 'leaves', 5); });
 
+  // Capa 6
   for (x = 9; x <= 15; x++) add(x, 4, 17, 'dark_oak_log', 6);
   for (z = 3; z <= 9; z++) {
     for (x = 8; x <= 16; x++) {
@@ -191,6 +360,7 @@ window.HABITAT = (function () {
   }
   add(10, 3, 13, 'lantern', 6); add(14, 3, 13, 'lantern', 6);
 
+  // Capas 7..10
   for (x = 8; x <= 16; x++) add(x, 5, 17, 'dark_oak_planks', 7);
   add(9, 3, 17, 'lantern', 7); add(15, 3, 17, 'lantern', 7);
   for (z = 2; z <= 10; z++) {
@@ -235,7 +405,7 @@ window.HABITAT = (function () {
   excavation.forEach(function (e) { totalDig += e.depth; });
 
   function formatStacks(n) {
-    if (n < 64) return n + ' u.';
+    if (n < 64) return n + ' bloq.';
     var s = Math.floor(n / 64), r = n % 64;
     return n + ' (' + s + (s === 1 ? ' stack' : ' stacks') + (r ? ' + ' + r : '') + ')';
   }
@@ -245,6 +415,7 @@ window.HABITAT = (function () {
     blocks: BLOCKS, cats: CATS, layers: LAYERS, excavationSpecs: EXCAVATION_SPECS,
     voxels: voxels, excavation: excavation, totalBlocks: totalBlocks, totalDig: totalDig,
     totalCounts: totalCounts, countLayer: countBlocks, formatStacks: formatStacks,
-    isCanal: isCanal, isPath: isPath, isPavilion: isPavilion
+    isCanal: isCanal, isPath: isPath, isPavilion: isPavilion,
+    digDepth: digDepth, digZoneName: digZoneName
   };
 })();
