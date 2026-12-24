@@ -1,13 +1,14 @@
 /* ---------- Estado persistente en localStorage ---------- */
-var STORE_KEY = 'mc_habitat_v2';
+var STORE_KEY = 'mc_habitat_v3';
 var H = window.HABITAT;
 
 function defaultState() {
   return {
-    s: 'welcome',       // 'welcome' | 'home' | 'cycle'
-    phase: 'materials', // 'materials' | 'dig' | 'build' | 'done'
-    layer: 0,           // 0..10
-    mats: {},           // { blockKey: true }
+    s: 'welcome',
+    phase: 'materials',
+    layer: 0,
+    mats: {},
+    excDone: {},
     onlyLayer: false,
     showCotas: true,
     showLights: true,
@@ -233,7 +234,7 @@ function screenHome() {
     + '</main>' + bnav();
 }
 
-/* ---------- Ciclo unificado (4 fases) ---------- */
+/* ---------- Ciclo unificado ---------- */
 function stepperHtml() {
   var phases = [
     { id: 'materials', t: '1. Materiales',   s: 'Inventario del cofre' },
@@ -259,6 +260,12 @@ function toggleMat(key) {
   render();
 }
 
+function toggleExc(id) {
+  V.excDone[id] = !V.excDone[id];
+  saveState();
+  render();
+}
+
 function screenMaterials() {
   var grouped = {};
   H.cats.forEach(function (c) { grouped[c.id] = []; });
@@ -274,7 +281,7 @@ function screenMaterials() {
 
   return '<section class="mat-grid">' + H.cats.map(function (cat) {
     var rows = grouped[cat.id] || [];
-    return '<div class="mat-card"><div class="mat-hd"><span>' + cat.name + '</span><span class="mat-cnt">' + rows.length + ' tipos</span></div>'
+    return '<div class="mat-card"><div class="mat-hd"><span>' + cat.name + '</span><span>' + rows.length + ' tipos</span></div>'
       + rows.map(function (r) {
         var chk = V.mats[r.key] ? 'checked' : '';
         return '<label class="mat-row"><input type="checkbox" ' + chk + ' onchange="toggleMat(\'' + r.key + '\')">'
@@ -283,8 +290,8 @@ function screenMaterials() {
           + '<span class="mat-cnt">' + H.formatStacks(r.count) + '</span></label>';
       }).join('') + '</div>';
   }).join('') + '</section>'
-  + '<div class="gd-card"><div class="vp-top"><span class="vp-title">Inventario listo: ' + readyBlocks.toLocaleString() + ' / ' + H.totalBlocks.toLocaleString() + ' bloques</span>'
-    + '<div class="vp-ctrls"><button class="vp-btn" onclick="openCycle(\'dig\')">Saltar (Creativo)</button><button class="wc-cta" onclick="openCycle(\'dig\')">✓ Materiales listos · Ir a Excavación →</button></div></div></div>';
+  + '<div class="gd-card"><div class="vp-top"><span class="vp-title">Inventario en cofre: ' + readyBlocks.toLocaleString() + ' / ' + H.totalBlocks.toLocaleString() + ' bloques</span>'
+    + '<div class="vp-ctrls"><button class="vp-btn" onclick="openCycle(\'dig\')">Saltar (Modo Creativo)</button><button class="wc-cta" onclick="openCycle(\'dig\')">✓ Materiales listos · Ir a Excavación →</button></div></div></div>';
 }
 
 function setLayer(n) {
@@ -305,7 +312,7 @@ function nextCycleStep() {
     toast('Capa ' + (V.layer - 1) + ' lista · Pasando a Capa ' + V.layer);
   } else {
     V.phase = 'done';
-    toast('¡Hábitat de gallinas completado al 100%!');
+    toast('¡Hábitat de gallinas completado!');
   }
   saveState();
   render();
@@ -332,7 +339,7 @@ function resetProgress() {
 }
 
 function screenCycle() {
-  var crumb = V.phase === 'materials' ? '1. Materiales' : (V.phase === 'dig' ? '2. Excavación' : (V.phase === 'done' ? '4. Finalizado' : '3. Capa ' + V.layer + ' de 10'));
+  var crumb = V.phase === 'materials' ? '1. Materiales' : (V.phase === 'dig' ? '2. Excavación (Capa 0)' : (V.phase === 'done' ? '4. Finalizado' : '3. Capa ' + V.layer + ' de 10'));
   var body = '';
 
   if (V.phase === 'materials') {
@@ -340,8 +347,8 @@ function screenCycle() {
   } else if (V.phase === 'done') {
     body = '<div class="build-grid">'
       + viewerCardHtml(10)
-      + '<div class="gd-card"><div class="done-box"><b>¡Proyecto completado!</b> El Hábitat de gallinas (25 × 20) está listo.</div>'
-        + '<div class="stat-list"><div>Bloques colocados: <b>' + H.totalBlocks.toLocaleString() + '</b></div><div>Volumen excavado: <b>' + H.totalDig + ' bloques</b></div><div>Estado: <b>Guardado en localStorage</b></div></div>'
+      + '<div class="gd-card"><div class="done-box"><b>¡Proyecto completado!</b> El Hábitat de gallinas (25 × 20) está terminado con todos sus detalles.</div>'
+        + '<div class="stat-list"><div>Bloques colocados: <b>' + H.totalBlocks.toLocaleString() + '</b></div><div>Tierra excavada: <b>' + H.totalDig + ' bloques (' + H.formatStacks(H.totalDig) + ')</b></div><div>Estado: <b>Guardado en localStorage</b></div></div>'
         + '<div class="gd-actions"><button class="wc-cta" onclick="go(\'home\')">Volver a Proyectos →</button><button class="vp-btn" onclick="resetProgress()">Reiniciar progreso</button></div></div>'
       + '</div>';
   } else {
@@ -351,11 +358,17 @@ function screenCycle() {
 
     var excBox = '';
     if (V.layer === 0 && H.excavationSpecs) {
-      excBox = '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de Tierra antes de colocar Agua o muros.</div>'
+      excBox = '<div class="gd-tool-pill">⛏️ Pala recomendada · ' + H.totalDig + ' bloques de Tierra (' + H.formatStacks(H.totalDig) + ')</div>'
+        + '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de Tierra antes de colocar Cubo de agua o muros.</div>'
         + '<div class="mat-hd"><span>Medidas exactas por excavación</span></div>'
-        + '<div class="stat-list">'
+        + '<div class="exc-list">'
           + H.excavationSpecs.map(function (sp) {
-              return '<div><b>' + sp.label.split(' (')[0] + ':</b> ' + sp.width + ' ancho × ' + sp.length + ' largo × ' + sp.depth + ' prof.</div>';
+              var chk = V.excDone[sp.id] ? 'checked' : '';
+              return '<label class="exc-item">'
+                + '<input type="checkbox" ' + chk + ' onchange="toggleExc(\'' + sp.id + '\')">'
+                + '<span class="exc-dot" style="background:' + sp.color + '"></span>'
+                + '<span class="exc-meta"><b>' + sp.title + ' · ' + sp.dims + ' · ' + sp.blocks + ' bloq.</b><span class="exc-sub">' + sp.coords + '</span></span>'
+              + '</label>';
             }).join('')
         + '</div>';
     }
@@ -366,11 +379,11 @@ function screenCycle() {
         + '<h2 class="gd-title">' + info.title + '</h2>'
         + '<p class="gd-desc">' + info.desc + '</p>'
         + excBox
-        + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa</span><span class="mat-cnt">' + keys.length + ' tipos</span></div>'
-            + keys.map(function (k) {
+        + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa (nombres de Minecraft)</span><span>' + keys.length + ' tipos</span></div>'
+            + '<div>' + keys.map(function (k) {
               var b = H.blocks[k];
-              return '<div class="mat-row"><span class="mat-swatch" style="background:' + b.top + '"></span><span>' + b.name + '</span><span class="mat-cnt">× ' + counts[k] + '</span></div>';
-            }).join('') : '')
+              return '<div class="mat-row"><span class="mat-swatch" style="background:' + b.top + '"></span><span>' + b.name + '</span><span class="mat-cnt">' + H.formatStacks(counts[k]) + '</span></div>';
+            }).join('') + '</div>' : '')
         + '<div class="mat-hd"><span>Instrucciones</span></div><ol class="gd-steps">' + info.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'
         + '<div class="gd-actions">'
           + '<button class="wc-cta" onclick="nextCycleStep()">✓ ' + (V.layer === 0 ? 'Excavación lista · Pasar a Capa 1 →' : (V.layer === 10 ? 'Capa 10 lista · Finalizar proyecto →' : 'Capa ' + V.layer + ' lista · Pasar a Capa ' + (V.layer + 1) + ' →')) + '</button>'
@@ -389,6 +402,7 @@ function screenCycle() {
 
 function viewerCardHtml(layerNum) {
   var info = H.layers[layerNum] || H.layers[0];
+  var isDig = layerNum === 0;
   return '<div class="vp-card">'
     + '<div class="vp-top"><span class="vp-title">' + (V.view2d ? 'Plano 2D cenital' : 'Vista 3D isométrica') + ' · ' + info.short + '</span>'
       + '<div class="vp-ctrls">'
@@ -396,12 +410,16 @@ function viewerCardHtml(layerNum) {
         + '<button class="vp-btn" onclick="ENGINE3D.rotate(1)">Girar +90°</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom-0.15)">Zoom −</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom+0.15)">Zoom +</button>'
-        + '<button class="vp-btn ' + (V.onlyLayer ? 'on' : '') + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
+        + '<button class="vp-btn" onclick="ENGINE3D.resetView()">Centrar</button>'
         + '<button class="vp-btn ' + (V.showCotas ? 'on' : '') + '" onclick="toggleVp(\'showCotas\')">Cotas</button>'
-        + '<button class="vp-btn ' + (V.showLights ? 'on' : '') + '" onclick="toggleVp(\'showLights\')">Luces</button>'
+        + '<button class="vp-btn ' + (isDig ? 'dim' : (V.onlyLayer ? 'on' : '')) + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
+        + '<button class="vp-btn ' + (isDig ? 'dim' : (V.showLights ? 'on' : '')) + '" onclick="toggleVp(\'showLights\')">Luces</button>'
       + '</div>'
     + '</div>'
-    + '<canvas id="vpCanvas" class="vp-canvas"></canvas>'
+    + '<div class="vp-wrap">'
+      + '<canvas id="vpCanvas" class="vp-canvas"></canvas>'
+      + '<div id="vpCursor" class="vp-cursor">Pasa el cursor sobre el terreno para ver coordenadas (X, Z)</div>'
+    + '</div>'
     + '<div class="vp-slider-row"><span>0 Excavación</span><input type="range" min="0" max="10" value="' + layerNum + '" oninput="setLayer(this.value)"><span>10 Final</span></div>'
     + '</div>';
 }
