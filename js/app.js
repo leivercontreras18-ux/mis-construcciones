@@ -51,26 +51,26 @@ g.fillStyle='#3b2716';g.fillRect(10*s,19*s,s,s);g.fillRect(14*s,19*s,s,s)}
 var PR=['PGGGP','HBABH','FATAF','FBBAH','LTABL','HMMMF','FABTH','HBTAF','LAABL','FMMMH','FTBAF','HATBF','LBABL'],PM={P:'A',G:'A',H:'H',F:'H',L:'H',A:'A',B:'B',T:'T',M:'M'};
 function pathPlan(cv){if(!cv)return;var g=cv.getContext('2d');PR.forEach(function(r,i){for(var j=0;j<5;j++)tex(g,PM[r[j]],j*20,i*20,20,i*7+j+1)})}
 
-/* ---------- guía A: camino y entrada ---------- */
+/* ---------- guía A: camino y entrada (capas progresivas 0 -> 10) ---------- */
 var GA=[
 {t:'Marcar y excavar el terreno',i:'Dibuja el área de entrada (5 × 13 de camino útil) y retira 1 bloque de pasto donde irá el camino al ras del suelo.',v3:0,tk:['Elige el lugar a unos 5 bloques de tu casa.','Cuenta 5 de ancho y 13 de largo, y pon 1 antorcha en cada esquina (4 en total).','Excava 1 bloque de profundidad en la fila 0 (5 de ancho) y en el camino central (3 × 12) para que quede al ras del suelo.'],b:[{n:'Antorcha',q:4,c:'#ffcf5a',nt:'1 en cada esquina'},{n:'Pala',q:1,c:'#8a8a8a',tool:1}],med:['Camino útil: 5 × 13 (visor 3D: 7 × 15)','Excavación: 41 bloques (-1 de profundidad)','Antorchas: 4']},
 {t:'El camino',i:'Rellena la zanja excavada con bloques. Copia el plano de abajo.',path:1,v3:1,tk:['Fila 0: pon adoquín en los 5 bloques.','Filas 5 y 9: pon tablas de abeto en los 3 bloques del centro (6 en total).','Las otras 10 filas del camino: mezcla 12 adoquín, 12 ladrillos de piedra y 6 tierra gruesa, copiando el plano.'],b:[{n:'Adoquín',q:17,t:'A',nt:'5 en la fila 0 + 12 en el camino'},{n:'Ladrillos de piedra',q:12,t:'B'},{n:'Tierra gruesa',q:6,t:'T'},{n:'Tablas de abeto',q:6,t:'M',nt:'filas 5 y 9'}],med:['Fila 0: 5 bloques de ancho','Camino: 3 de ancho × 12 de largo = 36 bloques','Altura: 0, queda al ras del suelo']},
 {t:'Los dos postes',i:'Son 2 postes en la fila 0, uno en cada extremo.',lay:1,v3:6,tk:['En la fila 0, en el bloque de la izquierda y en el de la derecha, pon 1 ladrillo de piedra en cada uno (2).','Sobre cada ladrillo sube 4 troncos de roble oscuro (8 en total). Cada poste queda de 5 bloques de alto.'],b:[{n:'Ladrillos de piedra',q:2,t:'B',nt:'1 por poste'},{n:'Tronco de roble oscuro',q:8,t:'W',nt:'4 por poste'}],med:['Postes: 2, de 5 bloques de alto','Cada poste: 1 ladrillo + 4 troncos','Paso libre: 3 bloques entre postes']},
 {t:'Vigas y tapa',i:'La parte de arriba del torii.',lay:1,v3:8,tk:['Viga baja: entre los postes, a la altura del bloque 4, pon 3 tablas de roble oscuro.','Viga larga: encima de los postes (bloque 6) pon 7 tablas de roble oscuro en fila. Sobresale 1 bloque a cada lado.','Tapa: sobre la viga larga pon losas de roble oscuro, 7 de ancho por 3 de fondo (21).'],b:[{n:'Tablas de roble oscuro',q:10,t:'D',nt:'3 viga baja + 7 viga larga'},{n:'Losa de roble oscuro',q:21,c:'#3a2410',nt:'7 × 3'}],med:['Viga baja: 3 tablas, bloque 4','Viga larga: 7 tablas, bloque 6','Tapa: 7 × 3 = 21 losas','Alto total: 6 bloques']},
-{t:'Portones y linternas',i:'Esto cierra la entrada y la ilumina.',lay:1,v3:5,tk:['En la fila 0, entre los postes, pon 3 portones de abeto en el suelo.','Cuelga 1 linterna debajo de la viga baja a la izquierda del centro y otra a la derecha (2).','Prueba abrir y cerrar los portones. Déjalos siempre cerrados.'],b:[{n:'Portón de abeto',q:3,c:'#7a5a30'},{n:'Linterna',q:2,c:'#ffd54a',nt:'colgante'}],med:['Portones: 3, de 1 bloque de ancho','Linternas colgantes: 2']},
+{t:'Portones y linternas',i:'Esto cierra la entrada y la ilumina.',lay:1,v3:8,tk:['En la fila 0, entre los postes, pon 3 portones de abeto en el suelo.','Cuelga 1 linterna debajo de la viga baja a la izquierda del centro y otra a la derecha (2).','Prueba abrir y cerrar los portones. Déjalos siempre cerrados.'],b:[{n:'Portón de abeto',q:3,c:'#7a5a30'},{n:'Linterna',q:2,c:'#ffd54a',nt:'colgante'}],med:['Portones: 3, de 1 bloque de ancho','Linternas colgantes: 2']},
 {t:'Decoración de la entrada',i:'Los detalles que la hacen ver bonita y antigua.',lay:1,v3:10,tk:['Pon 3 alfombras de musgo sobre las losas, separadas.','En la esquina izquierda de arriba, pon 2 hojas de cerezo en fila y 1 encima de una (3).','Pega 8 enredaderas en los postes y en la viga, y déjalas colgar.'],b:[{n:'Alfombra de musgo',q:3,c:'#5f9a32'},{n:'Hojas de cerezo',q:3,t:'C'},{n:'Enredaderas',q:8,c:'#4f8f3a'}],med:['Musgo: 3 alfombras','Hojas de cerezo: 3 bloques','Enredaderas: 8']},
-{t:'Farolas y azaleas',i:'Los bordes del camino. Cuenta las filas desde la entrada (fila 0).',v3:3,tk:['Farolas de piedra (6): en las filas 4, 8 y 12, una a la izquierda y otra a la derecha del camino.','Cada farola es 1 muro de ladrillos de piedra con 1 linterna encima.','Azaleas floridas (8): a la izquierda en las filas 2, 6, 9 y 10; a la derecha en las filas 2, 5, 10 y 11. Ponlas sobre el pasto.'],b:[{n:'Muro de ladrillos de piedra',q:6,t:'B'},{n:'Linterna',q:6,c:'#ffd54a',nt:'sobre cada muro'},{n:'Azalea florida',q:8,t:'F'}],med:['Farolas: 6 (filas 4, 8 y 12)','Cada farola: muro + linterna','Azaleas: 8, 1 de alto']},
-{t:'Bebedero, heno y barril',i:'Detalles finales alineados con el modelo 3D (cuadrícula 7 × 15 de la entrada).',v3:3,tk:['Bebedero: en el borde izquierdo junto al hábitat (B5 en el plano 3D), pon 1 caldero y llénalo de agua.','Heno: en el borde derecho junto al hábitat (F5 en el plano 3D), pon 2 fardos de heno, uno sobre otro.','Barril: en el borde derecho más abajo (F9 en el plano 3D).'],b:[{n:'Caldero',q:1,c:'#4a4a4a'},{n:'Cubo de agua',q:1,c:'#3f76e4',tool:1},{n:'Fardo de heno',q:2,t:'Y'},{n:'Barril',q:1,t:'R'}],med:['Bebedero: B5 (izquierda, 1 bloque)','Heno: F5 (derecha, 2 de alto)','Barril: F9 (derecha)']}];
+{t:'Farolas y azaleas',i:'Los bordes del camino. Cuenta las filas desde la entrada (fila 0).',v3:10,tk:['Farolas de piedra (6): en las filas 4, 8 y 12, una a la izquierda y otra a la derecha del camino.','Cada farola es 1 muro de ladrillos de piedra con 1 linterna encima.','Azaleas floridas (8): a la izquierda en las filas 2, 6, 9 y 10; a la derecha en las filas 2, 5, 10 y 11. Ponlas sobre el pasto.'],b:[{n:'Muro de ladrillos de piedra',q:6,t:'B'},{n:'Linterna',q:6,c:'#ffd54a',nt:'sobre cada muro'},{n:'Azalea florida',q:8,t:'F'}],med:['Farolas: 6 (filas 4, 8 y 12)','Cada farola: muro + linterna','Azaleas: 8, 1 de alto']},
+{t:'Bebedero, heno y barril',i:'Detalles finales alineados con el modelo 3D (cuadrícula 7 × 15 de la entrada).',v3:10,tk:['Bebedero: en el borde izquierdo junto al hábitat (B5 en el plano 3D), pon 1 caldero y llénalo de agua.','Heno: en el borde derecho junto al hábitat (F5 en el plano 3D), pon 2 fardos de heno, uno sobre otro.','Barril: en el borde derecho más abajo (F9 en el plano 3D).'],b:[{n:'Caldero',q:1,c:'#4a4a4a'},{n:'Cubo de agua',q:1,c:'#3f76e4',tool:1},{n:'Fardo de heno',q:2,t:'Y'},{n:'Barril',q:1,t:'R'}],med:['Bebedero: B5 (izquierda, 1 bloque)','Heno: F5 (derecha, 2 de alto)','Barril: F9 (derecha)']}];
 
-/* ---------- guía B: canal, puente y valla ---------- */
+/* ---------- guía B: canal, puente y valla (capas progresivas 0 -> 6) ---------- */
 var GB=[
 {t:'Marcar el hábitat',i:'Marca el rectángulo grande, del lado opuesto a tu casa, pegado a la fila 0 de la entrada.',plan:2,v3:0,tk:['La entrada del camino queda en el centro del lado de abajo (bloque 13 de 25).','Cuenta 25 bloques de ancho y 20 hacia atrás (alejándote del camino).','Pon 1 antorcha en cada esquina (4 en total).'],b:[{n:'Antorcha',q:4,c:'#ffcf5a',nt:'1 en cada esquina'}],med:['Ancho: 25 bloques','Fondo: 20 bloques','Suelo total: 25 × 20 = 500 bloques']},
 {t:'Cavar el canal',i:'Cava el canal en forma de U, de 2 bloques de profundidad (verás las cotas exactas en Capa 0: Excavación).',plan:3,v3:0,tk:['Canal izquierdo: 3 de ancho × 11 de largo. Deja 2 bloques libres hasta la valla izquierda y 7 hasta la de atrás.','Canal derecho: igual, 3 × 11, a 2 bloques de la valla derecha.','Canal del frente: 3 de ancho entre los dos canales, 15 de largo, dejando 1 bloque libre antes del borde de adelante.','Revisa que tenga 2 bloques de profundidad en todos lados.'],b:[{n:'Pala',q:1,c:'#8a8a8a',tool:1}],med:['Canal izq/der: 3 × 11 cada uno','Canal frente: 15 × 3','Profundidad: 2 bloques (-2)','Volumen: '+(NW*2)+' bloques de tierra']},
 {t:'Fondo y orillas',i:'Grava en el fondo y orillas de piedra musgosa. Deja 5 bloques libres frente a la entrada para el puente.',plan:4,v3:1,tk:['Fondo: grava en todo el canal ('+NW+' bloques).','Orilla de afuera, 1 de ancho: izquierda 11, derecha 11, frente 18 (9 a cada lado del puente) = '+B1+'.','Orilla de adentro: izquierda 8, derecha 8, frente 8 (4 a cada lado del puente) = '+B2+'.','Tapas de atrás: 3 bloques cerrando cada canal ('+B3+' en total).'],b:[{n:'Grava',q:NW,t:'V',nt:'fondo'},{n:'Ladrillos de piedra musgosos',q:NB,t:'G',nt:B1+' afuera + '+B2+' adentro + '+B3+' tapas'}],med:['Fondo: '+NW+' de grava','Orilla afuera: '+B1,'Orilla adentro: '+B2,'Tapas: '+B3]},
-{t:'Agua y plantas',i:'Llena el canal y ponle plantas para que se vea natural.',plan:5,v3:2,tk:['Con el cubo pon agua en cada bloque de arriba del canal: baja sola hasta el fondo. Truco: haz 2 fuentes juntas y el cubo da agua infinita.','Nenúfares: 8 sobre el agua, repartidos.','Bambú: 6 en el pasto junto a las orillas de adentro (3 a la izquierda, 3 a la derecha).'],b:[{n:'Cubo de agua',q:1,c:'#3f76e4',tool:1},{n:'Nenúfar',q:8,c:'#3d8f3a'},{n:'Bambú',q:6,c:'#6aa84f'}],med:['Agua: 2 bloques de profundidad','Nenúfares: 8','Bambú: 6']},
+{t:'Agua y plantas',i:'Llena el canal y ponle plantas para que se vea natural.',plan:5,v3:3,tk:['Con el cubo pon agua en cada bloque de arriba del canal: baja sola hasta el fondo. Truco: haz 2 fuentes juntas y el cubo da agua infinita.','Nenúfares: 8 sobre el agua, repartidos.','Bambú: 6 en el pasto junto a las orillas de adentro (3 a la izquierda, 3 a la derecha).'],b:[{n:'Cubo de agua',q:1,c:'#3f76e4',tool:1},{n:'Nenúfar',q:8,c:'#3d8f3a'},{n:'Bambú',q:6,c:'#6aa84f'}],med:['Agua: 2 bloques de profundidad','Nenúfares: 8','Bambú: 6']},
 {t:'El puente',i:'Cruza el canal del frente, justo frente a la entrada. Es de 5 × 5 y los 3 del centro son el paso.',plan:6,v3:6,tk:['Cubierta: 25 tablas de roble oscuro (5 de ancho × 5 de largo), cubriendo las 2 orillas y los 3 bloques de agua.','Postes del lado del hábitat: en las 2 esquinas de adentro pon 2 troncos desollados uno sobre otro (4 troncos) y 1 linterna encima de cada poste.','Barandas: 4 vallas por lado, en el borde, desde el poste hasta la entrada (8). Deja libres los 3 del centro.'],b:[{n:'Tablas de roble oscuro',q:25,t:'D',nt:'5 × 5'},{n:'Tronco de roble oscuro desollado',q:4,t:'W'},{n:'Valla de roble oscuro',q:8,c:'#4a2f14',nt:'4 por lado'},{n:'Linterna',q:2,c:'#ffd54a'}],med:['Cubierta: 5 × 5 = 25','Paso libre: 3 de ancho','Postes: 2 de 2 bloques + linterna','Barandas: 8 vallas']},
-{t:'La valla exterior',i:'Cierra todo el hábitat con vallas, dejando el hueco de la entrada.',plan:7,v3:5,tk:['Lado izquierdo: 20 vallas. Lado derecho: 20 vallas.','Lado de atrás: 23 vallas entre las dos esquinas.','Lado de adelante: 9 a la izquierda y 9 a la derecha de la entrada. Total: '+NF+'.','Pon 1 linterna encima de la valla de cada esquina (4).'],b:[{n:'Valla de roble oscuro',q:NF,c:'#4a2f14',nt:'20 + 20 + 23 + 18'},{n:'Linterna',q:4,c:'#ffd54a',nt:'esquinas'}],med:['Perímetro: 86 menos 5 entrada','Vallas: '+NF,'Altura: 1 bloque + linternas']},
-{t:'Camino interior',i:'Del puente hasta donde irá el pabellón: 3 de ancho por 6 de largo.',plan:8,v3:3,tk:['Empieza justo después del puente, en el centro, y sigue hacia atrás 6 filas de 3 bloques.','Mezcla 6 adoquín, 6 ladrillos de piedra y 6 tierra gruesa, 1 de cada uno por fila.','Deja el resto del patio con pasto: ahí irán las gallinas.'],b:[{n:'Adoquín',q:6,t:'A'},{n:'Ladrillos de piedra',q:6,t:'B'},{n:'Tierra gruesa',q:6,t:'T'}],med:['Camino: 3 × 6 = 18 bloques','Altura: 0, al ras del suelo']}];
+{t:'La valla exterior',i:'Cierra todo el hábitat con vallas, dejando el hueco de la entrada.',plan:7,v3:6,tk:['Lado izquierdo: 20 vallas. Lado derecho: 20 vallas.','Lado de atrás: 23 vallas entre las dos esquinas.','Lado de adelante: 9 a la izquierda y 9 a la derecha de la entrada. Total: '+NF+'.','Pon 1 linterna encima de la valla de cada esquina (4).'],b:[{n:'Valla de roble oscuro',q:NF,c:'#4a2f14',nt:'20 + 20 + 23 + 18'},{n:'Linterna',q:4,c:'#ffd54a',nt:'esquinas'}],med:['Perímetro: 86 menos 5 entrada','Vallas: '+NF,'Altura: 1 bloque + linternas']},
+{t:'Camino interior',i:'Del puente hasta donde irá el pabellón: 3 de ancho por 6 de largo.',plan:8,v3:6,tk:['Empieza justo después del puente, en el centro, y sigue hacia atrás 6 filas de 3 bloques.','Mezcla 6 adoquín, 6 ladrillos de piedra y 6 tierra gruesa, 1 de cada uno por fila.','Deja el resto del patio con pasto: ahí irán las gallinas.'],b:[{n:'Adoquín',q:6,t:'A'},{n:'Ladrillos de piedra',q:6,t:'B'},{n:'Tierra gruesa',q:6,t:'T'}],med:['Camino: 3 × 6 = 18 bloques','Altura: 0, al ras del suelo']}];
 
 /* ---------- pabellón estilo pagoda: modelo por capas ---------- */
 var PW=15,PD=9,PH=10,PX=[];
@@ -101,7 +101,7 @@ var c1B=pcnt([1],'B'),c1T=pcnt([1],'T'),cO=pcnt([2,3,4],'O'),cD=pcnt([2,3,4],'D'
 var GC=[
 {t:'Marcar y base de piedra',i:'Excava 1 bloque en un rectángulo de 13 × 7 (aleros de 15 × 9 en el techo), pegado a la valla de atrás.',v3:1,tk:['Marca y excava 1 bloque en un rectángulo de 13 de ancho por 7 de fondo, pegado a la valla de atrás.','Borde: pon ladrillos de piedra en todo el contorno ('+c1B+' bloques).','Piso: rellena el centro con tierra gruesa ('+c1T+' bloques).'],b:pitems([1],'BT'),med:['Base: 13 × 7 (techo 15 × 9)','Altura: Nivel 0 (-1 excavado)','Ladrillos de piedra: '+c1B,'Tierra gruesa: '+c1T]},
 {t:'Pilares y paredes',i:'Los 10 pilares suben primero 3 bloques. El cuarto tronco va en el paso de las vigas.',v3:4,tk:['Pilares: sobre el borde de piedra, 5 en el frente y 5 en el fondo, en las columnas 1, 4, 7, 10 y 13. Sube 3 troncos de roble oscuro en cada uno ('+cO+').','Pared de atrás: entre los pilares de atrás pon tablas de roble oscuro, 3 de alto ('+cD+').','Lados: entre los pilares de las esquinas pon vallas de roble oscuro, 1 de alto, 5 por lado ('+cF+').'],b:pitems([2,3,4],'OD').concat(pitems([2],'F')),med:['Pilares: 10 (4 de alto total)','Pared atrás: 8 × 3','Lados: vallas de 1 de alto']},
-{t:'Nidos y cofre',i:'El interior: donde las gallinas ponen huevos y donde los guardas.',v3:2,tk:['Nidos: en la fila pegada a la pared de atrás, pon '+cY+' fardos de heno, en las columnas 4, 6, 8, 10 y 12.','Cofre de huevos: pon 1 cofre en la esquina izquierda de atrás (columna 2).'],b:pitems([2],'YK'),med:['Nidos: '+cY+' fardos de heno','Cofre: 1 (columna 2)']},
+{t:'Nidos y cofre',i:'El interior: donde las gallinas ponen huevos y donde los guardas.',v3:4,tk:['Nidos: en la fila pegada a la pared de atrás, pon '+cY+' fardos de heno, en las columnas 4, 6, 8, 10 y 12.','Cofre de huevos: pon 1 cofre en la esquina izquierda de atrás (columna 2).'],b:pitems([2],'YK'),med:['Nidos: '+cY+' fardos de heno','Cofre: 1 (columna 2)']},
 {t:'Vigas y linternas',i:'Aquí termina la estructura de madera.',v3:5,tk:['Cuarto tronco: sube 1 tronco más en cada uno de los 10 pilares ('+cO5+').','Vigas: entre los pilares, arriba del frente, del fondo y de los dos lados, pon tablas de roble oscuro ('+cD5+').','Linternas del frente: cuelga '+cL4+' linternas debajo de la viga del frente, en las columnas 3, 6 y 9.'],b:pitems([5],'OD').concat(pitems([4],'L')),med:['Pilares: 4 bloques de alto','Vigas: '+cD5+' tablas (altura 5)','Linternas frente: '+cL4]},
 {t:'Techo: aleros',i:'El techo de pagoda con tejas de pizarra profunda. Las escaleras van con la parte alta hacia adentro.',v3:7,tk:['Alero (capa 6): rodea todo con escaleras, 1 bloque afuera de los pilares: un rectángulo de 15 × 9 ('+cE6+' escaleras).','Segundo anillo (capa 7): 13 × 7, 1 bloque hacia adentro y 1 más arriba ('+cE7+' escaleras).','Puntas de pagoda: pon 1 losa encima de cada esquina del alero ('+cZ7+' losas).','Linternas de las esquinas: cuelga '+cL5+' linternas debajo de las 4 esquinas del alero.'],b:pitems([6,7],'EZ').concat(pitems([5],'L')),med:['Alero: 15 × 9 bloques','Segundo anillo: 13 × 7','Linternas esquina: '+cL5]},
 {t:'Techo: parte alta',i:'Cierra el techo y ponle el musgo.',v3:10,tk:['Tercer anillo (capa 8): 11 × 5, otro bloque hacia adentro y arriba ('+cE8+' escaleras).','Tapa (capa 9): rellena el centro de 9 × 3 con ladrillos de pizarra profunda ('+cP9+') y mezcla '+cM9+' bloques de musgo.','Punta (capa 10): pon '+cZ10+' losas en fila al centro y 1 bloque de musgo en el medio.'],b:pitems([8,9,10],'EPZM'),med:['Tercer anillo: 11 × 5','Tapa: 9 × 3','Punta: 7 de largo','Alto total: 10 capas']}];
@@ -157,7 +157,19 @@ MODELS.h={
 
 (function(){for(var k in MODELS){var M=MODELS[k];M.V=[];for(var y=0;y<M.H;y++)for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++)if(M.X[y][z][x]!='.')M.V.push({x:x,y:y,z:z,t:M.X[y][z][x]})}})();
 
-/* ---------- planos 2D y controles del visor 3D ---------- */
+/* ---------- cámara 3D, planos 2D y controles del visor ---------- */
+var CAM={zoom:1,panX:0,panY:0};
+var GCAM={zoom:1,panX:0,panY:0};
+
+function zoom3d(f){
+  CAM.zoom=Math.max(0.6,Math.min(3.5,+(CAM.zoom*f).toFixed(3)));
+  updP3d();
+}
+function resetCam(){
+  CAM.zoom=1;CAM.panX=0;CAM.panY=0;
+  updP3d();
+}
+
 function pPlanDig(cv,M){
   var s=Math.min(24,Math.floor(380/M.W)),gx=26,gy=22,c=cv.getContext('2d'),i,j;
   cv.width=Math.max(360,gx+M.W*s+16);
@@ -232,8 +244,13 @@ function toggleLayerDone(){
 function updP3d(){
   var M=MODELS[V.m],minL=M.dig?0:1,N=Math.max(minL,Math.min(M.H,V.ly)),rot=((V.rot||0)%4+4)%4;
   V.ly=N;
-  if(V.tab=='3d'){var cv=document.getElementById('ic');if(cv)isoDraw(cv,M,N,V.ex,V.solo,rot,V.cotas)}
-  else if(V.tab=='pl'){
+  if(V.tab=='3d'){
+    var cv=document.getElementById('ic');
+    if(cv){
+      isoDraw(cv,M,N,V.ex,V.solo,rot,V.cotas,CAM);
+      bindIsoCamera(cv,function(){return CAM},updP3d);
+    }
+  }else if(V.tab=='pl'){
     var pc=document.getElementById('pc'),stBox=document.getElementById('p3-stage');
     if(stBox)stBox.className='p3-stage'+(N===0&&M.dig?'':' light');
     if(pc)pPlan(pc,M,N);
@@ -241,12 +258,13 @@ function updP3d(){
   var e=document.getElementById('linfo');if(e)e.innerHTML=pLayerInfo(M,N);
   var r=document.getElementById('rg');if(r)r.value=N;
   var lb=document.getElementById('lbn');if(lb)lb.textContent=N===0?('Capa 0 de '+M.H+' · Excavación'):('Capa '+N+' de '+M.H);
+  var zp=document.getElementById('zpct');if(zp)zp.textContent=Math.round(CAM.zoom*100)+'%';
   var bn=document.getElementById('p3d-banner');
   if(bn){
     bn.className='p3-banner'+(N===0&&M.dig?' dig':'');
     bn.innerHTML=N===0&&M.dig
-      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span><b>FASE DE EXCAVACIÓN:</b> Remueve el volumen marcado en naranja antes de colocar bloques. Cuenta el ancho y largo en la cuadrícula 1×1.</span>'
-      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span><b>Visor por capas:</b> sube nivel por nivel y gira en 4 ángulos sin perder tu posición.</span>';
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span><b>FASE DE EXCAVACIÓN:</b> Remueve el volumen marcado en naranja. Usa la rueda para hacer zoom y arrastra para mover.</span>'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span><b>Visor 3D interactivo:</b> usa la rueda del ratón para hacer zoom, arrastra para mover y doble clic para centrar.</span>';
   }
   var mk=document.getElementById('p3d-mark');
   if(mk){
@@ -312,11 +330,16 @@ function screenP3d(){
 
   if(V.tab=='3d'){
     h+='<section class="p3-card">'
-        +'<div class="gd-box-hd" style="margin-bottom:2px"><span class="gd-box-lbl">Rotación y vista</span></div>'
+        +'<div class="gd-box-hd" style="margin-bottom:2px"><span class="gd-box-lbl">Rotación, zoom y vista</span></div>'
         +'<div class="p3-ang-grid">';
     [0,1,2,3].forEach(function(a){h+='<button id="rot'+a+'" type="button" class="p3-ang-btn'+(rot==a?' on':'')+'" onclick="setRot('+a+')">'+ANG[a]+'</button>'});
     h+='</div>'
         +'<div class="p3-btn-row"><button type="button" class="p3-act-btn" onclick="rot3d(-1)">Girar -90°</button><button type="button" class="p3-act-btn" onclick="rot3d(1)">Girar +90°</button></div>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'
+          +'<button type="button" class="p3-act-btn" onclick="zoom3d(0.8)">Zoom −</button>'
+          +'<button id="zpct" type="button" class="p3-act-btn" onclick="resetCam()">'+Math.round(CAM.zoom*100)+'%</button>'
+          +'<button type="button" class="p3-act-btn" onclick="zoom3d(1.25)">Zoom +</button>'
+        +'</div>'
         +'<div class="p3-btn-row"><button id="bex" type="button" class="p3-act-btn'+(V.ex?' on':'')+'" onclick="togg(\'ex\')">Separar capas</button><button id="bso" type="button" class="p3-act-btn'+(V.solo?' on':'')+'" onclick="togg(\'solo\')">Solo esta capa</button></div>'
         +'<button id="bcot" type="button" class="p3-act-btn'+(V.cotas?' on':'')+'" style="width:100%" onclick="togg(\'cotas\')">Mostrar cotas</button>'
       +'</section>';
@@ -381,7 +404,11 @@ c.fillStyle='#d32f2f';c.textAlign='center';c.font='bold 11px sans-serif';c.fillT
 
 /* ---------- navegación y barra lateral ---------- */
 var V={s:'welcome',g:'a',n:0,tab:'3d',ly:0,ex:false,solo:false,cotas:true,rot:0,m:'p',from:'proj'};
-function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,0)}
+function go(s,o){
+  if(o&&o.m&&o.m!==V.m){CAM.zoom=1;CAM.panX=0;CAM.panY=0;}
+  V.s=s;if(o)for(var k in o)V[k]=o[k];
+  render();window.scrollTo(0,0);
+}
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
 function pct(x){return Math.round(x*100)}
 
@@ -431,7 +458,7 @@ function bnav(){
   +'</nav>';
 }
 
-/* ---------- pantalla: Portada ---------- */
+/* ---------- pantalla: Portada (con ilustraciones detalladas restauradas) ---------- */
 function screenWelcome(){
   var p=(gProg('a')+gProg('b')+gProg('c'))/3,tot=gTotal('a')+gTotal('b')+gTotal('c');
   return '<header class="wc-top">'
@@ -479,18 +506,49 @@ function screenWelcome(){
       +'</div>'
       +'<section class="wc-feats">'
         +'<article class="wc-card wc-feat" onclick="go(\'home\')">'
-          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none"><rect x="44" y="18" width="98" height="86" rx="3" fill="#1e1c36" stroke="#7c6cf0" stroke-width="1.6"/><rect x="30" y="12" width="16" height="92" rx="8" fill="#28244a" stroke="#8b7cf6" stroke-width="1.6"/><path d="M75,88 L75,44 L81,44 L81,50 L89,50 L89,44 L97,44 L97,50 L105,50 L105,44 L111,44 L111,88 Z" fill="#2b2652" stroke="#a698fc" stroke-width="1.5"/></svg></div>'
+          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 180 120" fill="none">'
+            +'<rect x="44" y="18" width="98" height="86" rx="4" fill="#1e1c36" stroke="#7c6cf0" stroke-width="1.6"/>'
+            +'<g stroke="#2d2952" stroke-width="0.8"><line x1="60" y1="18" x2="60" y2="104"/><line x1="76" y1="18" x2="76" y2="104"/><line x1="92" y1="18" x2="92" y2="104"/><line x1="108" y1="18" x2="108" y2="104"/><line x1="124" y1="18" x2="124" y2="104"/><line x1="44" y1="36" x2="142" y2="36"/><line x1="44" y1="54" x2="142" y2="54"/><line x1="44" y1="72" x2="142" y2="72"/><line x1="44" y1="90" x2="142" y2="90"/></g>'
+            +'<rect x="30" y="12" width="16" height="92" rx="8" fill="#28244a" stroke="#8b7cf6" stroke-width="1.6"/>'
+            +'<path d="M75,88 L75,44 L81,44 L81,50 L89,50 L89,44 L97,44 L97,50 L105,50 L105,44 L111,44 L111,88 Z" fill="#2b2652" stroke="#a698fc" stroke-width="1.5"/>'
+            +'<rect x="88" y="68" width="10" height="20" rx="2" fill="#191730" stroke="#9d8ffc" stroke-width="1.2"/>'
+            +'<rect x="80" y="56" width="5" height="7" fill="#191730" stroke="#9d8ffc" stroke-width="1"/><rect x="101" y="56" width="5" height="7" fill="#191730" stroke="#9d8ffc" stroke-width="1"/>'
+            +'<line x1="75" y1="34" x2="111" y2="34" stroke="#7c6cf0" stroke-width="1.1"/><line x1="75" y1="31" x2="75" y2="37" stroke="#7c6cf0" stroke-width="1.1"/><line x1="111" y1="31" x2="111" y2="37" stroke="#7c6cf0" stroke-width="1.1"/>'
+          +'</svg></div>'
           +'<h3 class="wc-feat-t">1. Elegir plano</h3>'
           +'<p class="wc-feat-d">Abre tus esquemas locales y sigue las guías paso a paso desde tu galería.</p>'
           +'<span class="wc-tag">3 construcciones activas</span>'
         +'</article>'
         +'<article class="wc-card wc-feat" onclick="go(\'p3d\',{m:\'e\',ly:0,tab:\'3d\',rot:0,from:\'proj\'})">'
-          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 245 120" fill="none"><g transform="translate(0,46)"><polygon points="68,20 104,39 68,58 32,39" fill="#323646" stroke="#7c6cf0" stroke-width="1.4"/></g><g transform="translate(0,23)"><polygon points="68,20 104,39 68,58 32,39" fill="#393e52" stroke="#8f80f7" stroke-width="1.4"/></g><g><polygon points="68,18 104,37 68,56 32,37" fill="#43485c" stroke="#a294fa" stroke-width="1.4"/></g><rect x="125" y="42" width="110" height="40" rx="7" fill="#202431" stroke="#32384c" stroke-width="1.2"/><text x="135" y="58" fill="#cbd0dc" font-size="10" font-family="Inter,sans-serif" font-weight="500">Capa 0 → 10</text><line x1="135" y1="70" x2="223" y2="70" stroke="#343a4f" stroke-width="3" stroke-linecap="round"/><line x1="135" y1="70" x2="188" y2="70" stroke="#7c6cf0" stroke-width="3" stroke-linecap="round"/><circle cx="188" cy="70" r="4.2" fill="#a597ff"/></svg></div>'
+          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 245 120" fill="none">'
+            +'<g transform="translate(0,46)"><polygon points="68,20 104,39 68,58 32,39" fill="#2c3142" stroke="#7c6cf0" stroke-width="1.4"/><line x1="50" y1="29.5" x2="86" y2="48.5" stroke="#454c66" stroke-width="0.9"/><line x1="86" y1="29.5" x2="50" y2="48.5" stroke="#454c66" stroke-width="0.9"/></g>'
+            +'<g transform="translate(0,23)"><polygon points="68,20 104,39 68,58 32,39" fill="#353b4f" stroke="#8f80f7" stroke-width="1.4"/><line x1="50" y1="29.5" x2="86" y2="48.5" stroke="#535c7a" stroke-width="0.9"/><line x1="86" y1="29.5" x2="50" y2="48.5" stroke="#535c7a" stroke-width="0.9"/></g>'
+            +'<g><polygon points="68,18 104,37 68,56 32,37" fill="#424861" stroke="#a294fa" stroke-width="1.4"/><polygon points="68,26 78,31.5 68,37 58,31.5" fill="#7c6cf0" stroke="#c4b5fd" stroke-width="1"/><polygon points="58,31.5 68,37 68,46 58,40.5" fill="#5b4ec4"/><polygon points="68,37 78,31.5 78,40.5 68,46" fill="#433899"/></g>'
+            +'<rect x="125" y="40" width="110" height="44" rx="7" fill="#202431" stroke="#32384c" stroke-width="1.2"/>'
+            +'<text x="135" y="57" fill="#cbd0dc" font-size="10" font-family="Inter,sans-serif" font-weight="600">Capa 0 → 10</text>'
+            +'<line x1="135" y1="71" x2="223" y2="71" stroke="#343a4f" stroke-width="3.2" stroke-linecap="round"/>'
+            +'<line x1="135" y1="71" x2="188" y2="71" stroke="#7c6cf0" stroke-width="3.2" stroke-linecap="round"/>'
+            +'<circle cx="188" cy="71" r="4.5" fill="#a597ff" stroke="#181b23" stroke-width="1.2"/>'
+          +'</svg></div>'
           +'<h3 class="wc-feat-t">2. Revisar capas</h3>'
           +'<p class="wc-feat-d">Visualiza excavación (Capa 0) y cada nivel en 3D con cotas y 4 ángulos.</p>'
         +'</article>'
         +'<article class="wc-card wc-feat" onclick="go(\'mats\')">'
-          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 220 120" fill="none"><polygon points="72,24 108,42 72,60 36,42" fill="#b97b33" stroke="#2c241d" stroke-width="1.8"/><polygon points="36,42 72,60 72,102 36,84" fill="#9c6425" stroke="#2c241d" stroke-width="1.8"/><polygon points="72,60 108,42 108,84 72,102" fill="#7c4e1c" stroke="#2c241d" stroke-width="1.8"/><rect x="112" y="14" width="76" height="92" rx="8" fill="#1f2330" stroke="#32384c" stroke-width="1.3"/><rect x="121" y="24" width="13" height="13" rx="3" fill="#7c6cf0"/><rect x="121" y="45" width="13" height="13" rx="3" fill="#7c6cf0"/><text x="137" y="96.5" fill="#cbd0dc" font-size="10.5" font-family="Inter,sans-serif" font-weight="600">64/64</text></svg></div>'
+          +'<div class="wc-feat-ill" aria-hidden="true"><svg viewBox="0 0 220 120" fill="none">'
+            +'<polygon points="72,24 108,42 72,60 36,42" fill="#b97b33" stroke="#2c241d" stroke-width="1.8"/>'
+            +'<polygon points="36,42 72,60 72,102 36,84" fill="#9c6425" stroke="#2c241d" stroke-width="1.8"/>'
+            +'<polygon points="72,60 108,42 108,84 72,102" fill="#7c4e1c" stroke="#2c241d" stroke-width="1.8"/>'
+            +'<line x1="36" y1="54" x2="72" y2="72" stroke="#2c241d" stroke-width="2.2"/><line x1="72" y1="72" x2="108" y2="54" stroke="#2c241d" stroke-width="2.2"/>'
+            +'<rect x="68" y="64" width="8" height="12" rx="1.5" fill="#d1d5db" stroke="#2c241d" stroke-width="1.2"/>'
+            +'<rect x="112" y="14" width="82" height="92" rx="8" fill="#1f2330" stroke="#32384c" stroke-width="1.3"/>'
+            +'<rect x="121" y="24" width="13" height="13" rx="3" fill="#7c6cf0"/><polyline points="124,30.5 126.5,33 131,27.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+            +'<line x1="140" y1="30.5" x2="182" y2="30.5" stroke="#4b5563" stroke-width="2.6" stroke-linecap="round"/>'
+            +'<rect x="121" y="45" width="13" height="13" rx="3" fill="#7c6cf0"/><polyline points="124,51.5 126.5,54 131,48.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+            +'<line x1="140" y1="51.5" x2="176" y2="51.5" stroke="#4b5563" stroke-width="2.6" stroke-linecap="round"/>'
+            +'<rect x="121" y="66" width="13" height="13" rx="3" fill="#272c3d" stroke="#454e68" stroke-width="1.2"/>'
+            +'<line x1="140" y1="72.5" x2="170" y2="72.5" stroke="#374151" stroke-width="2.6" stroke-linecap="round"/>'
+            +'<text x="140" y="96.5" fill="#cbd0dc" font-size="10.5" font-family="Inter,sans-serif" font-weight="600">64/64</text>'
+          +'</svg></div>'
           +'<h3 class="wc-feat-t">3. Marcar inventario</h3>'
           +'<p class="wc-feat-d">Lista de materiales y bloques requeridos para tu proyecto.</p>'
         +'</article>'
@@ -645,7 +703,7 @@ function screenProj(){
   return h;
 }
 
-/* ---------- pantalla: Guía Paso a Paso (coherente con capas y excavación) ---------- */
+/* ---------- pantalla: Guía Paso a Paso (coherente y con Zoom/Pan) ---------- */
 function parseMedTiles(med){
   return (med||[]).map(function(line){
     var idx=line.indexOf(':');
@@ -709,7 +767,7 @@ function screenGuide(){
 
   h+='</div><div class="gd-col">'
           +'<section class="gd-box">'
-            +'<div class="gd-box-hd"><span class="gd-box-lbl">'+(s.plan?'Plano cenital (abajo = entrada)':s.path?'Plano del camino (arriba = hábitat)':stepLayer===0?'Vista previa 3D: Excavación (Capa 0)':n===0?'Vista previa 3D: Modelo completo':'Vista previa 3D (hasta Capa '+stepLayer+')')+'</span></div>'
+            +'<div class="gd-box-hd"><span class="gd-box-lbl">'+(s.plan?'Plano cenital (abajo = entrada)':s.path?'Plano del camino (arriba = hábitat)':stepLayer===0?'Vista previa 3D: Excavación (Capa 0)':n===0?'Vista previa 3D: Modelo completo':'Vista previa 3D (hasta Capa '+stepLayer+')')+'</span>'+(s.plan||s.path?'':'<span class="pj-hint">Rueda: zoom · Arrastrar: mover</span>')+'</div>'
             +'<div class="gd-stage">'
               +(s.plan?'<canvas id="sp" width="275" height="220"></canvas>':s.path?'<canvas id="sp" width="100" height="260" style="width:150px"></canvas>':'<canvas id="gd-iso" width="440" height="260"></canvas>')
             +'</div>'
@@ -772,7 +830,13 @@ if(s=='guide'){
   var sp=document.getElementById('sp'),st=steps(V.g)[V.n];
   if(sp){if(st.plan)plan(sp,st.plan,false,11);else pathPlan(sp)}
   var giso=document.getElementById('gd-iso');
-  if(giso){var M=MODELS[({a:'e',b:'h',c:'p'})[V.g]];isoDraw(giso,M,guideStepLayer(V.g,V.n),false,false,0,true)}
+  if(giso){
+    GCAM={zoom:1,panX:0,panY:0};
+    var M=MODELS[({a:'e',b:'h',c:'p'})[V.g]],lay=guideStepLayer(V.g,V.n);
+    var drawG=function(){isoDraw(giso,M,lay,false,false,0,true,GCAM)};
+    drawG();
+    bindIsoCamera(giso,function(){return GCAM},drawG);
+  }
 }
 if(s=='layers'){var lc=document.getElementById('lc'),fc=document.getElementById('fc');if(lc)drawLayer(lc,V.ly);if(fc)drawFront(fc);document.querySelectorAll('canvas.ls').forEach(function(c){topc(c.getContext('2d'),c.dataset.t,0,0,28,3)})}
 if(s=='p3d')updP3d();
