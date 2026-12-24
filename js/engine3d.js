@@ -1,49 +1,104 @@
 /* ==========================================================================
-   ENGINE 3D v2 — Paredes de excavación hundidas, cotas en márgenes e inspector
+   ENGINE 3D v3 — Texturas proyectadas en perspectiva, losas/escaleras pagoda,
+   faroles nítidos, gallinas detalladas y etiquetas ancladas fuera del modelo
    ========================================================================== */
 window.ENGINE3D = (function () {
   var state = {
     canvas: null, ctx: null, rot: 0, zoom: 1, panX: 0, panY: 0,
     layer: 0, onlyLayer: false, showCotas: true, showLights: true, view2d: false,
-    dragging: false, moved: false, lastX: 0, lastY: 0,
-    hoverText: 'Pasa el cursor sobre el terreno para inspeccionar coordenadas (X, Z)'
+    dragging: false, lastX: 0, lastY: 0,
+    hoverText: 'Pasa el cursor sobre el terreno para ver coordenadas (X, Z)'
   };
   var texCache = {};
   var lastProj = null;
+  var globalsBound = false;
 
   function rgb(hex) {
     return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
   }
   function clamp(v) { return Math.max(0, Math.min(255, v | 0)); }
 
-  function getPattern(ctx, hex, kind, seed) {
-    var key = hex + '_' + (kind || 'noise') + '_' + (seed % 7);
-    if (!texCache[key]) {
-      var c = document.createElement('canvas');
-      c.width = 16; c.height = 16;
-      var g = c.getContext('2d');
-      var base = rgb(hex);
-      for (var y = 0; y < 16; y += 2) {
-        for (var x = 0; x < 16; x += 2) {
-          var h = ((x * 374761393 + y * 668265263 + (seed + 1) * 1442695041) >>> 0) % 256;
-          var d = (h / 255 - 0.5) * 26;
-          if (kind === 'planks' && (y % 4 === 0)) d -= 14;
-          if (kind === 'bricks' && (y % 8 === 0 || ((x + (y % 16 === 0 ? 0 : 6)) % 12 === 0))) d -= 18;
-          if (kind === 'log' && (x % 4 === 0)) d -= 15;
-          if (kind === 'hay' && (y === 4 || y === 12)) {
-            g.fillStyle = '#a83828'; g.fillRect(x, y, 2, 2); continue;
+  /* Genera sprites 8×8 estilo pixel-art Minecraft que escalan con el zoom */
+  function getTexSprite(hex, kind, seed) {
+    var s = (seed || 0) % 5;
+    var key = hex + '_' + (kind || 'noise') + '_' + s;
+    if (texCache[key]) return texCache[key];
+
+    var c = document.createElement('canvas');
+    c.width = 8; c.height = 8;
+    var g = c.getContext('2d');
+    var base = rgb(hex);
+
+    for (var y = 0; y < 8; y++) {
+      for (var x = 0; x < 8; x++) {
+        var h = ((x * 374761393 + y * 668265263 + (s + 1) * 1442695041) >>> 0) % 256;
+        var d = (h / 255 - 0.5) * 24;
+
+        if (kind === 'planks') {
+          if (y === 0 || y === 4) d -= 18;
+          else if ((y < 4 && x === 5) || (y >= 4 && x === 2)) d -= 12;
+        } else if (kind === 'bricks') {
+          if (y === 0 || y === 4) d -= 22;
+          else if ((y < 4 && (x === 0 || x === 4)) || (y >= 4 && (x === 2 || x === 6))) d -= 18;
+        } else if (kind === 'cobble' || kind === 'moss_cobble') {
+          if ((x + y * 2) % 3 === 0) d -= 16;
+          if (kind === 'moss_cobble' && ((x * 3 + y) % 4 === 0)) {
+            g.fillStyle = 'rgb(78,118,52)';
+            g.fillRect(x, y, 1, 1);
+            continue;
           }
-          if (kind === 'water') d = Math.sin((x + y + seed) * 0.6) * 10;
-          g.fillStyle = 'rgb(' + clamp(base[0] + d) + ',' + clamp(base[1] + d) + ',' + clamp(base[2] + d) + ')';
-          g.fillRect(x, y, 2, 2);
+        } else if (kind === 'log') {
+          d = (x % 2 === 0 ? -12 : 8) + (h / 255 - 0.5) * 10;
+        } else if (kind === 'log_top') {
+          var dist = Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5));
+          d = dist > 2.6 ? -22 : (dist > 1.4 ? 14 : -8);
+        } else if (kind === 'hay') {
+          if (y === 2 || y === 5) {
+            g.fillStyle = '#b33929';
+            g.fillRect(x, y, 1, 1);
+            continue;
+          }
+        } else if (kind === 'leaves' || kind === 'moss') {
+          d = (h / 255 - 0.5) * (kind === 'leaves' ? 36 : 20);
+        } else if (kind === 'water') {
+          d = ((x + y + s) % 4 === 0) ? 16 : -4;
         }
+
+        g.fillStyle = 'rgb(' + clamp(base[0] + d) + ',' + clamp(base[1] + d) + ',' + clamp(base[2] + d) + ')';
+        g.fillRect(x, y, 1, 1);
       }
-      texCache[key] = c;
     }
-    return ctx.createPattern(texCache[key], 'repeat') || hex;
+    texCache[key] = c;
+    return c;
+  }
+
+  /* Proyecta una textura 8×8 exactamente sobre una cara isométrica */
+  function drawIsoFace(ctx, sprite, ox, oy, ux, uy, vx, vy) {
+    ctx.save();
+    ctx.transform(ux / 8, uy / 8, vx / 8, vy / 8, ox, oy);
+    ctx.drawImage(sprite, 0, 0);
+    ctx.restore();
+  }
+
+  function ensureGlobals() {
+    if (globalsBound) return;
+    globalsBound = true;
+    window.addEventListener('mouseup', function () { state.dragging = false; });
+    window.addEventListener('mousemove', function (e) {
+      if (!state.dragging || !state.canvas) return;
+      state.panX += e.clientX - state.lastX;
+      state.panY += e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      draw();
+    });
+    window.addEventListener('resize', function () {
+      if (state.canvas && document.body.contains(state.canvas)) draw();
+    });
   }
 
   function bind(canvas, opts) {
+    ensureGlobals();
     state.canvas = canvas;
     state.ctx = canvas.getContext('2d');
     if (opts) {
@@ -53,21 +108,30 @@ window.ENGINE3D = (function () {
     }
 
     canvas.onmousedown = function (e) {
-      state.dragging = true; state.moved = false;
-      state.lastX = e.clientX; state.lastY = e.clientY;
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
     };
-    window.onmouseup = function () { state.dragging = false; };
-    window.onmousemove = function (e) {
-      if (state.dragging) {
-        state.panX += e.clientX - state.lastX;
-        state.panY += e.clientY - state.lastY;
-        state.lastX = e.clientX; state.lastY = e.clientY;
-        state.moved = true;
-        draw();
-        return;
+    canvas.onmousemove = function (e) {
+      if (!state.dragging) updateHover(e);
+    };
+    canvas.ontouchstart = function (e) {
+      if (e.touches.length === 1) {
+        state.dragging = true;
+        state.lastX = e.touches[0].clientX;
+        state.lastY = e.touches[0].clientY;
       }
-      updateHover(e);
     };
+    canvas.ontouchmove = function (e) {
+      if (!state.dragging || e.touches.length !== 1) return;
+      e.preventDefault();
+      state.panX += e.touches[0].clientX - state.lastX;
+      state.panY += e.touches[0].clientY - state.lastY;
+      state.lastX = e.touches[0].clientX;
+      state.lastY = e.touches[0].clientY;
+      draw();
+    };
+    canvas.ontouchend = function () { state.dragging = false; };
     canvas.onwheel = function (e) {
       e.preventDefault();
       setZoom(state.zoom + (e.deltaY < 0 ? 0.12 : -0.12));
@@ -80,7 +144,6 @@ window.ENGINE3D = (function () {
     var c = state.canvas;
     if (!c || !lastProj || !window.HABITAT) return;
     var rect = c.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
     var mx = e.clientX - rect.left;
     var my = e.clientY - rect.top;
     var H = window.HABITAT;
@@ -108,7 +171,7 @@ window.ENGINE3D = (function () {
             if (!topV || v.y >= topV.y) topV = v;
           }
         });
-        if (topV && H.blocks[topV.t]) desc = H.blocks[topV.t].name + ' (Capa ' + topV.layer + ')';
+        if (topV && H.blocks[topV.t]) desc = H.blocks[topV.t].name + ' (Capa ' + topV.layer + ', Y:' + topV.y + ')';
       }
       state.hoverText = 'Cursor: X:' + gx + ', Z:' + gz + ' · ' + desc;
     } else {
@@ -119,7 +182,7 @@ window.ENGINE3D = (function () {
 
   function setOptions(opts) { Object.keys(opts).forEach(function (k) { state[k] = opts[k]; }); draw(); }
   function rotate(dir) { state.rot = (state.rot + dir + 4) % 4; draw(); }
-  function setZoom(z) { state.zoom = Math.max(0.6, Math.min(2.3, z)); draw(); }
+  function setZoom(z) { state.zoom = Math.max(0.6, Math.min(2.4, z)); draw(); }
   function resetView() { state.zoom = 1; state.panX = 0; state.panY = 0; draw(); }
 
   function rotDim(W, D) { return (state.rot % 2 === 1) ? { RW: D, RD: W } : { RW: W, RD: D }; }
@@ -134,6 +197,12 @@ window.ENGINE3D = (function () {
     if (state.rot === 1) return { x: rz, z: D - 1 - rx };
     if (state.rot === 2) return { x: W - 1 - rx, z: D - 1 - rz };
     return { x: W - 1 - rz, z: rx };
+  }
+  function rotDir(dir) {
+    if (!dir) return null;
+    var order = ['N', 'E', 'S', 'W'];
+    var idx = order.indexOf(dir);
+    return idx < 0 ? dir : order[(idx + state.rot) % 4];
   }
 
   function draw() {
@@ -157,7 +226,7 @@ window.ENGINE3D = (function () {
 
   function drawIsoGrid(ctx, ox, oy, tw, th, RW, RD) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+    ctx.strokeStyle = 'rgba(148,163,184,0.055)';
     ctx.lineWidth = 1;
     var pad = 6;
     ctx.beginPath();
@@ -176,29 +245,69 @@ window.ENGINE3D = (function () {
   function drawCompass(ctx) {
     var dirs = ['N / FRENTE', 'O / IZQ.', 'S / FONDO', 'E / DER.'];
     ctx.save();
-    ctx.translate(32, 30);
+    ctx.translate(30, 26);
     ctx.fillStyle = '#ef4444';
-    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 2); ctx.lineTo(-7, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(6, 1); ctx.lineTo(-6, 1); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(7, 2); ctx.lineTo(-7, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 9); ctx.lineTo(6, 1); ctx.lineTo(-6, 1); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#94a3b8';
     ctx.font = '700 10.5px Inter, sans-serif';
-    ctx.fillText(dirs[state.rot], 14, 4);
+    ctx.fillText(dirs[state.rot], 13, 4);
+    ctx.restore();
+  }
+
+  /* Primitiva universal para cubos o sub-cajas dentro de una celda [u0..u1, v0..v1, h0..h1] */
+  function drawSubBox(ctx, px, py, tw, th, bh, u0, u1, v0, v1, h0, h1, cTop, cLeft, cRight, tTop, tSide, seed, alpha, strokeCol) {
+    var hw = tw * 0.5, hh = th * 0.5;
+    function pt(u, v, h) {
+      return {
+        x: px + (u - v) * hw,
+        y: py + (u + v - 1) * hh + (1 - h) * bh
+      };
+    }
+
+    var p001 = pt(u0, v0, h1), p101 = pt(u1, v0, h1), p111 = pt(u1, v1, h1), p011 = pt(u0, v1, h1);
+    var p010 = pt(u0, v1, h0), p110 = pt(u1, v1, h0), p100 = pt(u1, v0, h0);
+
+    ctx.save();
+    if (alpha !== undefined && alpha < 1) ctx.globalAlpha = alpha;
+
+    var spTop   = getTexSprite(cTop,   tTop  || 'noise', seed);
+    var spLeft  = getTexSprite(cLeft,  tSide || 'noise', seed + 1);
+    var spRight = getTexSprite(cRight, tSide || 'noise', seed + 2);
+
+    // Cara superior
+    drawIsoFace(ctx, spTop, p001.x, p001.y, p101.x - p001.x, p101.y - p001.y, p011.x - p001.x, p011.y - p001.y);
+    // Cara izquierda (+Z)
+    drawIsoFace(ctx, spLeft, p011.x, p011.y, p111.x - p011.x, p111.y - p011.y, p010.x - p011.x, p010.y - p011.y);
+    // Cara derecha (+X)
+    drawIsoFace(ctx, spRight, p111.x, p111.y, p101.x - p111.x, p101.y - p111.y, p110.x - p111.x, p110.y - p111.y);
+
+    // Sombreado sutil de aristas
+    ctx.strokeStyle = strokeCol || 'rgba(0,0,0,0.24)';
+    ctx.lineWidth = strokeCol ? 0.9 : 0.45;
+    ctx.beginPath();
+    ctx.moveTo(p001.x, p001.y);
+    ctx.lineTo(p101.x, p101.y);
+    ctx.lineTo(p111.x, p111.y);
+    ctx.lineTo(p011.x, p011.y);
+    ctx.closePath();
+    ctx.stroke();
+
     ctx.restore();
   }
 
   function drawIso3D(ctx, w, h) {
     var H = window.HABITAT, W = H.width, D = H.depth;
     var rd = rotDim(W, D);
-    var tileW = (Math.min(w * 0.88, h * 1.48) / 25.5) * state.zoom;
+    var tileW = (Math.min(w * 0.86, h * 1.44) / 25.8) * state.zoom;
     var tileH = tileW * 0.5;
     var blockH = tileW * 0.58;
 
-    // Auto-centrado vertical según la altura activa
-    var heightLift = state.layer <= 2 ? 0 : Math.min(8, state.layer) * blockH * 0.34;
+    var heightLift = state.layer <= 2 ? 0 : Math.min(8, state.layer) * blockH * 0.36;
     var spanY = (rd.RW + rd.RD) * tileH * 0.5;
     var ox = w * 0.5 + (rd.RD - rd.RW) * tileW * 0.25 + state.panX;
-    var oy = (h - spanY) * 0.46 + heightLift * 0.45 + state.panY;
+    var oy = (h - spanY) * 0.48 + heightLift * 0.45 + state.panY;
 
     lastProj = { mode: '3d', ox: ox, oy: oy, tw: tileW, th: tileH };
 
@@ -222,7 +331,6 @@ window.ENGINE3D = (function () {
 
     var items = [], lightsToDraw = [], x, z, y;
 
-    // 1. Terreno con paredes interiores reales en las zanjas
     if (!state.onlyLayer || state.layer === 0) {
       for (z = 0; z < D; z++) {
         for (x = 0; x < W; x++) {
@@ -231,7 +339,6 @@ window.ENGINE3D = (function () {
           var rc = rotCoord(x, z, W, D);
 
           if (dig === 0) {
-            // Rellena tierra debajo si colinda con una excavación visible para que se vea la pared hundida
             var minN = 0;
             [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
               var nx = x + d[0], nz = z + d[1];
@@ -242,7 +349,6 @@ window.ENGINE3D = (function () {
             }
             items.push({ rx: rc.rx, rz: rc.rz, y: 0, kind: 'grass', seed: x * 31 + z });
           } else {
-            // Si una zona -1 colinda con -2, dibuja su escalón vertical de tierra
             if (surf === -1) {
               var hasDeep = false;
               [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
@@ -259,13 +365,12 @@ window.ENGINE3D = (function () {
       }
     }
 
-    // 2. Vóxeles de construcción (Capas 1..10)
     if (state.layer >= 1) {
       H.voxels.forEach(function (v) {
         if (state.onlyLayer ? (v.layer !== state.layer) : (v.layer > state.layer)) return;
         var rc = rotCoord(v.x, v.z, W, D);
         items.push({
-          rx: rc.rx, rz: rc.rz, y: v.y, kind: 'voxel', t: v.t,
+          rx: rc.rx, rz: rc.rz, y: v.y, kind: 'voxel', v: v, t: v.t,
           isCurrent: v.layer === state.layer, seed: v.x * 13 + v.z * 7 + v.y
         });
       });
@@ -276,62 +381,91 @@ window.ENGINE3D = (function () {
       return da !== db ? da - db : a.y - b.y;
     });
 
-    // 3. Pintar cubos con textura pixelada
     items.forEach(function (it) {
       var p = project(it.rx, it.y, it.rz);
       if (it.kind === 'grass') {
-        drawCube(ctx, p.x, p.y, tileW, tileH, blockH, '#5f9937', '#755033', '#5c3e26', '#4a7a29', 1, false, 'noise', it.seed);
+        drawSubBox(ctx, p.x, p.y, tileW, tileH, blockH, 0, 1, 0, 1, 0, 1, '#5e9c36', '#755033', '#5c3e26', 'moss', 'noise', it.seed, 1);
+        // Faldón superior de césped en las caras laterales
+        drawSubBox(ctx, p.x, p.y, tileW, tileH, blockH, 0, 1, 0, 1, 0.74, 1, '#5e9c36', '#4d822b', '#3e6b22', 'moss', 'moss', it.seed, 1);
       } else if (it.kind === 'subdirt') {
-        drawCube(ctx, p.x, p.y, tileW, tileH, blockH, '#6e4b2e', '#69472c', '#523620', null, 1, false, 'noise', it.seed);
+        drawSubBox(ctx, p.x, p.y, tileW, tileH, blockH, 0, 1, 0, 1, 0, 1, '#6e4b2e', '#69472c', '#523620', 'noise', 'noise', it.seed, 1);
       } else if (it.kind === 'dirt_floor') {
         var topC = it.dig === 2 ? '#593c24' : '#735032';
-        drawCube(ctx, p.x, p.y, tileW, tileH, blockH, topC, '#5e4027', '#4a311d', null, 1, false, 'noise', it.seed);
+        drawSubBox(ctx, p.x, p.y, tileW, tileH, blockH, 0, 1, 0, 1, 0, 1, topC, '#5e4027', '#4a311d', 'noise', 'noise', it.seed, 1);
       } else {
-        var b = H.blocks[it.t]; if (!b) return;
-        var hl = it.isCurrent && state.layer < 10 && !state.onlyLayer;
-        if (b.shape === 'water') {
-          drawCube(ctx, p.x, p.y + blockH * 0.14, tileW, tileH, blockH * 0.86, b.top, b.left, b.right, null, 0.86, false, 'water', it.seed);
-        } else if (b.shape === 'fence' || b.shape === 'gate') {
-          drawCube(ctx, p.x, p.y, tileW * 0.36, tileH * 0.36, blockH * 0.94, b.top, b.left, b.right, null, 1, hl, 'planks', it.seed);
-          drawCube(ctx, p.x, p.y - blockH * 0.2, tileW * 0.88, tileH * 0.24, blockH * 0.22, b.accent, b.left, b.right, null, 1, false, 'planks', it.seed);
-        } else if (b.shape === 'lantern') {
-          drawCube(ctx, p.x, p.y + blockH * 0.15, tileW * 0.42, tileH * 0.42, blockH * 0.58, b.top, b.left, b.right, null, 1, hl, 'noise', it.seed);
-          if (state.showLights) lightsToDraw.push({ x: p.x, y: p.y - blockH * 0.18 });
-        } else if (b.shape === 'cane') {
-          drawCube(ctx, p.x - tileW * 0.12, p.y, tileW * 0.24, tileH * 0.24, blockH * 0.95, b.top, b.left, b.right, null, 1, false, 'noise', it.seed);
-          drawCube(ctx, p.x + tileW * 0.12, p.y + tileH * 0.08, tileW * 0.24, tileH * 0.24, blockH * 0.84, b.accent, b.left, b.right, null, 1, false, 'noise', it.seed);
-        } else if (b.shape === 'flat') {
-          drawCube(ctx, p.x, p.y + blockH * 0.74, tileW * 0.78, tileH * 0.78, blockH * 0.12, b.top, b.left, b.right, null, 1, false, 'noise', it.seed);
-        } else if (b.shape === 'chicken') {
-          drawCube(ctx, p.x, p.y + blockH * 0.3, tileW * 0.44, tileH * 0.44, blockH * 0.45, '#ffffff', '#e5e7eb', '#cbd5e1', null, 1, false, 'noise', it.seed);
-          drawCube(ctx, p.x, p.y - blockH * 0.05, tileW * 0.26, tileH * 0.26, blockH * 0.28, '#ffffff', '#f59e0b', '#ef4444', null, 1, false, 'noise', it.seed);
-        } else {
-          drawCube(ctx, p.x, p.y, tileW, tileH, blockH, b.top, b.left, b.right, null, 1, hl, b.tex, it.seed);
-        }
+        renderVoxel(ctx, p.x, p.y, tileW, tileH, blockH, it, H, lightsToDraw);
       }
     });
 
-    // 4. Borde limpio SOLO en el perímetro exterior de cada zona excavada (sin rejilla interior)
     if (state.layer === 0) {
       drawZoneOutlines(ctx, project, tileW, tileH, H, W, D);
     }
 
-    // 5. Brillo de faroles
+    /* Halo de faroles más compacto y nítido (sin neblina excesiva) */
     if (state.showLights && lightsToDraw.length) {
       ctx.save();
+      ctx.globalCompositeOperation = 'screen';
       lightsToDraw.forEach(function (lt) {
-        var g = ctx.createRadialGradient(lt.x, lt.y, 1, lt.x, lt.y, tileW * 1.55);
-        g.addColorStop(0, 'rgba(255,216,110,0.58)');
-        g.addColorStop(1, 'rgba(255,178,56,0)');
+        var r = tileW * 0.92;
+        var g = ctx.createRadialGradient(lt.x, lt.y, tileW * 0.06, lt.x, lt.y, r);
+        g.addColorStop(0, 'rgba(255, 240, 165, 0.62)');
+        g.addColorStop(0.42, 'rgba(255, 196, 77, 0.22)');
+        g.addColorStop(1, 'rgba(255, 170, 40, 0)');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(lt.x, lt.y, tileW * 1.55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(lt.x, lt.y, r, 0, Math.PI * 2);
+        ctx.fill();
       });
       ctx.restore();
     }
 
-    // 6. Cotas exteriores + etiquetas sacadas a los márgenes
     if (state.showCotas) {
       drawMarginDimensions(ctx, project, w, h, tileW, tileH, H, rd);
+    }
+  }
+
+  function renderVoxel(ctx, px, py, tw, th, bh, it, H, lightsToDraw) {
+    var b = H.blocks[it.t];
+    if (!b) return;
+    var hlCol = (it.isCurrent && state.layer < 10 && !state.onlyLayer) ? 'rgba(196,181,253,0.45)' : null;
+    var v = it.v;
+
+    if (b.shape === 'water') {
+      drawSubBox(ctx, px, py, tw, th, bh, 0, 1, 0, 1, 0, 0.86, b.top, b.left, b.right, 'water', 'water', it.seed, 0.86);
+    } else if (b.shape === 'slab') {
+      var h0 = (v.half === 'top') ? 0.5 : 0;
+      var h1 = (v.half === 'top') ? 1.0 : 0.5;
+      drawSubBox(ctx, px, py, tw, th, bh, 0, 1, 0, 1, h0, h1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed, 1, hlCol);
+    } else if (b.shape === 'stairs') {
+      // Base inferior de medio bloque + escalón superior orientado según N/S/E/W
+      drawSubBox(ctx, px, py, tw, th, bh, 0, 1, 0, 1, 0, 0.5, b.top, b.left, b.right, b.texTop, b.texSide, it.seed, 1, hlCol);
+      var d = rotDir(v.dir) || 'N';
+      if (d === 'S')      drawSubBox(ctx, px, py, tw, th, bh, 0, 1,   0.5, 1,   0.5, 1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed + 3, 1, hlCol);
+      else if (d === 'N') drawSubBox(ctx, px, py, tw, th, bh, 0, 1,   0,   0.5, 0.5, 1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed + 3, 1, hlCol);
+      else if (d === 'E') drawSubBox(ctx, px, py, tw, th, bh, 0.5, 1, 0,   1,   0.5, 1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed + 3, 1, hlCol);
+      else                drawSubBox(ctx, px, py, tw, th, bh, 0, 0.5, 0,   1,   0.5, 1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed + 3, 1, hlCol);
+    } else if (b.shape === 'fence' || b.shape === 'gate') {
+      drawSubBox(ctx, px, py, tw, th, bh, 0.34, 0.66, 0.34, 0.66, 0, 1, b.top, b.left, b.right, 'planks', 'planks', it.seed, 1, hlCol);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.08, 0.92, 0.40, 0.60, 0.58, 0.78, b.accent, b.left, b.right, 'planks', 'planks', it.seed, 1);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.08, 0.92, 0.40, 0.60, 0.24, 0.42, b.accent, b.left, b.right, 'planks', 'planks', it.seed, 1);
+    } else if (b.shape === 'lantern') {
+      // Cuerpo luminoso + tapa metálica y argolla
+      drawSubBox(ctx, px, py, tw, th, bh, 0.30, 0.70, 0.30, 0.70, 0.05, 0.60, '#ffd86b', '#ffcf54', '#e3a024', 'noise', 'noise', it.seed, 1, hlCol);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.26, 0.74, 0.26, 0.74, 0.60, 0.74, '#47505e', '#383f4a', '#292f38', 'noise', 'noise', it.seed, 1);
+      if (state.showLights) lightsToDraw.push({ x: px, y: py + bh * 0.42 });
+    } else if (b.shape === 'cane') {
+      drawSubBox(ctx, px, py, tw, th, bh, 0.20, 0.42, 0.22, 0.44, 0, 1, b.top, b.left, b.right, 'noise', 'noise', it.seed, 1);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.56, 0.78, 0.54, 0.76, 0, 0.92, b.accent, b.left, b.right, 'noise', 'noise', it.seed + 1, 1);
+    } else if (b.shape === 'lily') {
+      drawSubBox(ctx, px, py, tw, th, bh, 0.14, 0.86, 0.14, 0.86, 0.02, 0.10, b.top, b.left, b.right, 'moss', 'moss', it.seed, 1);
+    } else if (b.shape === 'chicken') {
+      // Gallina con proporciones reales de Minecraft (cuerpo bajo, cabeza, pico amarillo y barbilla roja)
+      drawSubBox(ctx, px, py, tw, th, bh, 0.26, 0.74, 0.22, 0.74, 0.12, 0.50, '#ffffff', '#f1f5f9', '#dce3ec', 'noise', 'noise', 1, 1);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.36, 0.64, 0.58, 0.86, 0.44, 0.78, '#ffffff', '#f8fafc', '#e2e8f0', 'noise', 'noise', 2, 1);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.42, 0.58, 0.84, 0.98, 0.54, 0.66, '#f59e0b', '#d97706', '#b45309', 'noise', 'noise', 3, 1);
+      drawSubBox(ctx, px, py, tw, th, bh, 0.44, 0.56, 0.82, 0.92, 0.40, 0.54, '#ef4444', '#dc2626', '#b91c1c', 'noise', 'noise', 4, 1);
+    } else {
+      drawSubBox(ctx, px, py, tw, th, bh, 0, 1, 0, 1, 0, 1, b.top, b.left, b.right, b.texTop, b.texSide, it.seed, 1, hlCol);
     }
   }
 
@@ -344,8 +478,7 @@ window.ENGINE3D = (function () {
         var d = H.digDepth(x, z);
         if (d === 0) continue;
         var rc = rotCoord(x, z, W, D);
-        var p = project(rc.rx, 1, rc.rz); // Borde superior del césped (cara top está en y - hh..y + hh, aquí y=0 top es project(rx,0,rz))
-        p = project(rc.rx, 0, rc.rz);
+        var p = project(rc.rx, 0, rc.rz);
 
         ctx.strokeStyle = d === 2 ? '#f97316' : '#facc15';
         ctx.lineWidth = 2.1;
@@ -355,29 +488,21 @@ window.ENGINE3D = (function () {
         var bottomCorner = { x: p.x,      y: p.y + hh };
         var leftCorner   = { x: p.x - hw, y: p.y };
 
-        // Revisamos los 4 vecinos en coordenadas rotadas para trazar únicamente bordes de cambio de zona
         var nNegZ = unrotCoord(rc.rx, rc.rz - 1, W, D);
         var nPosX = unrotCoord(rc.rx + 1, rc.rz, W, D);
         var nPosZ = unrotCoord(rc.rx, rc.rz + 1, W, D);
         var nNegX = unrotCoord(rc.rx - 1, rc.rz, W, D);
 
-        if (H.digDepth(nNegZ.x, nNegZ.z) !== d) {
-          ctx.beginPath(); ctx.moveTo(topCorner.x, topCorner.y); ctx.lineTo(rightCorner.x, rightCorner.y); ctx.stroke();
-        }
-        if (H.digDepth(nPosX.x, nPosX.z) !== d) {
-          ctx.beginPath(); ctx.moveTo(rightCorner.x, rightCorner.y); ctx.lineTo(bottomCorner.x, bottomCorner.y); ctx.stroke();
-        }
-        if (H.digDepth(nPosZ.x, nPosZ.z) !== d) {
-          ctx.beginPath(); ctx.moveTo(bottomCorner.x, bottomCorner.y); ctx.lineTo(leftCorner.x, leftCorner.y); ctx.stroke();
-        }
-        if (H.digDepth(nNegX.x, nNegX.z) !== d) {
-          ctx.beginPath(); ctx.moveTo(leftCorner.x, leftCorner.y); ctx.lineTo(topCorner.x, topCorner.y); ctx.stroke();
-        }
+        if (H.digDepth(nNegZ.x, nNegZ.z) !== d) { ctx.beginPath(); ctx.moveTo(topCorner.x, topCorner.y); ctx.lineTo(rightCorner.x, rightCorner.y); ctx.stroke(); }
+        if (H.digDepth(nPosX.x, nPosX.z) !== d) { ctx.beginPath(); ctx.moveTo(rightCorner.x, rightCorner.y); ctx.lineTo(bottomCorner.x, bottomCorner.y); ctx.stroke(); }
+        if (H.digDepth(nPosZ.x, nPosZ.z) !== d) { ctx.beginPath(); ctx.moveTo(bottomCorner.x, bottomCorner.y); ctx.lineTo(leftCorner.x, leftCorner.y); ctx.stroke(); }
+        if (H.digDepth(nNegX.x, nNegX.z) !== d) { ctx.beginPath(); ctx.moveTo(leftCorner.x, leftCorner.y); ctx.lineTo(topCorner.x, topCorner.y); ctx.stroke(); }
       }
     }
     ctx.restore();
   }
 
+  /* Etiquetas ancladas estrictamente a las 4 esquinas libres del lienzo */
   function drawMarginDimensions(ctx, project, w, h, tw, th, H, rd) {
     var cLeft   = project(0, 0, rd.RD - 1);
     var cBottom = project(rd.RW - 1, 0, rd.RD - 1);
@@ -387,12 +512,11 @@ window.ENGINE3D = (function () {
     var lblRight = (state.rot % 2 === 0) ? (H.depth + ' bloq. (largo)') : (H.width + ' bloq. (ancho)');
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(203,213,225,0.65)';
+    ctx.strokeStyle = 'rgba(203,213,225,0.62)';
     ctx.fillStyle = '#e2e8f0';
     ctx.lineWidth = 1.1;
     ctx.font = '600 11px Inter, sans-serif';
 
-    // Línea de cota izquierda-inferior
     ctx.beginPath();
     ctx.moveTo(cLeft.x - tw * 0.5 - 8, cLeft.y + th + 14);
     ctx.lineTo(cBottom.x - 8, cBottom.y + th + 24);
@@ -400,7 +524,6 @@ window.ENGINE3D = (function () {
     ctx.textAlign = 'right';
     ctx.fillText(lblLeft, (cLeft.x + cBottom.x) * 0.5 - 14, (cLeft.y + cBottom.y) * 0.5 + th + 30);
 
-    // Línea de cota derecha-inferior
     ctx.beginPath();
     ctx.moveTo(cBottom.x + 8, cBottom.y + th + 24);
     ctx.lineTo(cRight.x + tw * 0.5 + 8, cRight.y + th + 14);
@@ -408,45 +531,55 @@ window.ENGINE3D = (function () {
     ctx.textAlign = 'left';
     ctx.fillText(lblRight, (cBottom.x + cRight.x) * 0.5 + 14, (cBottom.y + cRight.y) * 0.5 + th + 30);
 
-    // Etiquetas técnicas sacadas hacia los márgenes oscuros
     var info = H.layers[state.layer];
     if (info && info.calloutList) {
-      info.calloutList.forEach(function (co, idx) {
+      var slotOffsets = { tl: 0, tr: 0, bl: 0, br: 0 };
+      info.calloutList.forEach(function (co) {
         var rc = rotCoord(co.x, co.z, H.width, H.depth);
         var target = project(rc.rx, co.y, rc.rz);
+        var slot = co.slot || 'tr';
+        var textW = Math.min(w - 28, ctx.measureText(co.text).width + 18);
         var boxX, boxY;
-        var textW = ctx.measureText(co.text).width + 18;
 
-        if (co.side === 'left') {
-          boxX = 16;
-          boxY = Math.max(54, Math.min(h - 70, 74 + idx * 54));
-        } else if (co.side === 'right') {
-          boxX = Math.max(16, w - textW - 16);
-          boxY = Math.max(54, Math.min(h - 70, 74 + idx * 46));
+        if (slot === 'tl') {
+          boxX = 14;
+          boxY = 50 + slotOffsets.tl * 32;
+          slotOffsets.tl++;
+        } else if (slot === 'tr') {
+          boxX = w - textW - 14;
+          boxY = 16 + slotOffsets.tr * 32;
+          slotOffsets.tr++;
+        } else if (slot === 'bl') {
+          boxX = 14;
+          boxY = h - 72 - slotOffsets.bl * 32;
+          slotOffsets.bl++;
         } else {
-          boxX = Math.max(16, w - textW - 16);
-          boxY = h - 42;
+          boxX = w - textW - 14;
+          boxY = h - 72 - slotOffsets.br * 32;
+          slotOffsets.br++;
         }
 
-        var anchorX = (boxX < target.x) ? (boxX + textW) : boxX;
+        var anchorX = (slot === 'tl' || slot === 'bl') ? (boxX + textW) : boxX;
         var anchorY = boxY + 12;
+        var elbowX  = (slot === 'tl' || slot === 'bl') ? (anchorX + 14) : (anchorX - 14);
 
         ctx.strokeStyle = co.color || '#cbd5e1';
         ctx.lineWidth = 1.15;
         ctx.beginPath();
         ctx.moveTo(target.x, target.y);
-        ctx.lineTo((target.x + anchorX) * 0.5, anchorY);
+        ctx.lineTo(elbowX, anchorY);
         ctx.lineTo(anchorX, anchorY);
         ctx.stroke();
 
         ctx.fillStyle = co.color || '#cbd5e1';
         ctx.beginPath(); ctx.arc(target.x, target.y, 2.8, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = 'rgba(17,19,26,0.94)';
-        ctx.strokeStyle = 'rgba(148,163,184,0.38)';
+        ctx.fillStyle = 'rgba(15,18,25,0.94)';
+        ctx.strokeStyle = 'rgba(148,163,184,0.36)';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(boxX, boxY, textW, 24, 6) : ctx.rect(boxX, boxY, textW, 24);
+        if (ctx.roundRect) ctx.roundRect(boxX, boxY, textW, 24, 6);
+        else ctx.rect(boxX, boxY, textW, 24);
         ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = '#f1f5f9';
@@ -454,33 +587,6 @@ window.ENGINE3D = (function () {
         ctx.fillText(co.text, boxX + 9, boxY + 15.5);
       });
     }
-    ctx.restore();
-  }
-
-  function drawCube(ctx, x, y, w, h, bh, cTop, cLeft, cRight, grassLip, alpha, highlight, texKind, seed) {
-    var hw = w * 0.5, hh = h * 0.5;
-    ctx.save();
-    if (alpha < 1) ctx.globalAlpha = alpha;
-
-    ctx.fillStyle = getPattern(ctx, cTop, texKind, seed || 1);
-    ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = getPattern(ctx, cLeft, texKind, (seed || 1) + 2);
-    ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + bh); ctx.lineTo(x - hw, y + bh); ctx.closePath(); ctx.fill();
-
-    ctx.fillStyle = getPattern(ctx, cRight, texKind, (seed || 1) + 4);
-    ctx.beginPath(); ctx.moveTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + bh); ctx.lineTo(x + hw, y + bh); ctx.closePath(); ctx.fill();
-
-    if (grassLip) {
-      var lip = bh * 0.28;
-      ctx.fillStyle = grassLip;
-      ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + lip); ctx.lineTo(x - hw, y + lip); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x, y + hh + lip); ctx.lineTo(x + hw, y + lip); ctx.closePath(); ctx.fill();
-    }
-
-    ctx.strokeStyle = highlight ? 'rgba(196,181,253,0.42)' : 'rgba(0,0,0,0.24)';
-    ctx.lineWidth = highlight ? 0.85 : 0.45;
-    ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath(); ctx.stroke();
     ctx.restore();
   }
 
@@ -513,7 +619,8 @@ window.ENGINE3D = (function () {
           if (dig > 0) { ctx.fillStyle = dig === 2 ? '#fdba74' : '#fde047'; ctx.fillText('-' + dig, px + cell * 0.5, py + cell * 0.5); }
         } else {
           var v = grid[x + ',' + z];
-          ctx.fillStyle = (v && H.blocks[v.t]) ? H.blocks[v.t].top : '#1a202c';
+          var b = v ? H.blocks[v.t] : null;
+          ctx.fillStyle = b ? (b.swatch || b.top) : '#1a202c';
           ctx.fillRect(px, py, cell, cell);
           if (v && v.layer === state.layer) {
             ctx.strokeStyle = '#a999ff'; ctx.lineWidth = 1.3;
