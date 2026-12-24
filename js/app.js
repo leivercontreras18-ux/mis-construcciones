@@ -13,7 +13,7 @@ function toast(msg) {
 }
 
 function go(screen) {
-  if (screen !== 'welcome') {
+  if (screen !== 'welcome' && screen !== 'home') {
     toast('Esta sección la construiremos en el siguiente paso.');
     return;
   }
@@ -24,9 +24,26 @@ function go(screen) {
 
 function wcSearch(e, input) {
   if (e.key !== 'Enter') return;
-  var q = (input.value || '').trim();
+  var q = (input.value || '').trim().toLowerCase();
   if (!q) return;
-  toast('Buscando "' + q + '" (disponible al agregar Proyectos)');
+  if (q.indexOf('gallina') >= 0 || q.indexOf('proy') >= 0 || q.indexOf('habit') >= 0) {
+    go('home');
+  } else {
+    toast('Sin resultados para "' + q + '" por ahora.');
+  }
+}
+
+function imgNext(img) {
+  var list = ['gallinas.jpg', 'gallinas.png.jpeg'];
+  var step = +(img.dataset.step || 0);
+  if (step < list.length) {
+    img.dataset.step = step + 1;
+    img.src = list[step];
+  } else {
+    img.style.display = 'none';
+    var fb = img.nextElementSibling;
+    if (fb) fb.style.display = 'flex';
+  }
 }
 
 /* ---------- Barra lateral / Navegación móvil ---------- */
@@ -47,7 +64,7 @@ function bnav() {
       + '<button class="bn-btn ' + (s === 'welcome' ? 'on' : '') + '" onclick="go(\'welcome\')">'
         + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Portada</span></span>'
       + '</button>'
-      + '<button class="bn-btn" onclick="go(\'home\')">'
+      + '<button class="bn-btn ' + (s === 'home' ? 'on' : '') + '" onclick="go(\'home\')">'
         + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span>'
         + '<span class="bn-badge">1</span>'
       + '</button>'
@@ -73,17 +90,21 @@ function bnav() {
   + '</nav>';
 }
 
+function topbar(section, current) {
+  return '<header class="wc-top">'
+    + '<div class="wc-crumb"><span class="wc-crumb-mut">' + section + '</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">' + current + '</span></div>'
+    + '<div class="wc-actions">'
+      + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
+      + '<button class="wc-icbtn" type="button" aria-label="Estado" onclick="toast(\'Sin notificaciones pendientes\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
+      + '<div class="wc-sync"><span class="wc-sync-dot"></span>Sincronizado local</div>'
+      + '<div class="steve-av wc-top-av" onclick="go(\'prog\')" title="Mi progreso"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
+    + '</div>'
+  + '</header>';
+}
+
 /* ---------- Pantalla: Portada ---------- */
 function screenWelcome() {
-  return '<header class="wc-top">'
-      + '<div class="wc-crumb"><span class="wc-crumb-mut">Portada</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">Panel principal</span></div>'
-      + '<div class="wc-actions">'
-        + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
-        + '<button class="wc-icbtn" type="button" aria-label="Estado" onclick="toast(\'Portada lista · Sin notificaciones pendientes\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
-        + '<div class="wc-sync"><span class="wc-sync-dot"></span>Sincronizado local</div>'
-        + '<div class="steve-av wc-top-av" onclick="go(\'prog\')" title="Mi progreso"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
-      + '</div>'
-    + '</header>'
+  return topbar('Portada', 'Panel principal')
     + '<main class="wc-main">'
       + '<div class="wc-grid">'
         + '<section class="wc-card wc-hero">'
@@ -180,8 +201,45 @@ function screenWelcome() {
     + '</main>' + bnav();
 }
 
+/* ---------- Pantalla: Proyectos ---------- */
+function screenHome() {
+  return topbar('Proyectos', 'Biblioteca de planos')
+    + '<main class="hm-main">'
+      + '<section class="hm-head">'
+        + '<div>'
+          + '<div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">1 activo</span></div>'
+          + '<p class="hm-sub">Planos paso a paso, fase de excavación y modelos 3D guardados localmente en tu mundo.</p>'
+        + '</div>'
+        + '<button type="button" class="hm-new-btn" onclick="toast(\'Pronto podrás agregar más proyectos\')">+ Nuevo proyecto</button>'
+      + '</section>'
+      + '<div class="hm-sec-lbl">Construcciones activas</div>'
+      + '<section class="hm-grid">'
+        + '<article class="hm-card">'
+          + '<div class="hm-media">'
+            + '<img class="hm-img" src="gallinas.png" alt="Hábitat de gallinas" onerror="imgNext(this)">'
+            + '<div class="hm-img-fallback"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Sube <b>gallinas.png</b> o <b>gallinas.jpg</b> a la raíz</span></div>'
+          + '</div>'
+          + '<div class="hm-body">'
+            + '<span class="hm-badge">En construcción</span>'
+            + '<h2 class="hm-card-title">Hábitat de gallinas</h2>'
+            + '<p class="hm-card-specs">25 × 20 · 10 capas · 1,324 bloques</p>'
+            + '<div class="hm-prog">'
+              + '<div class="hm-prog-txt">Progreso: <b>0%</b> · Capa 0</div>'
+              + '<div class="hm-prog-bar"><i class="hm-prog-fill" style="width:0%"></i></div>'
+            + '</div>'
+            + '<div class="hm-btns">'
+              + '<button type="button" class="hm-btn-pri" onclick="toast(\'En el Paso 3 activaremos el ciclo de construcción 3D\')">Iniciar construcción →</button>'
+              + '<button type="button" class="hm-btn-sec" onclick="toast(\'En el Paso 3 activaremos la lista de materiales\')">Ver materiales</button>'
+            + '</div>'
+          + '</div>'
+        + '</article>'
+      + '</section>'
+    + '</main>' + bnav();
+}
+
 function render() {
-  document.getElementById('app').innerHTML = screenWelcome();
+  var html = V.s === 'home' ? screenHome() : screenWelcome();
+  document.getElementById('app').innerHTML = html;
 }
 
 render();
