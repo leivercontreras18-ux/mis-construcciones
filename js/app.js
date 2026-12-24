@@ -285,7 +285,7 @@ function screenMaterials() {
       + rows.map(function (r) {
         var chk = V.mats[r.key] ? 'checked' : '';
         return '<label class="mat-row"><input type="checkbox" ' + chk + ' onchange="toggleMat(\'' + r.key + '\')">'
-          + '<span class="mat-swatch" style="background:' + r.block.top + '"></span>'
+          + '<span class="mat-swatch" style="background:' + (r.block.swatch || r.block.top) + '"></span>'
           + '<span>' + r.block.name + '</span>'
           + '<span class="mat-cnt">' + H.formatStacks(r.count) + '</span></label>';
       }).join('') + '</div>';
@@ -382,7 +382,7 @@ function screenCycle() {
         + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa (nombres de Minecraft)</span><span>' + keys.length + ' tipos</span></div>'
             + '<div>' + keys.map(function (k) {
               var b = H.blocks[k];
-              return '<div class="mat-row"><span class="mat-swatch" style="background:' + b.top + '"></span><span>' + b.name + '</span><span class="mat-cnt">' + H.formatStacks(counts[k]) + '</span></div>';
+              return '<div class="mat-row"><span class="mat-swatch" style="background:' + (b.swatch || b.top) + '"></span><span>' + b.name + '</span><span class="mat-cnt">' + H.formatStacks(counts[k]) + '</span></div>';
             }).join('') + '</div>' : '')
         + '<div class="mat-hd"><span>Instrucciones</span></div><ol class="gd-steps">' + info.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'
         + '<div class="gd-actions">'
