@@ -1,5 +1,45 @@
-/* ---------- Estado base y utilidades ---------- */
-var V = { s: 'welcome' };
+/* ---------- Estado persistente en localStorage ---------- */
+var STORE_KEY = 'mc_habitat_v2';
+var H = window.HABITAT;
+
+function defaultState() {
+  return {
+    s: 'welcome',       // 'welcome' | 'home' | 'cycle'
+    phase: 'materials', // 'materials' | 'dig' | 'build' | 'done'
+    layer: 0,           // 0..10
+    mats: {},           // { blockKey: true }
+    onlyLayer: false,
+    showCotas: true,
+    showLights: true,
+    view2d: false
+  };
+}
+
+var V = loadState();
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    var p = JSON.parse(raw);
+    var d = defaultState();
+    Object.keys(d).forEach(function (k) { if (p[k] !== undefined) d[k] = p[k]; });
+    return d;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(V)); } catch (e) {}
+}
+
+function progressPct() {
+  if (V.phase === 'done') return 100;
+  if (V.phase === 'materials') return 0;
+  if (V.phase === 'dig') return 5;
+  return Math.min(98, Math.round(10 + (V.layer / 10) * 85));
+}
 
 function toast(msg) {
   var el = document.getElementById('toast');
@@ -7,30 +47,34 @@ function toast(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(toast.t);
-  toast.t = setTimeout(function () {
-    el.style.display = 'none';
-  }, 2400);
+  toast.t = setTimeout(function () { el.style.display = 'none'; }, 2400);
 }
 
-function go(screen) {
-  if (screen !== 'welcome' && screen !== 'home') {
-    toast('Esta sección la construiremos en el siguiente paso.');
-    return;
-  }
+function go(screen, phaseOverride) {
   V.s = screen;
+  if (phaseOverride) {
+    V.phase = phaseOverride;
+    if (phaseOverride === 'dig') V.layer = 0;
+    if (phaseOverride === 'build' && V.layer < 1) V.layer = 1;
+    if (phaseOverride === 'done') V.layer = 10;
+  }
+  saveState();
   render();
   window.scrollTo(0, 0);
+}
+
+function openCycle(phase) {
+  go('cycle', phase || V.phase);
 }
 
 function wcSearch(e, input) {
   if (e.key !== 'Enter') return;
   var q = (input.value || '').trim().toLowerCase();
   if (!q) return;
-  if (q.indexOf('gallina') >= 0 || q.indexOf('proy') >= 0 || q.indexOf('habit') >= 0) {
-    go('home');
-  } else {
-    toast('Sin resultados para "' + q + '" por ahora.');
-  }
+  if (q.indexOf('mat') >= 0) openCycle('materials');
+  else if (q.indexOf('exc') >= 0 || q.indexOf('0') >= 0) openCycle('dig');
+  else if (q.indexOf('capa') >= 0 || q.indexOf('3d') >= 0) openCycle('build');
+  else go('home');
 }
 
 function imgNext(img) {
@@ -46,7 +90,7 @@ function imgNext(img) {
   }
 }
 
-/* ---------- Barra lateral / Navegación móvil ---------- */
+/* ---------- Barra lateral ---------- */
 function bnav() {
   var s = V.s;
   return '<nav class="bn">'
@@ -62,22 +106,22 @@ function bnav() {
     + '</div>'
     + '<div class="bn-nav">'
       + '<button class="bn-btn ' + (s === 'welcome' ? 'on' : '') + '" onclick="go(\'welcome\')">'
-        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Portada</span></span>'
+        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Portada</span></span>'
       + '</button>'
-      + '<button class="bn-btn ' + (s === 'home' ? 'on' : '') + '" onclick="go(\'home\')">'
-        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span>'
+      + '<button class="bn-btn ' + (s === 'home' || s === 'cycle' ? 'on' : '') + '" onclick="go(\'home\')">'
+        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span>'
         + '<span class="bn-badge">1</span>'
       + '</button>'
-      + '<button class="bn-btn" onclick="go(\'mats\')">'
-        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg><span>Materiales</span></span>'
+      + '<button class="bn-btn" onclick="openCycle(\'materials\')">'
+        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg><span>Materiales</span></span>'
       + '</button>'
-      + '<button class="bn-btn" onclick="go(\'prog\')">'
-        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Mi progreso</span></span>'
+      + '<button class="bn-btn" onclick="toast(\'Progreso actual: ' + progressPct() + '% · Fase: ' + V.phase + '\')">'
+        + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Mi progreso</span></span>'
       + '</button>'
       + '<div class="bn-extra">'
         + '<div class="bn-div"></div>'
-        + '<button class="bn-btn" onclick="go(\'prog\')">'
-          + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configuración</span></span>'
+        + '<button class="bn-btn" onclick="resetProgress()">'
+          + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Reiniciar obra</span></span>'
         + '</button>'
       + '</div>'
     + '</div>'
@@ -94,16 +138,19 @@ function topbar(section, current) {
   return '<header class="wc-top">'
     + '<div class="wc-crumb"><span class="wc-crumb-mut">' + section + '</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">' + current + '</span></div>'
     + '<div class="wc-actions">'
-      + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
-      + '<button class="wc-icbtn" type="button" aria-label="Estado" onclick="toast(\'Sin notificaciones pendientes\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
+      + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
+      + '<button class="wc-icbtn" type="button" onclick="toast(\'Progreso guardado en localStorage\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
       + '<div class="wc-sync"><span class="wc-sync-dot"></span>Sincronizado local</div>'
-      + '<div class="steve-av wc-top-av" onclick="go(\'prog\')" title="Mi progreso"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
+      + '<div class="steve-av wc-top-av" onclick="openCycle()"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
     + '</div>'
   + '</header>';
 }
 
-/* ---------- Pantalla: Portada ---------- */
+/* ---------- Portada ---------- */
 function screenWelcome() {
+  var pct = progressPct();
+  var resumeLbl = V.phase === 'done' ? 'Ver proyecto listo' : (V.phase === 'build' ? 'Retomar: Hábitat (Capa ' + V.layer + ')' : (V.phase === 'dig' ? 'Retomar: Excavación' : 'Retomar: Materiales'));
+
   return topbar('Portada', 'Panel principal')
     + '<main class="wc-main">'
       + '<div class="wc-grid">'
@@ -112,134 +159,245 @@ function screenWelcome() {
             + '<h1 class="wc-hero-title">Construye sin perderte</h1>'
             + '<p class="wc-hero-desc">Sigue tus planos de Minecraft capa por capa. Visualiza excavaciones en 3D con terreno alineado, cotas exactas y control por niveles.</p>'
             + '<div class="wc-hero-actions">'
-              + '<button class="wc-cta" type="button" onclick="go(\'home\')">Entrar a mis proyectos<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>'
-              + '<button class="wc-cta wc-cta-sec" type="button" onclick="go(\'home\')">Retomar: Hábitat (Capa 0)<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>'
+              + '<button class="wc-cta" type="button" onclick="go(\'home\')">Entrar a mis proyectos →</button>'
+              + '<button class="wc-cta wc-cta-sec" type="button" onclick="openCycle()">' + resumeLbl + ' ⟳</button>'
             + '</div>'
           + '</div>'
           + '<div class="wc-hero-vis" aria-hidden="true">'
             + '<svg viewBox="0 0 330 236" fill="none">'
               + '<polygon points="168,116 266,170 168,224 70,170" fill="#161923" stroke="#3c445c" stroke-width="0.8"/>'
-              + '<g stroke="#282d3f" stroke-width="0.6">'
-                + '<line x1="94" y1="156" x2="192" y2="210"/><line x1="119" y1="143" x2="217" y2="197"/><line x1="143" y1="129" x2="241" y2="183"/>'
-                + '<line x1="94" y1="183" x2="192" y2="129"/><line x1="119" y1="197" x2="217" y2="143"/><line x1="143" y1="210" x2="241" y2="156"/>'
-              + '</g>'
-              + '<g stroke-width="1.3" stroke-linecap="round">'
-                + '<line x1="168" y1="116" x2="168" y2="28" stroke="#22c55e"/><polyline points="164,34 168,27 172,34" stroke="#22c55e"/>'
-                + '<line x1="168" y1="116" x2="54" y2="179" stroke="#ef4444"/><polyline points="62,179 53,179 57,172" stroke="#ef4444"/>'
-                + '<line x1="168" y1="116" x2="282" y2="179" stroke="#3b82f6"/><polyline points="274,179 283,179 279,172" stroke="#3b82f6"/>'
-              + '</g>'
-              + '<text x="168" y="18" fill="#22c55e" font-size="10" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle">Y</text>'
-              + '<text x="44" y="186" fill="#ef4444" font-size="10" font-family="Inter,sans-serif" font-weight="700">X</text>'
-              + '<text x="288" y="186" fill="#3b82f6" font-size="10" font-family="Inter,sans-serif" font-weight="700">Z</text>'
-              + '<g stroke="#4f5b74" stroke-width="0.8">'
-                + '<line x1="228" y1="42" x2="244" y2="42"/><line x1="228" y1="158" x2="244" y2="158"/>'
-                + '<line x1="238" y1="42" x2="238" y2="158" stroke-dasharray="2 2"/>'
-                + '<line x1="176" y1="220" x2="238" y2="186"/>'
-              + '</g>'
-              + '<text x="248" y="103" fill="#8e9bb5" font-size="8.5" font-family="Inter,sans-serif">H: 10m</text>'
-              + '<text x="206" y="218" fill="#8e9bb5" font-size="8.5" font-family="Inter,sans-serif" transform="rotate(-28,206,218)">Base: 15×9</text>'
-              + '<g stroke="#8e9bb5" stroke-width="1.05" fill="#1e2230" fill-opacity="0.75">'
-                + '<polygon points="168,144 224,174 168,204 112,174"/>'
-                + '<polygon points="112,174 168,204 168,212 112,182"/>'
-                + '<polygon points="168,204 224,174 224,182 168,212"/>'
-                + '<polygon points="126,166 168,189 168,136 126,113"/>'
-                + '<polygon points="168,189 210,166 210,113 168,136"/>'
-                + '<polygon points="168,86 232,120 168,154 104,120" fill="#252a3b"/>'
-                + '<polygon points="104,120 168,154 168,160 104,126"/>'
-                + '<polygon points="168,154 232,120 232,126 168,160"/>'
-                + '<polygon points="138,116 168,132 168,94 138,78"/>'
-                + '<polygon points="168,132 198,116 198,78 168,94"/>'
-                + '<polygon points="168,48 218,75 168,102 118,75" fill="#2a3044"/>'
-                + '<polygon points="118,75 168,102 168,107 118,80"/>'
-                + '<polygon points="168,102 218,75 218,80 168,107"/>'
-                + '<polygon points="168,36 192,49 168,62 144,49" fill="#323952"/>'
-              + '</g>'
-              + '<g fill="#ffcf5a" stroke="#d29a24" stroke-width="0.7">'
-                + '<circle cx="104" cy="126" r="2.2"/><circle cx="232" cy="126" r="2.2"/>'
-                + '<circle cx="168" cy="160" r="2.2"/><circle cx="118" cy="80" r="2.2"/>'
-                + '<circle cx="218" cy="80" r="2.2"/>'
-              + '</g>'
-              + '<g stroke="#cbd5e1" stroke-width="0.9">'
-                + '<line x1="142" y1="122" x2="142" y2="174"/><line x1="154" y1="128" x2="154" y2="181"/>'
-                + '<line x1="182" y1="128" x2="182" y2="181"/><line x1="194" y1="122" x2="194" y2="174"/>'
-              + '</g>'
+              + '<g stroke="#282d3f" stroke-width="0.6"><line x1="94" y1="156" x2="192" y2="210"/><line x1="119" y1="143" x2="217" y2="197"/><line x1="143" y1="129" x2="241" y2="183"/><line x1="94" y1="183" x2="192" y2="129"/><line x1="119" y1="197" x2="217" y2="143"/><line x1="143" y1="210" x2="241" y2="156"/></g>'
+              + '<g stroke-width="1.3" stroke-linecap="round"><line x1="168" y1="116" x2="168" y2="28" stroke="#22c55e"/><line x1="168" y1="116" x2="54" y2="179" stroke="#ef4444"/><line x1="168" y1="116" x2="282" y2="179" stroke="#3b82f6"/></g>'
+              + '<text x="168" y="18" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">Y</text><text x="44" y="186" fill="#ef4444" font-size="10" font-weight="700">X</text><text x="288" y="186" fill="#3b82f6" font-size="10" font-weight="700">Z</text>'
+              + '<text x="248" y="103" fill="#8e9bb5" font-size="8.5">H: 10m</text><text x="206" y="218" fill="#8e9bb5" font-size="8.5" transform="rotate(-28,206,218)">Base: 25×20</text>'
+              + '<g stroke="#8e9bb5" stroke-width="1.05" fill="#1e2230" fill-opacity="0.75"><polygon points="168,144 224,174 168,204 112,174"/><polygon points="168,86 232,120 168,154 104,120" fill="#252a3b"/><polygon points="168,48 218,75 168,102 118,75" fill="#2a3044"/><polygon points="168,36 192,49 168,62 144,49" fill="#323952"/></g>'
             + '</svg>'
           + '</div>'
         + '</section>'
         + '<aside class="wc-card wc-env">'
-          + '<div>'
-            + '<h2 class="wc-env-hd">Estado del entorno</h2>'
-            + '<div class="wc-env-list">'
-              + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
-              + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">0% guardado</span></div>'
-              + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Terreno real + 4 ángulos</div><div class="wc-env-s">Alineación de gravedad activa</div></div></div>'
-            + '</div>'
-          + '</div>'
-          + '<div class="wc-env-ft">1 proyecto activo · Última actividad: Hace 5 min</div>'
+          + '<div><h2 class="wc-env-hd">Estado del entorno</h2><div class="wc-env-list">'
+            + '<div class="wc-env-item"><div class="wc-env-ic ok">✓</div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic">DB</div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic">3D</div><div class="wc-env-copy"><div class="wc-env-t">Terreno real + 4 ángulos</div><div class="wc-env-s">Ciclo 0 → 10 sincronizado</div></div></div>'
+          + '</div></div><div class="wc-env-ft">1 proyecto activo · ' + H.totalBlocks.toLocaleString() + ' bloques</div>'
         + '</aside>'
       + '</div>'
       + '<section class="wc-feats">'
-        + '<article class="wc-card wc-feat" onclick="go(\'home\')">'
-          + '<div class="wc-feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="14" y1="12" x2="14" y2="20"/></svg></div>'
-          + '<h3 class="wc-feat-t">1. Elegir plano</h3>'
-          + '<p class="wc-feat-d">Explora la biblioteca de construcciones y selecciona tu próximo objetivo.</p>'
-          + '<span class="wc-tag">1 activo</span>'
-        + '</article>'
-        + '<article class="wc-card wc-feat" onclick="go(\'home\')">'
-          + '<div class="wc-feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div>'
-          + '<h3 class="wc-feat-t">2. Revisar capas</h3>'
-          + '<p class="wc-feat-d">Inspecciona la fase de excavación y avanza nivel por nivel en 3D.</p>'
-          + '<span class="wc-tag">Capa por capa</span>'
-        + '</article>'
-        + '<article class="wc-card wc-feat" onclick="go(\'mats\')">'
-          + '<div class="wc-feat-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>'
-          + '<h3 class="wc-feat-t">3. Marcar inventario</h3>'
-          + '<p class="wc-feat-d">Organiza tus materiales y marca los bloques listos en tu cofre.</p>'
-          + '<span class="wc-tag">Lista de bloques</span>'
-        + '</article>'
+        + '<article class="wc-card wc-feat" onclick="go(\'home\')"><div class="wc-feat-ic">1</div><h3 class="wc-feat-t">1. Elegir plano</h3><p class="wc-feat-d">Explora tu biblioteca y selecciona el Hábitat de gallinas.</p><span class="wc-tag">1 activo</span></article>'
+        + '<article class="wc-card wc-feat" onclick="openCycle(\'dig\')"><div class="wc-feat-ic">2</div><h3 class="wc-feat-t">2. Revisar capas</h3><p class="wc-feat-d">Excavación (Capa 0) y avance 3D sincronizado hasta la Capa 10.</p><span class="wc-tag">Capa por capa</span></article>'
+        + '<article class="wc-card wc-feat" onclick="openCycle(\'materials\')"><div class="wc-feat-ic">3</div><h3 class="wc-feat-t">3. Marcar inventario</h3><p class="wc-feat-d">Prepara los bloques en tu cofre antes de iniciar la obra.</p><span class="wc-tag">Lista de bloques</span></article>'
       + '</section>'
     + '</main>' + bnav();
 }
 
-/* ---------- Pantalla: Proyectos ---------- */
+/* ---------- Proyectos ---------- */
 function screenHome() {
+  var pct = progressPct();
+  var capaTxt = V.phase === 'done' ? 'Completado' : (V.phase === 'materials' ? 'Materiales' : 'Capa ' + V.layer);
+
   return topbar('Proyectos', 'Biblioteca de planos')
     + '<main class="hm-main">'
       + '<section class="hm-head">'
-        + '<div>'
-          + '<div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">1 activo</span></div>'
-          + '<p class="hm-sub">Planos paso a paso, fase de excavación y modelos 3D guardados localmente en tu mundo.</p>'
-        + '</div>'
-        + '<button type="button" class="hm-new-btn" onclick="toast(\'Pronto podrás agregar más proyectos\')">+ Nuevo proyecto</button>'
+        + '<div><div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">1 activo</span></div><p class="hm-sub">Planos paso a paso, fase de excavación y modelos 3D guardados localmente en tu mundo.</p></div>'
+        + '<button type="button" class="hm-new-btn" onclick="toast(\'Más proyectos próximamente\')">+ Nuevo proyecto</button>'
       + '</section>'
       + '<div class="hm-sec-lbl">Construcciones activas</div>'
-      + '<section class="hm-grid">'
-        + '<article class="hm-card">'
-          + '<div class="hm-media">'
-            + '<img class="hm-img" src="gallinas.png" alt="Hábitat de gallinas" onerror="imgNext(this)">'
-            + '<div class="hm-img-fallback"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Sube <b>gallinas.png</b> o <b>gallinas.jpg</b> a la raíz</span></div>'
+      + '<section class="hm-grid"><article class="hm-card">'
+        + '<div class="hm-media">'
+          + '<img class="hm-img" src="gallinas.png" alt="Hábitat de gallinas" onerror="imgNext(this)">'
+          + '<div class="hm-img-fallback">Sube <b>gallinas.png.jpeg</b> a la raíz</div>'
+        + '</div>'
+        + '<div class="hm-body">'
+          + '<span class="hm-badge">' + (V.phase === 'done' ? 'Completado' : 'En construcción') + '</span>'
+          + '<h2 class="hm-card-title">' + H.name + '</h2>'
+          + '<p class="hm-card-specs">25 × 20 · 10 capas · ' + H.totalBlocks.toLocaleString() + ' bloques</p>'
+          + '<div class="hm-prog"><div class="hm-prog-txt">Progreso: <b>' + pct + '%</b> · ' + capaTxt + '</div><div class="hm-prog-bar"><i class="hm-prog-fill" style="width:' + pct + '%"></i></div></div>'
+          + '<div class="hm-btns">'
+            + '<button type="button" class="hm-btn-pri" onclick="openCycle()">' + (pct > 0 ? 'Continuar ciclo →' : 'Iniciar construcción →') + '</button>'
+            + '<button type="button" class="hm-btn-sec" onclick="openCycle(\'materials\')">Ver materiales</button>'
           + '</div>'
-          + '<div class="hm-body">'
-            + '<span class="hm-badge">En construcción</span>'
-            + '<h2 class="hm-card-title">Hábitat de gallinas</h2>'
-            + '<p class="hm-card-specs">25 × 20 · 10 capas · 1,324 bloques</p>'
-            + '<div class="hm-prog">'
-              + '<div class="hm-prog-txt">Progreso: <b>0%</b> · Capa 0</div>'
-              + '<div class="hm-prog-bar"><i class="hm-prog-fill" style="width:0%"></i></div>'
-            + '</div>'
-            + '<div class="hm-btns">'
-              + '<button type="button" class="hm-btn-pri" onclick="toast(\'En el Paso 3 activaremos el ciclo de construcción 3D\')">Iniciar construcción →</button>'
-              + '<button type="button" class="hm-btn-sec" onclick="toast(\'En el Paso 3 activaremos la lista de materiales\')">Ver materiales</button>'
-            + '</div>'
-          + '</div>'
-        + '</article>'
-      + '</section>'
+        + '</div>'
+      + '</article></section>'
     + '</main>' + bnav();
 }
 
+/* ---------- Ciclo unificado (4 fases) ---------- */
+function stepperHtml() {
+  var phases = [
+    { id: 'materials', t: '1. Materiales', s: 'Inventario del cofre' },
+    { id: 'dig',       t: '2. Excavación', s: 'Capa 0 · Terreno' },
+    { id: 'build',     t: '3. Construcción', s: 'Capa ' + Math.max(1, V.layer) + ' de 10' },
+    { id: 'done',      t: '4. Finalizado', s: V.phase === 'done' ? '100% listo' : 'Cierre del hábitat' }
+  ];
+  var order = ['materials', 'dig', 'build', 'done'];
+  var curIdx = order.indexOf(V.phase);
+
+  return '<div class="stepper">' + phases.map(function (p, i) {
+    var cls = 'st-btn' + (i === curIdx ? ' on' : (i < curIdx ? ' done' : ''));
+    return '<button type="button" class="' + cls + '" onclick="openCycle(\'' + p.id + '\')">'
+      + '<span class="st-t">' + (i < curIdx ? '✓ ' : '') + p.t + '</span>'
+      + '<span class="st-s">' + p.s + '</span>'
+      + '</button>';
+  }).join('') + '</div>';
+}
+
+function toggleMat(key) {
+  V.mats[key] = !V.mats[key];
+  saveState();
+  render();
+}
+
+function screenMaterials() {
+  var grouped = {};
+  H.cats.forEach(function (c) { grouped[c.id] = []; });
+  Object.keys(H.totalCounts).forEach(function (k) {
+    var b = H.blocks[k];
+    if (b && grouped[b.cat]) grouped[b.cat].push({ key: k, count: H.totalCounts[k], block: b });
+  });
+
+  var readyBlocks = 0;
+  Object.keys(H.totalCounts).forEach(function (k) {
+    if (V.mats[k]) readyBlocks += H.totalCounts[k];
+  });
+
+  return '<section class="mat-grid">' + H.cats.map(function (cat) {
+    var rows = grouped[cat.id] || [];
+    return '<div class="mat-card"><div class="mat-hd"><span>' + cat.name + '</span><span class="mat-cnt">' + rows.length + ' tipos</span></div>'
+      + rows.map(function (r) {
+        var chk = V.mats[r.key] ? 'checked' : '';
+        return '<label class="mat-row"><input type="checkbox" ' + chk + ' onchange="toggleMat(\'' + r.key + '\')">'
+          + '<span class="mat-swatch" style="background:' + r.block.top + '"></span>'
+          + '<span>' + r.block.name + '</span>'
+          + '<span class="mat-cnt">' + H.formatStacks(r.count) + '</span></label>';
+      }).join('') + '</div>';
+  }).join('') + '</section>'
+  + '<div class="gd-card"><div class="vp-top"><span class="vp-title">Inventario listo: ' + readyBlocks.toLocaleString() + ' / ' + H.totalBlocks.toLocaleString() + ' bloques</span>'
+    + '<div class="vp-ctrls"><button class="vp-btn" onclick="openCycle(\'dig\')">Saltar (Creativo)</button><button class="wc-cta" onclick="openCycle(\'dig\')">✓ Materiales listos · Ir a Excavación →</button></div></div></div>';
+}
+
+function setLayer(n) {
+  n = Math.max(0, Math.min(10, +n));
+  V.layer = n;
+  V.phase = n === 0 ? 'dig' : 'build';
+  saveState();
+  render();
+}
+
+function nextCycleStep() {
+  if (V.phase === 'dig') {
+    V.phase = 'build';
+    V.layer = 1;
+    toast('Excavación lista · Iniciando Capa 1');
+  } else if (V.layer < 10) {
+    V.layer += 1;
+    toast('Capa ' + (V.layer - 1) + ' lista · Pasando a Capa ' + V.layer);
+  } else {
+    V.phase = 'done';
+    toast('¡Hábitat de gallinas completado al 100%!');
+  }
+  saveState();
+  render();
+}
+
+function toggleVp(opt) {
+  V[opt] = !V[opt];
+  saveState();
+  window.ENGINE3D.setOptions({
+    onlyLayer: V.onlyLayer,
+    showCotas: V.showCotas,
+    showLights: V.showLights,
+    view2d: V.view2d
+  });
+  render();
+}
+
+function resetProgress() {
+  V = defaultState();
+  V.s = 'home';
+  saveState();
+  toast('Progreso reiniciado');
+  render();
+}
+
+function screenCycle() {
+  var crumb = V.phase === 'materials' ? '1. Materiales' : (V.phase === 'dig' ? '2. Excavación' : (V.phase === 'done' ? '4. Finalizado' : '3. Capa ' + V.layer + ' de 10'));
+  var body = '';
+
+  if (V.phase === 'materials') {
+    body = screenMaterials();
+  } else if (V.phase === 'done') {
+    body = '<div class="build-grid">'
+      + viewerCardHtml(10)
+      + '<div class="gd-card"><div class="done-box"><b>¡Proyecto completado!</b> El Hábitat de gallinas (25 × 20) está listo.</div>'
+        + '<div class="stat-list"><div>Bloques colocados: <b>' + H.totalBlocks.toLocaleString() + '</b></div><div>Volumen excavado: <b>' + H.totalDig + ' bloques</b></div><div>Estado: <b>Guardado en localStorage</b></div></div>'
+        + '<div class="gd-actions"><button class="wc-cta" onclick="go(\'home\')">Volver a Proyectos →</button><button class="vp-btn" onclick="resetProgress()">Reiniciar progreso</button></div></div>'
+      + '</div>';
+  } else {
+    var info = H.layers[V.layer] || H.layers[0];
+    var counts = V.layer >= 1 ? H.countLayer(V.layer) : {};
+    var keys = Object.keys(counts);
+
+    body = '<div class="build-grid">'
+      + viewerCardHtml(V.layer)
+      + '<div class="gd-card">'
+        + '<h2 class="gd-title">' + info.title + '</h2>'
+        + '<p class="gd-desc">' + info.desc + '</p>'
+        + (V.layer === 0 ? '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de tierra antes de colocar agua o muros.</div>' : '')
+        + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa</span><span class="mat-cnt">' + keys.length + ' tipos</span></div>'
+            + keys.map(function (k) {
+              var b = H.blocks[k];
+              return '<div class="mat-row"><span class="mat-swatch" style="background:' + b.top + '"></span><span>' + b.name + '</span><span class="mat-cnt">× ' + counts[k] + '</span></div>';
+            }).join('') : '')
+        + '<div class="mat-hd"><span>Instrucciones</span></div><ol class="gd-steps">' + info.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'
+        + '<div class="gd-actions">'
+          + '<button class="wc-cta" onclick="nextCycleStep()">✓ ' + (V.layer === 0 ? 'Excavación lista · Pasar a Capa 1 →' : (V.layer === 10 ? 'Capa 10 lista · Finalizar proyecto →' : 'Capa ' + V.layer + ' lista · Pasar a Capa ' + (V.layer + 1) + ' →')) + '</button>'
+          + '<div class="gd-row">'
+            + '<button class="vp-btn" onclick="' + (V.layer === 0 ? 'openCycle(\'materials\')' : 'setLayer(' + (V.layer - 1) + ')') + '">← Anterior</button>'
+            + '<button class="vp-btn" onclick="toggleVp(\'view2d\')">' + (V.view2d ? 'Ver 3D' : 'Plano 2D') + '</button>'
+          + '</div>'
+        + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  return topbar('Proyectos / Hábitat de gallinas', crumb)
+    + '<main class="cy-main">' + stepperHtml() + body + '</main>' + bnav();
+}
+
+function viewerCardHtml(layerNum) {
+  var info = H.layers[layerNum] || H.layers[0];
+  return '<div class="vp-card">'
+    + '<div class="vp-top"><span class="vp-title">' + (V.view2d ? 'Plano 2D cenital' : 'Vista 3D isométrica') + ' · ' + info.short + '</span>'
+      + '<div class="vp-ctrls">'
+        + '<button class="vp-btn" onclick="ENGINE3D.rotate(-1)">Girar -90°</button>'
+        + '<button class="vp-btn" onclick="ENGINE3D.rotate(1)">Girar +90°</button>'
+        + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom-0.15)">Zoom −</button>'
+        + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom+0.15)">Zoom +</button>'
+        + '<button class="vp-btn ' + (V.onlyLayer ? 'on' : '') + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
+        + '<button class="vp-btn ' + (V.showCotas ? 'on' : '') + '" onclick="toggleVp(\'showCotas\')">Cotas</button>'
+        + '<button class="vp-btn ' + (V.showLights ? 'on' : '') + '" onclick="toggleVp(\'showLights\')">Luces</button>'
+      + '</div>'
+    + '</div>'
+    + '<canvas id="vpCanvas" class="vp-canvas"></canvas>'
+    + '<div class="vp-slider-row"><span>0 Excavación</span><input type="range" min="0" max="10" value="' + layerNum + '" oninput="setLayer(this.value)"><span>10 Final</span></div>'
+    + '</div>';
+}
+
 function render() {
-  var html = V.s === 'home' ? screenHome() : screenWelcome();
+  var html = V.s === 'home' ? screenHome() : (V.s === 'cycle' ? screenCycle() : screenWelcome());
   document.getElementById('app').innerHTML = html;
+
+  var canvas = document.getElementById('vpCanvas');
+  if (canvas && window.ENGINE3D) {
+    var layerNum = V.phase === 'done' ? 10 : (V.phase === 'dig' ? 0 : V.layer);
+    window.ENGINE3D.bind(canvas, {
+      layer: layerNum,
+      onlyLayer: V.onlyLayer,
+      showCotas: V.showCotas,
+      showLights: V.showLights,
+      view2d: V.view2d
+    });
+  }
 }
 
 render();
