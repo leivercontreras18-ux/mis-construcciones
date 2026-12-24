@@ -106,16 +106,20 @@ var GC=[
 {t:'Techo: aleros',i:'El techo de pagoda con tejas de pizarra profunda. Las escaleras van con la parte alta hacia adentro.',v3:7,tk:['Alero (capa 6): rodea todo con escaleras, 1 bloque afuera de los pilares: un rectángulo de 15 × 9 ('+cE6+' escaleras).','Segundo anillo (capa 7): 13 × 7, 1 bloque hacia adentro y 1 más arriba ('+cE7+' escaleras).','Puntas de pagoda: pon 1 losa encima de cada esquina del alero ('+cZ7+' losas).','Linternas de las esquinas: cuelga '+cL5+' linternas debajo de las 4 esquinas del alero.'],b:pitems([6,7],'EZ').concat(pitems([5],'L')),med:['Alero: 15 × 9 bloques','Segundo anillo: 13 × 7','Linternas esquina: '+cL5]},
 {t:'Techo: parte alta',i:'Cierra el techo y ponle el musgo.',v3:10,tk:['Tercer anillo (capa 8): 11 × 5, otro bloque hacia adentro y arriba ('+cE8+' escaleras).','Tapa (capa 9): rellena el centro de 9 × 3 con ladrillos de pizarra profunda ('+cP9+') y mezcla '+cM9+' bloques de musgo.','Punta (capa 10): pon '+cZ10+' losas en fila al centro y 1 bloque de musgo en el medio.'],b:pitems([8,9,10],'EPZM'),med:['Tercer anillo: 11 × 5','Tapa: 9 × 3','Punta: 7 de largo','Alto total: 10 capas']}];
 
-/* ---------- modelos 3D + datos genéricos de excavación (M.dig) ---------- */
+/* ---------- modelos 3D + datos de excavación (M.dig) + formas/texturas (M.S) ---------- */
 function newGrid(W,D,H){var X=[],y,z,x;for(y=0;y<H;y++){X[y]=[];for(z=0;z<D;z++){X[y][z]=[];for(x=0;x<W;x++)X[y][z][x]='.'}}return X}
 function newDig(W,D){var G=[],z,x;for(z=0;z<D;z++){G[z]=[];for(x=0;x<W;x++)G[z][x]=0}return G}
 
 var MODELS={};
 var PDIG=newDig(PW,PD);
 for(var pz=1;pz<=7;pz++)for(var px0=1;px0<=13;px0++)PDIG[pz][px0]=1;
-MODELS.p={name:'Pabellón estilo pagoda',W:PW,D:PD,H:PH,X:PX,N:PN,C:PC,ord:'BTODFYKLEPZM',ground:true,slab:'Z',back:'fila 1 = fondo (valla de atrás)',front:'fila 9 = frente (puente)',
-dig:{grid:PDIG,note:'Excava 1 bloque de profundidad para asentar la base de piedra y tierra gruesa al ras del suelo.',zones:[{k:'Base del pabellón',v:'13 de ancho × 7 de largo (-1 blq)'}]},
-T:[['Base de piedra y piso','Borde de ladrillos de piedra y el centro de tierra gruesa.'],['Pilares, pared y nidos','Los 10 pilares empiezan a subir. Pared de atrás, vallas a los lados, nidos de heno y el cofre.'],['Pilares y pared','Segundo tronco de cada pilar y segunda fila de la pared de atrás.'],['Pilares, pared y linternas','Tercer tronco, última fila de la pared y 3 linternas colgando del frente.'],['Vigas','Cuarto tronco y las vigas que unen los pilares. Las 4 linternas de las esquinas se cuelgan al terminar el alero.'],['Alero del techo','Anillo grande de escaleras de pizarra profunda, de 15 x 9.'],['Segundo escalón','Anillo de 13 x 7, un bloque hacia adentro y uno más arriba. Las 4 losas de las esquinas levantan la punta como pagoda.'],['Tercer escalón','Anillo de 11 x 5, otro bloque hacia adentro y arriba.'],['Techo cerrado con musgo','Relleno de 9 x 3 con ladrillos de pizarra profunda y 4 bloques de musgo.'],['Punta del techo','7 losas en fila con un bloque de musgo en el medio.']]};
+MODELS.p={
+  id:'p',name:'Pabellón estilo pagoda',W:PW,D:PD,H:PH,X:PX,N:PN,C:PC,
+  S:{B:'brick',T:'cube',O:'wood',D:'wood',F:'fence',Y:'hay',K:'chest',L:'lantern',E:'stair',P:'brick',Z:'slab',M:'cube'},
+  ord:'BTODFYKLEPZM',ground:true,slab:'Z',back:'fila 1 = fondo (valla de atrás)',front:'fila 9 = frente (puente)',
+  dig:{grid:PDIG,note:'Excava 1 bloque de profundidad para asentar la base de piedra y tierra gruesa al ras del suelo.',zones:[{k:'Base del pabellón',v:'13 de ancho × 7 de largo (-1 blq)'}]},
+  T:[['Base de piedra y piso','Borde de ladrillos de piedra y el centro de tierra gruesa.'],['Pilares, pared y nidos','Los 10 pilares empiezan a subir. Pared de atrás, vallas a los lados, nidos de heno y el cofre.'],['Pilares y pared','Segundo tronco de cada pilar y segunda fila de la pared de atrás.'],['Pilares, pared y linternas','Tercer tronco, última fila de la pared y 3 linternas colgando del frente.'],['Vigas','Cuarto tronco y las vigas que unen los pilares. Las 4 linternas de las esquinas se cuelgan al terminar el alero.'],['Alero del techo','Anillo grande de escaleras de pizarra profunda, de 15 x 9.'],['Segundo escalón','Anillo de 13 x 7, un bloque hacia adentro y uno más arriba. Las 4 losas de las esquinas levantan la punta como pagoda.'],['Tercer escalón','Anillo de 11 x 5, otro bloque hacia adentro y arriba.'],['Techo cerrado con musgo','Relleno de 9 x 3 con ladrillos de pizarra profunda y 4 bloques de musgo.'],['Punta del techo','7 losas en fila con un bloque de musgo en el medio.']]
+};
 
 var EX=newGrid(7,15,10),EDIG=newDig(7,15);
 (function(){var E=[['.......','.AAAAA.','.......'],['.......','.BGGGB.','.......'],['.......','.O...O.','.......'],['.......','.OL.LO.','.......'],['.......','.ODDDO.','.......'],['.......','.O...O.','.......'],['.......','DDDDDDD','.......'],['SSSSSSS','SSSSSSS','SSSSSSS'],['.....M.','CC.M...','.....M.'],['.......','C......','.......']],j,i,r,mp={A:'A',B:'B',T:'T',M:'N'};
@@ -125,11 +129,14 @@ for(r=1;r<=12;r++)for(i=1;i<=3;i++){EX[0][1+r][i+1]=mp[PR[r][i]];EDIG[1+r][i+1]=
 [4,8,12].forEach(function(r){[1,5].forEach(function(x){EX[1][1+r][x]='U';EX[2][1+r][x]='L'})});
 [2,6,9,10].forEach(function(r){EX[1][1+r][1]='F'});[2,5,10,11].forEach(function(r){EX[1][1+r][5]='F'});
 EX[1][4][1]='Q';EX[1][4][5]='Y';EX[2][4][5]='Y';EX[1][8][5]='R'})();
-MODELS.e={name:'Camino y entrada',W:7,D:15,H:10,X:EX,ground:true,slab:'S',back:'fila 1 = lado del hábitat',front:'fila 15 = lado de tu casa',ord:'ABTNGODSLMCUFQYR',
-dig:{grid:EDIG,note:'Retira 1 bloque de pasto en la fila de entrada y el camino central antes de colocar el adoquín.',zones:[{k:'Acceso / Fila 0 (Cols B–F)',v:'5 de ancho × 1 de largo (-1 blq)'},{k:'Camino central (Cols C–E)',v:'3 de ancho × 12 de largo (-1 blq)'}]},
-N:{A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Tablas de abeto',G:'Portón de abeto',O:'Tronco de roble oscuro',D:'Tablas de roble oscuro',S:'Losa de roble oscuro',L:'Linterna',M:'Alfombra de musgo',C:'Hojas de cerezo',U:'Muro de ladrillos de piedra',F:'Azalea florida',Q:'Caldero con agua',Y:'Fardo de heno',R:'Barril'},
-C:{A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#c8a064',G:'#8a6a3a',O:'#4e341e',D:'#5a3a22',S:'#3a2410',L:'#ffd54a',M:'#5f9a32',C:'#ee9fc2',U:'#aeb0b4',F:'#d96fa4',Q:'#4a4a4a',Y:'#d6b040',R:'#87603a'},
-T:[['Suelo: camino y fila 0','Adoquín en la fila 0 y el camino de 3 de ancho con adoquín, ladrillos, tierra y tablas de abeto.'],['Base de postes, portones y farolas','2 ladrillos de piedra, 3 portones, los muros de las 6 farolas, las azaleas, el caldero, el heno y el barril.'],['Primer tronco y linternas de farola','Primer tronco de cada poste, las 6 linternas sobre los muros y el segundo fardo de heno.'],['Segundo tronco y linternas colgantes','Segundo tronco. Las 2 linternas cuelgan debajo de la viga baja.'],['Tercer tronco y viga baja','La viga baja de 3 tablas marca el techo del paso: quedan 3 bloques libres.'],['Cuarto tronco','Los postes terminan: 5 bloques de alto en total.'],['Viga larga','7 tablas de roble oscuro. Sobresale 1 bloque a cada lado.'],['Tapa de losas','21 losas, 7 de ancho por 3 de fondo.'],['Musgo y hojas','3 alfombras de musgo y 2 hojas de cerezo.'],['Última hoja','1 hoja de cerezo encima de las otras.']]};
+MODELS.e={
+  id:'e',name:'Camino y entrada',W:7,D:15,H:10,X:EX,ground:true,slab:'S',back:'fila 1 = lado del hábitat',front:'fila 15 = lado de tu casa',ord:'ABTNGODSLMCUFQYR',
+  S:{A:'cobble',B:'brick',T:'cube',N:'wood',G:'gate',O:'wood',D:'wood',S:'slab',L:'lantern',M:'carpet',C:'cherry',U:'wall',F:'azalea',Q:'cauldron',Y:'hay',R:'wood'},
+  dig:{grid:EDIG,note:'Retira 1 bloque de pasto en la fila de entrada y el camino central antes de colocar el adoquín.',zones:[{k:'Acceso / Fila 0 (Cols B–F)',v:'5 de ancho × 1 de largo (-1 blq)'},{k:'Camino central (Cols C–E)',v:'3 de ancho × 12 de largo (-1 blq)'}]},
+  N:{A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Tablas de abeto',G:'Portón de abeto',O:'Tronco de roble oscuro',D:'Tablas de roble oscuro',S:'Losa de roble oscuro',L:'Linterna',M:'Alfombra de musgo',C:'Hojas de cerezo',U:'Muro de ladrillos de piedra',F:'Azalea florida',Q:'Caldero con agua',Y:'Fardo de heno',R:'Barril'},
+  C:{A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#c8a064',G:'#8a6a3a',O:'#4e341e',D:'#5a3a22',S:'#3a2410',L:'#ffd54a',M:'#5f9a32',C:'#ee9fc2',U:'#aeb0b4',F:'#d96fa4',Q:'#4a4a4a',Y:'#d6b040',R:'#87603a'},
+  T:[['Suelo: camino y fila 0','Adoquín en la fila 0 y el camino de 3 de ancho con adoquín, ladrillos, tierra y tablas de abeto.'],['Base de postes, portones y farolas','2 ladrillos de piedra, 3 portones, los muros de las 6 farolas, las azaleas, el caldero, el heno y el barril.'],['Primer tronco y linternas de farola','Primer tronco de cada poste, las 6 linternas sobre los muros y el segundo fardo de heno.'],['Segundo tronco y linternas colgantes','Segundo tronco. Las 2 linternas cuelgan debajo de la viga baja.'],['Tercer tronco y viga baja','La viga baja de 3 tablas marca el techo del paso: quedan 3 bloques libres.'],['Cuarto tronco','Los postes terminan: 5 bloques de alto en total.'],['Viga larga','7 tablas de roble oscuro. Sobresale 1 bloque a cada lado.'],['Tapa de losas','21 losas, 7 de ancho por 3 de fondo.'],['Musgo y hojas','3 alfombras de musgo y 2 hojas de cerezo.'],['Última hoja','1 hoja de cerezo encima de las otras.']]
+};
 
 var HX=newGrid(25,20,6),HDIG=newDig(25,20);
 (function(){var u,v,pr=['BAT','ATB','TBA','BAT','ATB','TBA'];
@@ -139,182 +146,18 @@ var b=bank(u,v);if(b)HX[2][v][u]='G';if(inDeck(u,v))HX[2][v][u]='D';if(isPath(u,
 [[6,8],[6,10],[6,12],[18,8],[18,10],[18,12]].forEach(function(c){HX[2][c[1]][c[0]]='K'});
 [10,14].forEach(function(x){for(v=15;v<=18;v++)HX[3][v][x]='F';HX[3][14][x]='O';HX[4][14][x]='O';HX[5][14][x]='L'});
 [[0,0],[24,0],[0,19],[24,19]].forEach(function(c){HX[4][c[1]][c[0]]='L'})})();
-MODELS.h={name:'Canal, puente y valla',W:25,D:20,H:6,X:HX,ground:true,slab:'',back:'fila 1 = valla de atrás',front:'fila 20 = frente (entrada)',ord:'VWGDABTNKFOL',
-dig:{grid:HDIG,note:'Excava el canal en forma de U a 2 bloques de profundidad antes de colocar la grava del fondo.',zones:[{k:'Canal izquierdo y derecho',v:'3 de ancho × 11 de largo (-2 blq)'},{k:'Canal frontal',v:'15 de ancho × 3 de largo (-2 blq)'}]},
-N:{V:'Grava',W:'Agua (con el cubo)',G:'Ladrillos de piedra musgosos',D:'Tablas de roble oscuro',A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Nenúfar',K:'Bambú',F:'Valla de roble oscuro',O:'Tronco de roble oscuro desollado',L:'Linterna'},
-C:{V:'#878790',W:'#3f76e4',G:'#9fb08f',D:'#5a3a22',A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#3d8f3a',K:'#6aa84f',F:'#6b4423',O:'#4e341e',L:'#ffd54a'},
-T:[['Fondo del canal','Grava en todo el fondo del canal en forma de U.'],['Agua del canal','El agua llena el canal. Se pone con el cubo.'],['Superficie: orillas, puente y camino','Orillas de piedra musgosa, el puente de 5 x 5, el camino interior, los nenúfares y el bambú.'],['Vallas, barandas y primer tronco','La valla de todo el hábitat, las barandas del puente y el primer tronco de los 2 postes.'],['Segundo tronco y linternas de esquina','Segundo tronco de los postes del puente y 1 linterna sobre la valla de cada esquina.'],['Linternas del puente','1 linterna encima de cada poste del puente.']]};
+MODELS.h={
+  id:'h',name:'Canal, puente y valla',W:25,D:20,H:6,X:HX,ground:true,slab:'',back:'fila 1 = valla de atrás',front:'fila 20 = frente (entrada)',ord:'VWGDABTNKFOL',
+  S:{V:'gravel',W:'water',G:'mossy',D:'slab',A:'cobble',B:'brick',T:'cube',N:'lily',K:'bamboo',F:'fence',O:'wood',L:'lantern'},
+  dig:{grid:HDIG,note:'Excava el canal en forma de U a 2 bloques de profundidad antes de colocar la grava del fondo.',zones:[{k:'Canal izquierdo y derecho',v:'3 de ancho × 11 de largo (-2 blq)'},{k:'Canal frontal',v:'15 de ancho × 3 de largo (-2 blq)'}]},
+  N:{V:'Grava',W:'Agua (con el cubo)',G:'Ladrillos de piedra musgosos',D:'Tablas de roble oscuro',A:'Adoquín',B:'Ladrillos de piedra',T:'Tierra gruesa',N:'Nenúfar',K:'Bambú',F:'Valla de roble oscuro',O:'Tronco de roble oscuro desollado',L:'Linterna'},
+  C:{V:'#878790',W:'#3f76e4',G:'#9fb08f',D:'#5a3a22',A:'#9aa0a6',B:'#bfc1c4',T:'#8c6440',N:'#3d8f3a',K:'#6aa84f',F:'#6b4423',O:'#4e341e',L:'#ffd54a'},
+  T:[['Fondo del canal','Grava en todo el fondo del canal en forma de U.'],['Agua del canal','El agua llena el canal. Se pone con el cubo.'],['Superficie: orillas, puente y camino','Orillas de piedra musgosa, el puente de 5 x 5, el camino interior, los nenúfares y el bambú.'],['Vallas, barandas y primer tronco','La valla de todo el hábitat, las barandas del puente y el primer tronco de los 2 postes.'],['Segundo tronco y linternas de esquina','Segundo tronco de los postes del puente y 1 linterna sobre la valla de cada esquina.'],['Linternas del puente','1 linterna encima de cada poste del puente.']]
+};
 
 (function(){for(var k in MODELS){var M=MODELS[k];M.V=[];for(var y=0;y<M.H;y++)for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++)if(M.X[y][z][x]!='.')M.V.push({x:x,y:y,z:z,t:M.X[y][z][x]})}})();
 
-/* ---------- utilidades de excavación genéricas ---------- */
-function digStats(M){
-  if(!M.dig)return null;
-  var g=M.dig.grid,area=0,vol=0,maxD=0,minD=99,minX=999,maxX=-1,minZ=999,maxZ=-1,byD={};
-  for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++){
-    var d=g[z][x]||0;
-    if(d>0){
-      area++;vol+=d;
-      if(d>maxD)maxD=d;if(d<minD)minD=d;
-      if(x<minX)minX=x;if(x>maxX)maxX=x;
-      if(z<minZ)minZ=z;if(z>maxZ)maxZ=z;
-      byD[d]=(byD[d]||0)+1;
-    }
-  }
-  return {area:area,vol:vol,maxD:maxD,minD:minD==99?0:minD,w:maxX>=minX?maxX-minX+1:0,l:maxZ>=minZ?maxZ-minZ+1:0,minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ,byD:byD};
-}
-
-/* ---------- visor 3D (bloques + excavación con cotas) ---------- */
-function shade(hex,f){var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return 'rgb('+Math.round(r*f)+','+Math.round(g*f)+','+Math.round(b*f)+')'}
-function lum(hex){var n=parseInt(hex.slice(1),16);return (((n>>16)&255)*0.3+((n>>8)&255)*0.59+(n&255)*0.11)}
-function rotCoord(x,z,W,D,rot){
-  if(rot==1)return {x:D-1-z,z:x};
-  if(rot==2)return {x:W-1-x,z:D-1-z};
-  if(rot==3)return {x:z,z:W-1-x};
-  return {x:x,z:z};
-}
-var COLS='ABCDEFGHIJKLMNOPQRSTUVWXY';
-
-function isoDrawDig(cv,M,rot){
-  rot=((rot||0)%4+4)%4;
-  var rW=(rot%2==1)?M.D:M.W,rD=(rot%2==1)?M.W:M.D;
-  var c=cv.getContext('2d'),W=cv.width,H=cv.height;
-  var hw=Math.max(7,Math.min(18,Math.floor((W-120)/(rW+rD)))),hh=hw/2,cb=Math.max(8,Math.round(hw*0.85));
-  px(c,0,0,W,H,'#111318');
-  c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1;
-  for(var gx=0;gx<W;gx+=24){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,H);c.stroke()}
-  for(var gy=0;gy<H;gy+=24){c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
-
-  var st=digStats(M),baseThick=Math.max(1.2,st.maxD+0.6);
-  var ox=rD*hw+(W-(rW+rD)*hw)/2,oy=(H-((rW+rD)*hh+baseThick*cb))/2+10;
-  function P(x,z,y){return [(x-z)*hw+ox,(x+z)*hh-y*cb+oy]}
-  function poly(a,f,sk,lw){
-    c.beginPath();c.moveTo(a[0][0],a[0][1]);
-    for(var i=1;i<a.length;i++)c.lineTo(a[i][0],a[i][1]);
-    c.closePath();c.fillStyle=f;c.fill();
-    if(sk){c.strokeStyle=sk;c.lineWidth=lw||0.8;c.stroke()}
-  }
-
-  var RG=[],rz,rx;
-  for(rz=0;rz<rD;rz++){RG[rz]=[];for(rx=0;rx<rW;rx++)RG[rz][rx]=0}
-  for(var z=0;z<M.D;z++)for(var x=0;x<M.W;x++){
-    var rc=rotCoord(x,z,M.W,M.D,rot);
-    RG[rc.z][rc.x]=M.dig.grid[z][x]||0;
-  }
-
-  poly([P(0,rD,-baseThick),P(rW,rD,-baseThick),P(rW,rD,0),P(0,rD,0)],'#523824','rgba(0,0,0,0.45)',1);
-  poly([P(rW,0,-baseThick),P(rW,rD,-baseThick),P(rW,rD,0),P(rW,0,0)],'#3e2919','rgba(0,0,0,0.45)',1);
-
-  var minX=999,maxX=-1,minZ=999,maxZ=-1,midList=[];
-  for(rz=0;rz<rD;rz++){
-    for(rx=0;rx<rW;rx++){
-      var d=RG[rz][rx];
-      if(d===0){
-        poly([P(rx,rz,0),P(rx+1,rz,0),P(rx+1,rz+1,0),P(rx,rz+1,0)],'#4b7b35','rgba(0,0,0,0.22)',0.65);
-      }else{
-        if(rx<minX)minX=rx;if(rx>maxX)maxX=rx;
-        if(rz<minZ)minZ=rz;if(rz>maxZ)maxZ=rz;
-        midList.push({x:rx,z:rz,d:d});
-        var dBack=rz>0?RG[rz-1][rx]:0;
-        if(dBack<d){
-          poly([P(rx,rz,-d),P(rx+1,rz,-d),P(rx+1,rz,-dBack),P(rx,rz,-dBack)],'#6d4b2d','rgba(245,158,11,0.55)',0.8);
-          for(var lv=dBack+1;lv<d;lv++){
-            var a1=P(rx,rz,-lv),a2=P(rx+1,rz,-lv);
-            c.beginPath();c.moveTo(a1[0],a1[1]);c.lineTo(a2[0],a2[1]);c.strokeStyle='rgba(245,158,11,0.45)';c.lineWidth=0.7;c.stroke();
-          }
-        }
-        var dLeft=rx>0?RG[rz][rx-1]:0;
-        if(dLeft<d){
-          poly([P(rx,rz,-d),P(rx,rz+1,-d),P(rx,rz+1,-dLeft),P(rx,rz,-dLeft)],'#573a21','rgba(245,158,11,0.55)',0.8);
-          for(var lv2=dLeft+1;lv2<d;lv2++){
-            var b1=P(rx,rz,-lv2),b2=P(rx,rz+1,-lv2);
-            c.beginPath();c.moveTo(b1[0],b1[1]);c.lineTo(b2[0],b2[1]);c.strokeStyle='rgba(245,158,11,0.45)';c.lineWidth=0.7;c.stroke();
-          }
-        }
-        var floorCol=d>=2?'#754b22':'#8c5e31';
-        poly([P(rx,rz,-d),P(rx+1,rz,-d),P(rx+1,rz+1,-d),P(rx,rz+1,-d)],floorCol,'#f59e0b',1.05);
-      }
-    }
-  }
-
-  c.save();c.setLineDash([4,3]);c.strokeStyle='#fbbf24';c.lineWidth=1.4;
-  for(rz=0;rz<rD;rz++)for(rx=0;rx<rW;rx++){
-    if(RG[rz][rx]===0)continue;
-    if(rz===0||RG[rz-1][rx]===0){var p1=P(rx,rz,0),p2=P(rx+1,rz,0);c.beginPath();c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.stroke()}
-    if(rz===rD-1||RG[rz+1][rx]===0){var p3=P(rx,rz+1,0),p4=P(rx+1,rz+1,0);c.beginPath();c.moveTo(p3[0],p3[1]);c.lineTo(p4[0],p4[1]);c.stroke()}
-    if(rx===0||RG[rz][rx-1]===0){var p5=P(rx,rz,0),p6=P(rx,rz+1,0);c.beginPath();c.moveTo(p5[0],p5[1]);c.lineTo(p6[0],p6[1]);c.stroke()}
-    if(rx===rW-1||RG[rz][rx+1]===0){var p7=P(rx+1,rz,0),p8=P(rx+1,rz+1,0);c.beginPath();c.moveTo(p7[0],p7[1]);c.lineTo(p8[0],p8[1]);c.stroke()}
-  }
-  c.restore();
-
-  c.fillStyle='#949ba8';c.font='600 9.5px Inter,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  var stepX=rW>16?2:1,stepZ=rD>16?2:1;
-  for(rx=0;rx<rW;rx+=stepX){
-    var lp=P(rx+0.5,rD+0.55,-baseThick*0.1);
-    c.fillText(rot%2===0?COLS[rx]:(rx+1),lp[0],lp[1]+6);
-  }
-  for(rz=0;rz<rD;rz+=stepZ){
-    var rp=P(rW+0.6,rz+0.5,-baseThick*0.1);
-    c.fillText(rot%2===0?(rz+1):COLS[rz],rp[0],rp[1]+6);
-  }
-
-  if(maxX>=minX){
-    var digW=maxX-minX+1,digL=maxZ-minZ+1;
-    function drawBadge(pt,txt,bg,bd,fg){
-      c.font='700 10px Inter,sans-serif';
-      var tw=c.measureText(txt).width+14,th=20,bx=Math.max(8,Math.min(W-tw-8,pt[0]-tw/2)),by=Math.max(8,Math.min(H-th-8,pt[1]-th/2));
-      c.fillStyle=bg||'#181b23';c.strokeStyle=bd||'#f59e0b';c.lineWidth=1.1;
-      c.beginPath();c.roundRect(bx,by,tw,th,5);c.fill();c.stroke();
-      c.fillStyle=fg||'#fde68a';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,bx+tw/2,by+th/2+0.5);
-    }
-    var wx1=P(minX,minZ-0.35,0.2),wx2=P(maxX+1,minZ-0.35,0.2);
-    c.strokeStyle='#fbbf24';c.lineWidth=1.2;c.beginPath();c.moveTo(wx1[0],wx1[1]);c.lineTo(wx2[0],wx2[1]);c.stroke();
-    drawBadge([(wx1[0]+wx2[0])/2-14,(wx1[1]+wx2[1])/2-14],'↔ Ancho: '+digW+' blq');
-
-    var lx1=P(maxX+1.35,minZ,0.2),lx2=P(maxX+1.35,maxZ+1,0.2);
-    c.strokeStyle='#fbbf24';c.lineWidth=1.2;c.beginPath();c.moveTo(lx1[0],lx1[1]);c.lineTo(lx2[0],lx2[1]);c.stroke();
-    drawBadge([(lx1[0]+lx2[0])/2+28,(lx1[1]+lx2[1])/2-10],'↕ Largo: '+digL+' blq');
-
-    var mid=midList[Math.floor(midList.length/2)];
-    if(mid){
-      var mp=P(mid.x+0.5,mid.z+0.5,-mid.d);
-      var dTxt=st.minD===st.maxD?('-'+st.maxD+' blq'):('-'+st.minD+' a -'+st.maxD+' blq');
-      drawBadge([mp[0],mp[1]],dTxt,'#291f14','#f59e0b','#fde68a');
-    }
-  }
-}
-
-function isoDraw(cv,M,N,ex,solo,rot){
-  if(N===0&&M.dig){isoDrawDig(cv,M,rot);return}
-  rot=((rot||0)%4+4)%4;
-  var rW=(rot%2==1)?M.D:M.W,rD=(rot%2==1)?M.W:M.D;
-  var c=cv.getContext('2d'),W=cv.width,H=cv.height;
-  var hw=Math.max(7,Math.min(16,Math.floor((W-60)/(rW+rD)))),hh=hw/2,cb=hw+1,sp=ex?cb*1.45:cb;
-  px(c,0,0,W,H,'#111318');
-  c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1;
-  for(var gx=0;gx<W;gx+=24){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,H);c.stroke()}
-  for(var gy=0;gy<H;gy+=24){c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
-  var effH=Math.max(3,Math.min(M.H,N+1));
-  var ox=rD*hw+(W-(rW+rD)*hw)/2,oy=effH*sp+(H-((rW+rD)*hh+effH*sp))/2+4;
-  function P(x,z,yb,hg){return [(x-z)*hw+ox,(x+z)*hh-yb*sp-hg*cb+oy]}
-  function poly(a,f,st){c.beginPath();c.moveTo(a[0][0],a[0][1]);for(var i=1;i<a.length;i++)c.lineTo(a[i][0],a[i][1]);c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=st||'rgba(0,0,0,0.38)';c.lineWidth=st?1.5:0.6;c.stroke()}
-  if(M.ground)poly([P(0,0,0,0),P(rW,0,0,0),P(rW,rD,0,0),P(0,rD,0,0)],'#233626','rgba(124,108,240,0.32)');
-  var list=[];
-  M.V.forEach(function(v){
-    if(v.y>=N)return;
-    if(solo&&v.y!=N-1)return;
-    var rc=rotCoord(v.x,v.z,M.W,M.D,rot);
-    list.push({x:rc.x,z:rc.z,y:v.y,t:v.t});
-  });
-  list.sort(function(a,b){return (a.x+a.z)-(b.x+b.z)||a.y-b.y});
-  list.forEach(function(v){
-    var hg=(M.slab&&M.slab.indexOf(v.t)>=0)?0.5:1,x=v.x,z=v.z,y=v.y,cur=(v.y==N-1),base=M.C[v.t],st=cur?'#b8afff':null;
-    poly([P(x,z+1,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,0.82),st);
-    poly([P(x+1,z,y,0),P(x+1,z+1,y,0),P(x+1,z+1,y,hg),P(x+1,z,y,hg)],shade(base,0.62),st);
-    poly([P(x,z,y,hg),P(x+1,z,y,hg),P(x+1,z+1,y,hg),P(x,z+1,y,hg)],shade(base,1.08),st);
-  });
-}
-
+/* ---------- planos 2D y controles del visor 3D ---------- */
 function pPlanDig(cv,M){
   var s=Math.min(24,Math.floor(380/M.W)),gx=26,gy=22,c=cv.getContext('2d'),i,j;
   cv.width=Math.max(360,gx+M.W*s+16);
@@ -389,7 +232,7 @@ function toggleLayerDone(){
 function updP3d(){
   var M=MODELS[V.m],minL=M.dig?0:1,N=Math.max(minL,Math.min(M.H,V.ly)),rot=((V.rot||0)%4+4)%4;
   V.ly=N;
-  if(V.tab=='3d'){var cv=document.getElementById('ic');if(cv)isoDraw(cv,M,N,V.ex,V.solo,rot)}
+  if(V.tab=='3d'){var cv=document.getElementById('ic');if(cv)isoDraw(cv,M,N,V.ex,V.solo,rot,V.cotas)}
   else if(V.tab=='pl'){
     var pc=document.getElementById('pc'),stBox=document.getElementById('p3-stage');
     if(stBox)stBox.className='p3-stage'+(N===0&&M.dig?'':' light');
@@ -413,6 +256,7 @@ function updP3d(){
   }
   var a=document.getElementById('bex');if(a)a.className='p3-act-btn'+(V.ex?' on':'');
   var b=document.getElementById('bso');if(b)b.className='p3-act-btn'+(V.solo?' on':'');
+  var ct=document.getElementById('bcot');if(ct)ct.className='p3-act-btn'+(V.cotas?' on':'');
   [0,1,2,3].forEach(function(i){var ab=document.getElementById('rot'+i);if(ab)ab.className='p3-ang-btn'+(rot==i?' on':'')});
 }
 function setLy(v){var M=MODELS[V.m],minL=M.dig?0:1;V.ly=Math.max(minL,Math.min(M.H,+v));updP3d()}
@@ -474,6 +318,7 @@ function screenP3d(){
     h+='</div>'
         +'<div class="p3-btn-row"><button type="button" class="p3-act-btn" onclick="rot3d(-1)">Girar -90°</button><button type="button" class="p3-act-btn" onclick="rot3d(1)">Girar +90°</button></div>'
         +'<div class="p3-btn-row"><button id="bex" type="button" class="p3-act-btn'+(V.ex?' on':'')+'" onclick="togg(\'ex\')">Separar capas</button><button id="bso" type="button" class="p3-act-btn'+(V.solo?' on':'')+'" onclick="togg(\'solo\')">Solo esta capa</button></div>'
+        +'<button id="bcot" type="button" class="p3-act-btn'+(V.cotas?' on':'')+'" style="width:100%" onclick="togg(\'cotas\')">Mostrar cotas</button>'
       +'</section>';
   }
 
@@ -535,7 +380,7 @@ c.setLineDash([4,3]);c.strokeStyle='#d32f2f';c.strokeRect(gx+2*cs+1,gy+6*cs+1,3*
 c.fillStyle='#d32f2f';c.textAlign='center';c.font='bold 11px sans-serif';c.fillText('Paso libre',gx+3.5*cs,gy+7*cs+cs/2-7);c.fillText('3 x 3',gx+3.5*cs,gy+7*cs+cs/2+7)}
 
 /* ---------- navegación y barra lateral ---------- */
-var V={s:'welcome',g:'a',n:0,tab:'cap',ly:0,ex:false,solo:false,rot:0,m:'p',from:'guide'};
+var V={s:'welcome',g:'a',n:0,tab:'3d',ly:0,ex:false,solo:false,cotas:true,rot:0,m:'p',from:'proj'};
 function go(s,o){V.s=s;if(o)for(var k in o)V[k]=o[k];render();window.scrollTo(0,0)}
 function hdr(title,sub,back){return '<div class="top">'+(back?'<button class="bk" onclick="'+back+'">Atrás</button>':'')+'<h1>'+title+(sub?'<span class="sub">'+sub+'</span>':'')+'</h1></div>'}
 function pct(x){return Math.round(x*100)}
@@ -580,7 +425,7 @@ function bnav(){
     +'<div class="bn-foot">'
       +'<div class="bn-user">'
         +'<div class="bn-uleft"><div class="steve-av"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div><div class="bn-umeta"><span class="bn-uname">Steve</span><span class="bn-ustatus"><span class="bn-dot"></span>En línea</span></div></div>'
-        +'<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v1.5.0</span></div>'
+        +'<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v2.0.0</span></div>'
       +'</div>'
     +'</div>'
   +'</nav>';
@@ -927,7 +772,7 @@ if(s=='guide'){
   var sp=document.getElementById('sp'),st=steps(V.g)[V.n];
   if(sp){if(st.plan)plan(sp,st.plan,false,11);else pathPlan(sp)}
   var giso=document.getElementById('gd-iso');
-  if(giso){var M=MODELS[({a:'e',b:'h',c:'p'})[V.g]];isoDraw(giso,M,guideStepLayer(V.g,V.n),false,false,0)}
+  if(giso){var M=MODELS[({a:'e',b:'h',c:'p'})[V.g]];isoDraw(giso,M,guideStepLayer(V.g,V.n),false,false,0,true)}
 }
 if(s=='layers'){var lc=document.getElementById('lc'),fc=document.getElementById('fc');if(lc)drawLayer(lc,V.ly);if(fc)drawFront(fc);document.querySelectorAll('canvas.ls').forEach(function(c){topc(c.getContext('2d'),c.dataset.t,0,0,28,3)})}
 if(s=='p3d')updP3d();
