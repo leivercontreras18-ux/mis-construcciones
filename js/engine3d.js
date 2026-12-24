@@ -1,4 +1,4 @@
-/* ---------- Motor Isométrico 3D Estilo Minecraft (yWorld + Texturas 8x8 + Cotas) ---------- */
+/* ---------- Motor Isométrico 3D Estilo Minecraft (yWorld + Texturas 8x8 + Zoom/Pan) ---------- */
 var COLS='ABCDEFGHIJKLMNOPQRSTUVWXY';
 var MC_TEX_CACHE={};
 
@@ -64,8 +64,7 @@ function getMcTex(kind,face,baseHex){
     for(var k=0;k<8;k++)p(Math.floor(r()*8),Math.floor(r()*8),r()>0.5?'rgba(210,200,185,0.45)':'rgba(40,24,10,0.38)');
   }else if(kind==='brick'||kind==='mossy'||kind==='slate'){
     fillNoise(rgb,20);
-    var mort='rgba(0,0,0,0.34)';
-    g.fillStyle=mort;
+    g.fillStyle='rgba(0,0,0,0.34)';
     g.fillRect(0,3,8,1);g.fillRect(0,7,8,1);
     g.fillRect(3,0,1,3);g.fillRect(7,0,1,3);
     g.fillRect(1,4,1,3);g.fillRect(5,4,1,3);
@@ -184,7 +183,6 @@ function digStats(M){
   return {area:area,vol:vol,maxD:maxD,minD:minD===99?0:minD,w:w,l:l,armW:armW,minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ,byD:byD};
 }
 
-/* Mapeo exacto de Capa constructiva (v.y = 0..H-1) a Altura física yWorld */
 function blockPhysics(M,v){
   var s=(M.S&&M.S[v.t])||'cube';
   var yW=v.y,h=1;
@@ -254,7 +252,6 @@ function drawBadge(c,W,H,pt,txt,bg,bd,fg){
   c.fillText(txt,bx+tw/2,by+th/2+0.5);
 }
 
-/* Proyecta una textura 8x8 en un paralelogramo isométrico (O -> U, O -> V) */
 function drawTexFace(c,texCv,O,U,V,darkAlpha,strokeCol,lw){
   c.save();
   c.imageSmoothingEnabled=false;
@@ -274,24 +271,73 @@ function drawTexFace(c,texCv,O,U,V,darkAlpha,strokeCol,lw){
   }
 }
 
-/* ---------- Capa 0: Excavación 3D con cotas automáticas ---------- */
-function isoDrawDig(cv,M,rot,cotas){
+/* ---------- Interacción Zoom (rueda) + Pan (arrastrar) en cualquier Canvas 3D ---------- */
+function bindIsoCamera(cv,getCam,onChange){
+  if(!cv||cv._isoBound)return;
+  cv._isoBound=true;
+  cv.style.cursor='grab';
+  cv.style.touchAction='none';
+
+  var drag=false,lx=0,ly=0;
+  function toCanvasScale(dx,dy){
+    var rect=cv.getBoundingClientRect();
+    return [dx*(cv.width/(rect.width||cv.width)),dy*(cv.height/(rect.height||cv.height))];
+  }
+
+  cv.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var cam=getCam();
+    var factor=e.deltaY<0?1.15:0.87;
+    cam.zoom=Math.max(0.6,Math.min(3.5,+(cam.zoom*factor).toFixed(3)));
+    onChange();
+  },{passive:false});
+
+  cv.addEventListener('pointerdown',function(e){
+    drag=true;lx=e.clientX;ly=e.clientY;
+    cv.style.cursor='grabbing';
+    if(cv.setPointerCapture)cv.setPointerCapture(e.pointerId);
+  });
+
+  cv.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var cam=getCam();
+    var d=toCanvasScale(e.clientX-lx,e.clientY-ly);
+    cam.panX+=d[0];cam.panY+=d[1];
+    lx=e.clientX;ly=e.clientY;
+    onChange();
+  });
+
+  function endDrag(){drag=false;cv.style.cursor='grab'}
+  cv.addEventListener('pointerup',endDrag);
+  cv.addEventListener('pointercancel',endDrag);
+
+  cv.addEventListener('dblclick',function(){
+    var cam=getCam();
+    cam.zoom=1;cam.panX=0;cam.panY=0;
+    onChange();
+  });
+}
+
+/* ---------- Capa 0: Excavación 3D con cotas y cámara Zoom/Pan ---------- */
+function isoDrawDig(cv,M,rot,cotas,cam){
   rot=((rot||0)%4+4)%4;
+  cam=cam||{zoom:1,panX:0,panY:0};
+  var zScale=cam.zoom||1,pxOff=cam.panX||0,pyOff=cam.panY||0;
   var showCotas=(cotas!==false);
   var rW=(rot%2===1)?M.D:M.W,rD=(rot%2===1)?M.W:M.D;
   var c=cv.getContext('2d'),W=cv.width,H=cv.height;
   var st=digStats(M),baseThick=Math.max(1.2,st.maxD+0.55);
   var hwW=Math.floor((W-116)/(rW+rD));
   var hwH=Math.floor((H-54)/((rW+rD)*0.5+baseThick*0.85+0.9));
-  var hw=Math.max(6.5,Math.min(17,hwW,hwH)),hh=hw/2,cb=Math.max(7.5,Math.round(hw*0.85));
+  var hw=Math.max(6.5,Math.min(17,hwW,hwH))*zScale,hh=hw/2,cb=Math.max(7.5,Math.round(hw*0.85));
 
   px(c,0,0,W,H,'#111318');
   c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1;
   for(var gx=0;gx<W;gx+=24){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,H);c.stroke()}
   for(var gy=0;gy<H;gy+=24){c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
 
-  var ox=rD*hw+(W-(rW+rD)*hw)/2;
-  var oy=(H-((rW+rD)*hh+baseThick*cb))/2-4;
+  var ox=rD*hw+(W-(rW+rD)*hw)/2+pxOff;
+  var oy=(H-((rW+rD)*hh+baseThick*cb))/2-4+pyOff;
   function P(x,z,y){return [(x-z)*hw+ox,(x+z)*hh-y*cb+oy]}
   function poly(a,f,sk,lw){
     c.beginPath();c.moveTo(a[0][0],a[0][1]);
@@ -381,10 +427,12 @@ function isoDrawDig(cv,M,rot,cotas){
   }
 }
 
-/* ---------- Motor 3D Principal Estilo Minecraft ---------- */
-function isoDraw(cv,M,N,ex,solo,rot,cotas){
-  if(N===0&&M.dig){isoDrawDig(cv,M,rot,cotas);return}
+/* ---------- Motor 3D Principal Estilo Minecraft con Zoom/Pan ---------- */
+function isoDraw(cv,M,N,ex,solo,rot,cotas,cam){
+  if(N===0&&M.dig){isoDrawDig(cv,M,rot,cotas,cam);return}
   rot=((rot||0)%4+4)%4;
+  cam=cam||{zoom:1,panX:0,panY:0};
+  var zScale=cam.zoom||1,pxOff=cam.panX||0,pyOff=cam.panY||0;
   var showCotas=(cotas!==false);
   var rW=(rot%2===1)?M.D:M.W,rD=(rot%2===1)?M.W:M.D;
   var c=cv.getContext('2d'),W=cv.width,H=cv.height;
@@ -393,10 +441,9 @@ function isoDraw(cv,M,N,ex,solo,rot,cotas){
   var exGap=ex?0.45:0;
   var maxTop=Math.max(2,Math.min(M.H,N)*(1+exGap));
 
-  /* Escala y centrado con margen inferior garantizado para coordenadas A-G y 1-15 */
   var hwW=Math.floor((W-88)/(rW+rD));
   var hwH=Math.floor((H-48)/((rW+rD)*0.5+(maxTop+baseThick)*0.92+1.2));
-  var hw=Math.max(6.5,Math.min(16,hwW,hwH)),hh=hw/2,cb=Math.max(7.5,Math.round(hw*0.92));
+  var hw=Math.max(6.5,Math.min(16,hwW,hwH))*zScale,hh=hw/2,cb=Math.max(7.5,Math.round(hw*0.92));
 
   px(c,0,0,W,H,'#111318');
   c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1;
@@ -404,8 +451,8 @@ function isoDraw(cv,M,N,ex,solo,rot,cotas){
   for(var gy=0;gy<H;gy+=24){c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke()}
 
   var totalH=(rW+rD)*hh+(maxTop+baseThick)*cb;
-  var ox=rD*hw+(W-(rW+rD)*hw)/2;
-  var oy=maxTop*cb+(H-totalH)/2-8;
+  var ox=rD*hw+(W-(rW+rD)*hw)/2+pxOff;
+  var oy=maxTop*cb+(H-totalH)/2-8+pyOff;
 
   function P(x,z,y){return [(x-z)*hw+ox,(x+z)*hh-y*cb+oy]}
   function poly(a,f,sk,lw){
