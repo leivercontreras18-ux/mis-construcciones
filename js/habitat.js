@@ -168,9 +168,9 @@ window.HABITAT = (function () {
       desc: 'Retira Tierra antes de colocar bloques. Verifica los márgenes y marca cada tramo excavado.',
       calloutList: [
         { x: 4,  y: -1, z: 8,  slot: 'tl', text: 'Canal en U: 2 brazos 3×13 + frente 13×3 · prof. -2', color: '#fb923c' },
-        { x: 1,  y: 0,  z: 11, slot: 'bl', text: 'Margen libre: 3 bloq. en laterales y fondo',          color: '#94a3b8' },
         { x: 12, y: -1, z: 6,  slot: 'tr', text: 'Base pabellón: 9×7 · prof. -1',                       color: '#facc15' },
-        { x: 12, y: -1, z: 17, slot: 'br', text: 'Camino: ext. 3×4 + int. 3×3 · prof. -1',              color: '#fde047' }
+        { x: 12, y: -1, z: 17, slot: 'bl', text: 'Camino: ext. 3×4 + int. 3×3 · prof. -1',              color: '#fde047' },
+        { x: 23, y: 0,  z: 16, slot: 'br', text: 'Margen libre: 3 bloq. en laterales y fondo',          color: '#94a3b8' }
       ],
       steps: [
         'Deja 3 bloques de Bloque de césped libre en laterales y fondo como margen perimetral.',
@@ -196,7 +196,7 @@ window.HABITAT = (function () {
       calloutList: [
         { x: 4,  y: 0, z: 9,  slot: 'tl', text: 'Canal lleno con Cubo de agua (nivel -1)', color: '#60a5fa' },
         { x: 12, y: 0, z: 6,  slot: 'tr', text: 'Piso pabellón: Ladrillos de piedra 9×7',  color: '#cbd5e1' },
-        { x: 12, y: 0, z: 17, slot: 'br', text: 'Camino: Adoquín + Adoquín musgoso',       color: '#cbd5e1' }
+        { x: 12, y: 0, z: 17, slot: 'bl', text: 'Camino: Adoquín + Adoquín musgoso',       color: '#cbd5e1' }
       ],
       steps: [
         'Coloca Cubo de agua en todo el canal en U hasta que la corriente quede completamente nivelada.',
@@ -210,7 +210,7 @@ window.HABITAT = (function () {
       calloutList: [
         { x: 1,  y: 1, z: 8,  slot: 'tl', text: 'Zócalo perimetral: 23 × 17 bloq.',      color: '#cbd5e1' },
         { x: 16, y: 1, z: 3,  slot: 'tr', text: 'Pilares: Tronco de roble oscuro (9×7)', color: '#d8b4fe' },
-        { x: 12, y: 1, z: 14, slot: 'br', text: 'Puente: 5 ancho × 3 largo',             color: '#fdba74' }
+        { x: 12, y: 1, z: 14, slot: 'bl', text: 'Puente: 5 ancho × 3 largo',             color: '#fdba74' }
       ],
       steps: [
         'Construye el borde perimetral en X:1..23, Z:1..17 con Ladrillos de piedra y postes de Tronco de roble oscuro (deja libre la entrada X:11..13, Z:17).',
@@ -224,7 +224,7 @@ window.HABITAT = (function () {
       calloutList: [
         { x: 1,  y: 2, z: 9,  slot: 'tl', text: 'Valla de roble oscuro sobre el zócalo',  color: '#fdba74' },
         { x: 16, y: 2, z: 6,  slot: 'tr', text: 'Muros bajos: Tablones de abeto',         color: '#cbd5e1' },
-        { x: 12, y: 1, z: 17, slot: 'br', text: '3 × Puerta de valla de abeto (entrada)', color: '#fde047' }
+        { x: 12, y: 1, z: 17, slot: 'bl', text: '3 × Puerta de valla de abeto (entrada)', color: '#fde047' }
       ],
       steps: [
         'Coloca Valla de roble oscuro sobre todo el muro perimetral entre cada poste de Tronco de roble oscuro.',
@@ -249,7 +249,7 @@ window.HABITAT = (function () {
       id: 6, phase: 'build', short: 'Vigas superiores', title: 'Capa 6: Vigas del pabellón y travesaño Torii',
       desc: 'Cierra la estructura de vigas superiores en Tronco de roble oscuro antes de montar el techo.',
       calloutList: [
-        { x: 12, y: 4, z: 17, slot: 'br', text: 'Travesaño Torii: 7 bloq. de ancho', color: '#fdba74' },
+        { x: 12, y: 4, z: 17, slot: 'bl', text: 'Travesaño Torii: 7 bloq. de ancho', color: '#fdba74' },
         { x: 16, y: 4, z: 3,  slot: 'tr', text: 'Marco superior de vigas (9 × 7)',   color: '#cbd5e1' }
       ],
       steps: [
@@ -261,8 +261,8 @@ window.HABITAT = (function () {
       id: 7, phase: 'build', short: 'Alero pagoda', title: 'Capa 7: Alero inclinado (11×9) y puntas curvas',
       desc: 'Construye el alero pagoda con Escaleras de ladrillos de piedra, puntas de Losa de roble oscuro y remate Torii.',
       calloutList: [
-        { x: 17, y: 5, z: 6,  slot: 'tr', text: 'Alero inclinado 11×9 + 4 puntas curvas', color: '#cbd5e1' },
-        { x: 12, y: 5, z: 17, slot: 'br', text: 'Remate Torii: Tablones + Losa roble oscuro', color: '#fdba74' }
+        { x: 17, y: 5, z: 6,  slot: 'tr', text: 'Alero inclinado 11×9 + 4 puntas curvas',    color: '#cbd5e1' },
+        { x: 12, y: 5, z: 17, slot: 'bl', text: 'Remate Torii: Tablones + Losa roble oscuro', color: '#fdba74' }
       ],
       steps: [
         'Corona el arco Torii frontal con 7 Tablones de roble oscuro y 2 Losa de roble oscuro elevadas en las puntas (X:8 y X:16).',
@@ -325,7 +325,7 @@ window.HABITAT = (function () {
       calloutList: [
         { x: 1,  y: 3, z: 6,  slot: 'tl', text: 'Farol en postes del perímetro y puente',     color: '#fde047' },
         { x: 17, y: 4, z: 10, slot: 'tr', text: '4 × Farol colgantes en esquinas de pagoda',  color: '#fde047' },
-        { x: 12, y: 3, z: 17, slot: 'br', text: '2 × Farol en arco Torii + 1 Farol interior', color: '#fde047' }
+        { x: 12, y: 3, z: 17, slot: 'bl', text: '2 × Farol en arco Torii + 1 Farol interior', color: '#fde047' }
       ],
       steps: [
         'Coloca un Farol encima de cada poste de Tronco de roble oscuro del perímetro y en las 2 entradas del puente.',
@@ -383,13 +383,11 @@ window.HABITAT = (function () {
   }
 
   /* ==================== FASE 3: CONSTRUCCIÓN PURA (CAPAS 1..9) ==================== */
-  // Capa 1: Fondo del canal
   for (z = 0; z < D; z++) {
     for (x = 0; x < W; x++) {
       if (isCanal(x, z)) add(x, -1, z, ((x * 7 + z * 13) % 5 === 0) ? 'moss_stone' : 'cobble', 1);
     }
   }
-  // Capa 2: Agua, camino y piso 9×7
   for (z = 0; z < D; z++) {
     for (x = 0; x < W; x++) {
       if (isCanal(x, z)) add(x, 0, z, 'water', 2);
@@ -409,7 +407,6 @@ window.HABITAT = (function () {
     return false;
   }
 
-  // Capa 3: Zócalo perimetral, puente y bases
   for (z = 1; z <= 17; z++) {
     for (x = 1; x <= 23; x++) {
       if (!isPerimeter(x, z) || (z === 17 && x >= 10 && x <= 14)) continue;
@@ -430,7 +427,6 @@ window.HABITAT = (function () {
     }
   }
 
-  // Capa 4: Vallas, puertas, barandas y muros bajos
   for (z = 1; z <= 17; z++) {
     for (x = 1; x <= 23; x++) {
       if (!isPerimeter(x, z) || (z === 17 && x >= 10 && x <= 14)) continue;
@@ -451,7 +447,6 @@ window.HABITAT = (function () {
     }
   }
 
-  // Capa 5: Altura media de muros, ventanas y postes Torii (SOLO ESTRUCTURA)
   add(10, 3, 17, 'dark_oak_log', 5); add(14, 3, 17, 'dark_oak_log', 5);
   for (z = 3; z <= 9; z++) {
     for (x = 8; x <= 16; x++) {
@@ -463,7 +458,6 @@ window.HABITAT = (function () {
     }
   }
 
-  // Capa 6: Vigas superiores y travesaño Torii (SOLO ESTRUCTURA)
   for (x = 9; x <= 15; x++) add(x, 4, 17, 'dark_oak_log', 6);
   for (z = 3; z <= 9; z++) {
     for (x = 8; x <= 16; x++) {
@@ -471,7 +465,6 @@ window.HABITAT = (function () {
     }
   }
 
-  // Capa 7: Alero pagoda inclinado (11×9), puntas curvas y remate Torii (SOLO ESTRUCTURA)
   for (x = 9; x <= 15; x++) add(x, 5, 17, 'dark_oak_planks', 7);
   add(8, 5, 17, 'dark_oak_slab', 7, null, 'top');
   add(16, 5, 17, 'dark_oak_slab', 7, null, 'top');
@@ -488,7 +481,6 @@ window.HABITAT = (function () {
     add(p[0], 5, p[1], 'dark_oak_slab', 7, null, 'top');
   });
 
-  // Capa 8: Segundo faldón inclinado (9×7) + cielo raso interior
   for (z = 3; z <= 9; z++) {
     for (x = 8; x <= 16; x++) {
       var ring8 = (x === 8 || x === 16 || z === 3 || z === 9);
@@ -499,7 +491,6 @@ window.HABITAT = (function () {
     }
   }
 
-  // Capa 9: Cumbrera pagoda con extremos levantados
   for (z = 4; z <= 8; z++) {
     for (x = 9; x <= 15; x++) {
       if (z === 4 || z === 8) {
@@ -516,7 +507,6 @@ window.HABITAT = (function () {
   add(7, 8, 6, 'dark_oak_slab', 9, null, 'top'); add(17, 8, 6, 'dark_oak_slab', 9, null, 'top');
 
   /* ==================== FASE 4: DECORACIÓN (4A, 4B, 4C) ==================== */
-  // Paso 4A (layer 10): Exterior, canal y musgo en techo
   [[6,5],[6,6],[6,9],[18,5],[18,8],[18,9],[6,12],[18,12]].forEach(function (p) {
     add(p[0], 1, p[1], 'sugarcane', 10); add(p[0], 2, p[1], 'sugarcane', 10);
   });
@@ -531,13 +521,10 @@ window.HABITAT = (function () {
     [11, 8, 5, 'moss'],  [13, 8, 7, 'moss']
   ].forEach(function (f) { add(f[0], f[1], f[2], f[3], 10); });
 
-  // Paso 4B (layer 11): Interior del gallinero + Fardos de heno del patio
-  // Interior pabellón (X:9..15, Z:4..8, Y:1)
   add(9,  1, 4, 'barrel', 11);
   add(10, 1, 4, 'barrel', 11);
   add(14, 1, 4, 'composter', 11);
   add(15, 1, 4, 'composter', 11);
-  // Nidales con Alfombra de musgo y Trampilla de abeto
   add(11, 1, 4, 'moss_carpet', 11);
   add(12, 1, 4, 'moss_carpet', 11);
   add(13, 1, 4, 'moss_carpet', 11);
@@ -548,12 +535,10 @@ window.HABITAT = (function () {
   add(14, 1, 6, 'spruce_trapdoor', 11);
   add(14, 1, 7, 'spruce_trapdoor', 11);
   add(15, 1, 7, 'spruce_trapdoor', 11);
-  // Heno interior + patio exterior
   add(9, 1, 7, 'hay', 11); add(9, 1, 8, 'hay', 11); add(9, 2, 8, 'hay', 11);
   add(7, 1, 10, 'hay', 11); add(7, 1, 11, 'hay', 11); add(7, 2, 10, 'hay', 11);
   add(17, 1, 10, 'hay', 11); add(17, 1, 11, 'hay', 11); add(18, 1, 11, 'hay', 11); add(17, 2, 11, 'hay', 11);
 
-  // Paso 4C (layer 12): Iluminación completa (Farol) + Gallinas
   for (z = 1; z <= 17; z++) {
     for (x = 1; x <= 23; x++) {
       if (isPostPos(x, z)) add(x, 3, z, 'lantern', 12);
@@ -563,7 +548,7 @@ window.HABITAT = (function () {
   add(9,  3, 17, 'lantern', 12); add(15, 3, 17, 'lantern', 12);
   add(7,  4, 2,  'lantern', 12); add(17, 4, 2,  'lantern', 12);
   add(7,  4, 10, 'lantern', 12); add(17, 4, 10, 'lantern', 12);
-  add(12, 4, 6,  'lantern', 12); // Farol interior colgando del cielo raso
+  add(12, 4, 6,  'lantern', 12);
   [[9, 11, 'S'], [15, 11, 'W'], [12, 11, 'S'], [15, 12, 'N'], [11, 7, 'E']].forEach(function (p) {
     add(p[0], 1, p[1], 'chicken', 12, p[2]);
   });
