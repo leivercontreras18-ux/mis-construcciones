@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ENGINE 3D v4 — Texturas 16×16 estilo Minecraft, AO por contacto, sombras
-   suaves bajo aleros, corte interior (4B) y soporte táctil + escritorio
+   ENGINE 3D v4.1 — Texturas 16×16, cuadrícula de cuadros, AO por contacto,
+   sombras bajo aleros, corte interior (4B) y pantalla completa
    ========================================================================== */
 window.ENGINE3D = (function () {
   var state = {
     canvas: null, ctx: null, rot: 0, zoom: 1, panX: 0, panY: 0,
-    layer: 0, onlyLayer: false, cutaway: false, showCotas: true, showLights: true, view2d: false,
+    layer: 0, onlyLayer: false, cutaway: false, showCotas: true, showGrid: true, showLights: true, view2d: false,
     dragging: false, lastX: 0, lastY: 0,
     hoverText: 'Pasa el cursor sobre el terreno para ver coordenadas (X, Z)'
   };
@@ -18,7 +18,6 @@ window.ENGINE3D = (function () {
   }
   function clamp(v) { return Math.max(0, Math.min(255, v | 0)); }
 
-  /* Sprites 16×16 de alta nitidez con patrones propios de Minecraft */
   function getTexSprite(hex, kind, seed) {
     var s = (seed || 0) % 5;
     var key = hex + '_' + (kind || 'noise') + '_' + s;
@@ -116,6 +115,9 @@ window.ENGINE3D = (function () {
     window.addEventListener('resize', function () {
       if (state.canvas && document.body.contains(state.canvas)) draw();
     });
+    document.addEventListener('fullscreenchange', function () {
+      if (state.canvas && document.body.contains(state.canvas)) setTimeout(draw, 80);
+    });
   }
 
   function bind(canvas, opts) {
@@ -123,7 +125,7 @@ window.ENGINE3D = (function () {
     state.canvas = canvas;
     state.ctx = canvas.getContext('2d');
     if (opts) {
-      ['layer', 'onlyLayer', 'cutaway', 'showCotas', 'showLights', 'view2d'].forEach(function (k) {
+      ['layer', 'onlyLayer', 'cutaway', 'showCotas', 'showGrid', 'showLights', 'view2d'].forEach(function (k) {
         if (opts[k] !== undefined) state[k] = opts[k];
       });
     }
@@ -150,7 +152,6 @@ window.ENGINE3D = (function () {
 
   function isCutawayHidden(v) {
     if (!state.cutaway) return false;
-    // Oculta el techo pagoda (y >= 5) y el dintel frontal del pabellón para inspeccionar el interior
     if (v.y >= 5 && v.x >= 6 && v.x <= 18 && v.z >= 1 && v.z <= 11) return true;
     if (v.y === 4 && v.z === 9 && v.x >= 9 && v.x <= 15) return true;
     return false;
@@ -290,7 +291,6 @@ window.ENGINE3D = (function () {
     drawIsoFace(ctx, getTexSprite(cLeft, tSide || 'noise', seed + 1), p011.x, p011.y, p111.x - p011.x, p111.y - p011.y, p010.x - p011.x, p010.y - p011.y);
     drawIsoFace(ctx, getTexSprite(cRight, tSide || 'noise', seed + 2), p111.x, p111.y, p101.x - p111.x, p101.y - p111.y, p110.x - p111.x, p110.y - p111.y);
 
-    // Oclusión ambiental suave (sombras bajo aleros y junto a muros)
     if (aoDark > 0) {
       ctx.fillStyle = 'rgba(0,0,0,' + aoDark.toFixed(2) + ')';
       ctx.beginPath();
@@ -299,18 +299,24 @@ window.ENGINE3D = (function () {
       ctx.closePath(); ctx.fill();
     }
 
-    // Bisel de luz sutil en aristas expuestas + contorno nítido
-    ctx.strokeStyle = strokeCol || 'rgba(255,255,255,0.08)';
-    ctx.lineWidth = strokeCol ? 0.95 : 0.6;
-    ctx.beginPath();
-    ctx.moveTo(p011.x, p011.y); ctx.lineTo(p001.x, p001.y); ctx.lineTo(p101.x, p101.y);
-    ctx.stroke();
+    // Cuadrícula nítida de cada bloque (cuadro por cuadro)
+    if (strokeCol || state.showGrid) {
+      ctx.strokeStyle = strokeCol || 'rgba(0,0,0,0.48)';
+      ctx.lineWidth = strokeCol ? 1.1 : 0.85;
+      ctx.beginPath();
+      ctx.moveTo(p001.x, p001.y); ctx.lineTo(p101.x, p101.y);
+      ctx.lineTo(p111.x, p111.y); ctx.lineTo(p011.x, p011.y);
+      ctx.closePath();
+      ctx.stroke();
 
-    ctx.strokeStyle = strokeCol || 'rgba(0,0,0,0.28)';
-    ctx.lineWidth = strokeCol ? 0.95 : 0.45;
-    ctx.beginPath();
-    ctx.moveTo(p101.x, p101.y); ctx.lineTo(p111.x, p111.y); ctx.lineTo(p011.x, p011.y);
-    ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.30)';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(p011.x, p011.y); ctx.lineTo(p010.x, p010.y);
+      ctx.moveTo(p111.x, p111.y); ctx.lineTo(p110.x, p110.y);
+      ctx.moveTo(p101.x, p101.y); ctx.lineTo(p100.x, p100.y);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -345,7 +351,6 @@ window.ENGINE3D = (function () {
       return state.layer >= 2 ? 0 : -1;
     }
 
-    // Mapa rápido de ocupación para calcular sombras y AO por contacto
     var occ = {};
     var roofShadow = {};
     if (state.layer >= 1) {
