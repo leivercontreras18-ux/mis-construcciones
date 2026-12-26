@@ -99,6 +99,9 @@ function imgNext(img) {
 /* ---------- Barra lateral ---------- */
 function bnav() {
   var s = V.s;
+  var isMat = (s === 'cycle' && V.phase === 'materials');
+  var isProj = (s === 'home' || (s === 'cycle' && V.phase !== 'materials'));
+
   return '<nav class="bn">'
     + '<div class="bn-brand">'
       + '<svg class="bn-logo" viewBox="0 0 36 36" fill="none">'
@@ -114,11 +117,11 @@ function bnav() {
       + '<button class="bn-btn ' + (s === 'welcome' ? 'on' : '') + '" onclick="go(\'welcome\')">'
         + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Portada</span></span>'
       + '</button>'
-      + '<button class="bn-btn ' + (s === 'home' || s === 'cycle' ? 'on' : '') + '" onclick="go(\'home\')">'
+      + '<button class="bn-btn ' + (isProj ? 'on' : '') + '" onclick="go(\'home\')">'
         + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Proyectos</span></span>'
         + '<span class="bn-badge">1</span>'
       + '</button>'
-      + '<button class="bn-btn" onclick="openCycle(\'materials\')">'
+      + '<button class="bn-btn ' + (isMat ? 'on' : '') + '" onclick="openCycle(\'materials\')">'
         + '<span class="bn-btn-left"><svg class="bn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg><span>Materiales</span></span>'
       + '</button>'
       + '<button class="bn-btn" onclick="toast(\'Progreso actual: ' + progressPct() + '% · Fase: ' + V.phase + '\')">'
