@@ -139,13 +139,18 @@ main{padding:16px 16px 96px}
 .hm-btn-pri{flex:1.2;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .hm-btn-sec{flex:0.9;background:var(--panel2);color:var(--txt);border:1px solid var(--line-hi);border-radius:8px;padding:10px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
-/* ---------- Ciclo unificado (4 fases) ---------- */
+/* ---------- Ciclo unificado (5 fases) ---------- */
 .stepper{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.st-btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--mut);display:flex;flex-direction:column;gap:4px;font:inherit}
+.st-btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--mut);display:flex;flex-direction:column;gap:3px;font:inherit}
 .st-btn.done{border-color:#1f4031;background:#13241d;color:#86efac}
 .st-btn.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .st-t{font-size:12.5px;font-weight:700}
 .st-s{font-size:11px;opacity:.9}
+
+.deco-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px}
+.deco-tab{background:transparent;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:600;padding:7px 8px;border-radius:7px;cursor:pointer;text-align:center}
+.deco-tab:hover{color:var(--txt)}
+.deco-tab.on{background:var(--accent);color:#fff}
 
 .mat-grid{display:grid;grid-template-columns:1fr;gap:14px}
 .mat-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -170,7 +175,7 @@ main{padding:16px 16px 96px}
 .vp-canvas:active{cursor:grabbing}
 .vp-cursor{
   position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
-  background:rgba(17,19,26,.88);border:1px solid var(--line-hi);color:#cbd5e1;
+  background:rgba(17,19,26,.9);border:1px solid var(--line-hi);color:#cbd5e1;
   font-size:11.5px;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;
 }
 .vp-slider-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
@@ -230,15 +235,15 @@ main{padding:16px 16px 96px}
   .bn-ver{font-size:9.5px;color:var(--dim)}
 
   #app{margin-left:224px;max-width:none;width:calc(100% - 224px)}
-  main{padding:24px 28px 44px;max-width:1260px;width:100%}
+  main{padding:24px 28px 44px;max-width:1280px;width:100%}
   .wc-top{padding:0 28px;height:60px}
   .wc-search,.wc-sync{display:flex}
-  .wc-main,.hm-main,.cy-main{max-width:1260px;margin:0 auto;gap:18px}
+  .wc-main,.hm-main,.cy-main{max-width:1280px;margin:0 auto;gap:18px}
   .wc-hero{padding:28px;grid-template-columns:1.3fr 0.9fr;gap:14px}
   .wc-hero-title{font-size:32px}
   .wc-hero-actions{flex-wrap:nowrap}
   .wc-feats,.hm-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-  .stepper{grid-template-columns:repeat(4,1fr);gap:10px}
+  .stepper{grid-template-columns:repeat(5,1fr);gap:10px}
   .mat-grid{grid-template-columns:repeat(2,1fr);gap:16px}
   .build-grid{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:18px;align-items:start}
   .vp-canvas{height:485px}
