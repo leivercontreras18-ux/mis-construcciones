@@ -87,6 +87,7 @@ var V = loadState();
 var modalOpen = false;
 var draftImg = '';
 var draftJson = null;
+var draftJsonName = '';
 
 function loadState() {
   try {
@@ -180,9 +181,9 @@ function imgNext(img) {
   else { img.style.display = 'none'; var fb = img.nextElementSibling; if (fb) fb.style.display = 'flex'; }
 }
 
-/* ---------- Modal: Nuevo Proyecto (Foto + JSON) ---------- */
+/* ---------- Modal: Nuevo Proyecto (Drag & Drop de Foto + JSON) ---------- */
 function openNewProjectModal() {
-  modalOpen = true; draftImg = ''; draftJson = null;
+  modalOpen = true; draftImg = ''; draftJson = null; draftJsonName = '';
   render();
 }
 
@@ -191,8 +192,7 @@ function closeNewProjectModal() {
   render();
 }
 
-function handleCoverFile(input) {
-  var file = input.files && input.files[0];
+function processCoverFile(file) {
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function (ev) {
@@ -206,15 +206,15 @@ function handleCoverFile(input) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       draftImg = c.toDataURL('image/jpeg', 0.78);
       var prev = document.getElementById('newProjPrev');
-      if (prev) prev.innerHTML = '<img src="' + draftImg + '" alt="Vista previa">';
+      if (prev) prev.innerHTML = '<img src="' + draftImg + '" alt="Vista previa"><input type="file" accept="image/*" onchange="handleCoverFile(this)">';
+      toast('Foto de portada lista');
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-function handleJsonFile(input) {
-  var file = input.files && input.files[0];
+function processJsonFile(file) {
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function (ev) {
@@ -225,14 +225,47 @@ function handleJsonFile(input) {
         return;
       }
       draftJson = parsed;
+      draftJsonName = file.name;
       var nameIn = document.getElementById('newProjName');
       if (nameIn && !nameIn.value && parsed.name) nameIn.value = parsed.name;
+      var lbl = document.getElementById('newProjJsonLbl');
+      if (lbl) lbl.innerHTML = '<span class="drop-ok">✓ ' + file.name + ' (' + parsed.voxels.length + ' bloques)</span>';
       toast('Plano cargado: ' + parsed.voxels.length + ' bloques listos');
     } catch (err) {
       toast('Error leyendo el archivo .json');
     }
   };
   reader.readAsText(file);
+}
+
+function handleCoverFile(input) {
+  if (input.files && input.files[0]) processCoverFile(input.files[0]);
+}
+
+function handleJsonFile(input) {
+  if (input.files && input.files[0]) processJsonFile(input.files[0]);
+}
+
+function onZoneDragOver(ev, el) {
+  ev.preventDefault();
+  el.classList.add('dragover');
+}
+
+function onZoneDragLeave(el) {
+  el.classList.remove('dragover');
+}
+
+function onZoneDrop(ev, el) {
+  ev.preventDefault();
+  el.classList.remove('dragover');
+  var files = ev.dataTransfer && ev.dataTransfer.files;
+  if (!files || !files.length) return;
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (f.type && f.type.indexOf('image/') === 0) processCoverFile(f);
+    else if (f.name.toLowerCase().endsWith('.json') || f.type === 'application/json') processJsonFile(f);
+    else toast('Formato no soportado: ' + f.name);
+  }
 }
 
 function createCustomProject() {
@@ -290,9 +323,18 @@ function modalHtml() {
     + '<div class="modal-box">'
       + '<div class="modal-hd"><h3 class="modal-title">+ Nuevo proyecto</h3><button type="button" class="modal-close" onclick="closeNewProjectModal()">×</button></div>'
       + '<label class="modal-field"><span>Nombre de la construcción</span><input id="newProjName" type="text" placeholder="Ej. Establo japonés, Invernadero..."></label>'
-      + '<label class="modal-field"><span>Foto de portada (desde tu PC o celular)</span><input type="file" accept="image/*" onchange="handleCoverFile(this)"></label>'
-      + '<div id="newProjPrev" class="modal-prev">' + (draftImg ? '<img src="' + draftImg + '" alt="Vista previa">' : 'Vista previa de la portada') + '</div>'
-      + '<label class="modal-field"><span>Archivo del plano (.json) — pídemelo en el chat</span><input type="file" accept=".json,application/json" onchange="handleJsonFile(this)"></label>'
+      + '<div class="modal-field"><span>Foto de portada</span>'
+        + '<label id="newProjPrev" class="drop-zone drop-zone-img" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
+          + (draftImg ? '<img src="' + draftImg + '" alt="Vista previa">' : '<span>Arrastra una foto aquí o haz clic para elegir</span>')
+          + '<input type="file" accept="image/*" onchange="handleCoverFile(this)">'
+        + '</label>'
+      + '</div>'
+      + '<div class="modal-field"><span>Archivo del plano (.json)</span>'
+        + '<label class="drop-zone" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
+          + '<span id="newProjJsonLbl">' + (draftJsonName ? '<span class="drop-ok">✓ ' + draftJsonName + '</span>' : 'Arrastra el archivo .json aquí o haz clic') + '</span>'
+          + '<input type="file" accept=".json,application/json" onchange="handleJsonFile(this)">'
+        + '</label>'
+      + '</div>'
       + '<div class="modal-foot">'
         + '<button type="button" class="vp-btn" onclick="closeNewProjectModal()">Cancelar</button>'
         + '<button type="button" class="wc-cta" onclick="createCustomProject()">Guardar proyecto</button>'
@@ -403,7 +445,7 @@ function screenWelcome() {
           + '<div><h2 class="wc-env-hd">Estado del entorno</h2><div class="wc-env-list">'
             + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
             + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
-            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Motor 3D + Multi-proyecto</div><div class="wc-env-s">Importa planos .json con portada</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Motor 3D + Multi-proyecto</div><div class="wc-env-s">Arrastra y suelta fotos y .json</div></div></div>'
           + '</div></div><div class="wc-env-ft">' + count + (count === 1 ? ' proyecto activo' : ' proyectos activos') + ' · ' + H.totalBlocks.toLocaleString() + ' bloques</div>'
         + '</aside>'
       + '</div>'
