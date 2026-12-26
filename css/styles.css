@@ -208,6 +208,25 @@ main{padding:16px 16px 96px}
 .stat-list{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mut)}
 .stat-list b{color:#fff}
 
+/* ---------- Modo Pantalla Completa ---------- */
+.vp-card:fullscreen,
+.vp-card:-webkit-full-screen,
+.vp-card.is-fs{
+  position:fixed;inset:0;z-index:999;width:100vw;height:100vh;
+  border-radius:0;border:0;padding:14px;background:var(--bg);
+  display:flex;flex-direction:column;
+}
+.vp-card:fullscreen .vp-wrap,
+.vp-card:-webkit-full-screen .vp-wrap,
+.vp-card.is-fs .vp-wrap{
+  flex:1;min-height:0;display:flex;
+}
+.vp-card:fullscreen .vp-canvas,
+.vp-card:-webkit-full-screen .vp-canvas,
+.vp-card.is-fs .vp-canvas{
+  width:100%!important;height:100%!important;
+}
+
 /* ---------- Escritorio (>= 860px) ---------- */
 @media (min-width:860px){
   .bn{position:fixed;top:0;left:0;bottom:0;right:auto;width:224px;height:100vh;flex-direction:column;justify-content:flex-start;padding:0;border-top:0;border-right:1px solid var(--line)}
