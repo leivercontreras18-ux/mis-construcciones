@@ -12,6 +12,7 @@ function defaultState() {
     onlyLayer: false,
     cutaway: false,
     showCotas: true,
+    showGrid: true,
     showLights: true,
     view2d: false
   };
@@ -302,7 +303,7 @@ function setLayer(n) {
 function setDecoStep(layerNum) {
   V.phase = 'deco';
   V.layer = layerNum;
-  V.cutaway = (layerNum === 11); // Activa Corte interior automáticamente en 4B
+  V.cutaway = (layerNum === 11);
   saveState();
   render();
 }
@@ -342,10 +343,30 @@ function toggleVp(opt) {
     onlyLayer: V.onlyLayer,
     cutaway: V.cutaway,
     showCotas: V.showCotas,
+    showGrid: V.showGrid,
     showLights: V.showLights,
     view2d: V.view2d
   });
   render();
+}
+
+function toggleFullscreen() {
+  var card = document.getElementById('vpCard');
+  if (!card) return;
+  var isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (isNativeFs) {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } else if (card.classList.contains('is-fs')) {
+    card.classList.remove('is-fs');
+  } else if (card.requestFullscreen) {
+    card.requestFullscreen();
+  } else if (card.webkitRequestFullscreen) {
+    card.webkitRequestFullscreen();
+  } else {
+    card.classList.add('is-fs');
+  }
+  setTimeout(function () { if (window.ENGINE3D) ENGINE3D.draw(); }, 120);
 }
 
 function resetProgress() {
@@ -451,7 +472,7 @@ function viewerCardHtml(layerNum) {
     ? decoTabsHtml(layerNum)
     : '<div class="vp-slider-row"><span>0 Excavación</span><input type="range" min="0" max="12" value="' + layerNum + '" oninput="setLayer(this.value)"><span>12 Final</span></div>';
 
-  return '<div class="vp-card">'
+  return '<div id="vpCard" class="vp-card">'
     + '<div class="vp-top"><span class="vp-title">' + (V.view2d ? 'Plano 2D cenital' : 'Vista 3D isométrica') + ' · ' + info.short + '</span>'
       + '<div class="vp-ctrls">'
         + '<button class="vp-btn" onclick="ENGINE3D.rotate(-1)">Girar -90°</button>'
@@ -459,10 +480,12 @@ function viewerCardHtml(layerNum) {
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom-0.15)">Zoom −</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom+0.15)">Zoom +</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.resetView()">Centrar</button>'
+        + '<button class="vp-btn ' + (V.showGrid ? 'on' : '') + '" onclick="toggleVp(\'showGrid\')">Cuadrícula</button>'
         + '<button class="vp-btn ' + (V.showCotas ? 'on' : '') + '" onclick="toggleVp(\'showCotas\')">Cotas</button>'
         + '<button class="vp-btn ' + (canCut ? (V.cutaway ? 'on' : '') : 'dim') + '" onclick="toggleVp(\'cutaway\')">Corte interior</button>'
         + '<button class="vp-btn ' + (isDig ? 'dim' : (V.onlyLayer ? 'on' : '')) + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
         + '<button class="vp-btn ' + (hasLights ? (V.showLights ? 'on' : '') : 'dim') + '" onclick="toggleVp(\'showLights\')">Luces</button>'
+        + '<button class="vp-btn" onclick="toggleFullscreen()">⛶ Pantalla completa</button>'
       + '</div>'
     + '</div>'
     + '<div class="vp-wrap">'
@@ -485,6 +508,7 @@ function render() {
       onlyLayer: V.onlyLayer,
       cutaway: V.cutaway,
       showCotas: V.showCotas,
+      showGrid: V.showGrid,
       showLights: V.showLights,
       view2d: V.view2d
     });
