@@ -426,16 +426,46 @@ async function deleteCustomProject(id, ev) {
   render();
 }
 
+function downloadSampleJson() {
+  var sample = {
+    name: 'Torre de vigilancia (Ejemplo)',
+    width: 7,
+    depth: 7,
+    maxBuildLayer: 2,
+    maxLayer: 2,
+    excavation: [],
+    layers: [
+      { id: 0, phase: 'dig', short: 'Excavación', title: 'Capa 0: Terreno', desc: 'Limpia un área de 7×7.', steps: ['Nivela el terreno de 7×7 bloques.'] },
+      { id: 1, phase: 'build', short: 'Base', title: 'Capa 1: Base de piedra', desc: 'Coloca los cimientos.', steps: ['Arma el borde de ladrillos de piedra.'] },
+      { id: 2, phase: 'build', short: 'Pilares', title: 'Capa 2: Pilares y farol', desc: 'Levanta las esquinas y la luz.', steps: ['Sube los troncos en las 4 esquinas y coloca un farol al centro.'] }
+    ],
+    voxels: [
+      { x: 2, y: 1, z: 2, t: 'stone_brick', layer: 1 }, { x: 3, y: 1, z: 2, t: 'stone_brick', layer: 1 }, { x: 4, y: 1, z: 2, t: 'stone_brick', layer: 1 },
+      { x: 2, y: 1, z: 4, t: 'stone_brick', layer: 1 }, { x: 3, y: 1, z: 4, t: 'stone_brick', layer: 1 }, { x: 4, y: 1, z: 4, t: 'stone_brick', layer: 1 },
+      { x: 2, y: 1, z: 3, t: 'stone_brick', layer: 1 }, { x: 4, y: 1, z: 3, t: 'stone_brick', layer: 1 },
+      { x: 2, y: 2, z: 2, t: 'dark_oak_log', layer: 2 }, { x: 4, y: 2, z: 2, t: 'dark_oak_log', layer: 2 },
+      { x: 2, y: 2, z: 4, t: 'dark_oak_log', layer: 2 }, { x: 4, y: 2, z: 4, t: 'dark_oak_log', layer: 2 },
+      { x: 3, y: 2, z: 3, t: 'lantern', layer: 2 }
+    ]
+  };
+  var blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'ejemplo-plano-minecraft.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Plantilla .json descargada');
+}
+
 function modalHtml() {
   if (!modalOpen) return '';
   return '<div class="modal-bg" onclick="if(event.target===this)closeNewProjectModal()">'
-    + '<div class="modal-box">'
-      + '<div class="modal-hd"><h3 class="modal-title">+ Nuevo proyecto</h3><button type="button" class="modal-close" onclick="closeNewProjectModal()">×</button></div>'
-      + '<label class="modal-field"><span>Nombre de la construcción</span><input id="newProjName" type="text" placeholder="Ej. Establo japonés de vacas..."></label>'
-      + '<div class="modal-field"><span>Foto de portada</span>'
-        + '<label id="newProjPrev" class="drop-zone drop-zone-img" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
-          + (draftImg ? '<img src="' + draftImg + '" alt="Vista previa">' : '<span>Arrastra una foto aquí o haz clic para elegir</span>')
-          + '<input type="file" accept="image/*" onchange="handleCoverFile(this)">'
+    + '<div class="modal-field">'
+        + '<div class="modal-field-hd"><span>Archivo del plano (.json)</span><button type="button" class="modal-sample-btn" onclick="downloadSampleJson()">⬇ Descargar ejemplo .json</button></div>'
+        + '<label class="drop-zone" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
+          + '<span id="newProjJsonLbl">' + (draftJsonName ? '<span class="drop-ok">✓ ' + draftJsonName + '</span>' : 'Arrastra el archivo .json aquí o haz clic') + '</span>'
+          + '<input type="file" accept=".json,application/json" onchange="handleJsonFile(this)">'
         + '</label>'
       + '</div>'
       + '<div class="modal-field"><span>Archivo del plano (.json)</span>'
@@ -932,3 +962,28 @@ function render() {
 
 render();
 loadCloudProjects();
+
+/* ---------- Atajos de teclado en el visor ---------- */
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (modalOpen) { closeNewProjectModal(); return; }
+    if (V.hiBlock) { toggleHiBlock(null); return; }
+  }
+  if (modalOpen) return;
+  var tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (V.s !== 'cycle') return;
+
+  var ps = getPState();
+  if (ps.phase === 'materials' || ps.phase === 'done') return;
+
+  var k = e.key.toLowerCase();
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); setLayer(ps.layer - 1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); setLayer(ps.layer + 1); }
+  else if (k === 'q' && window.ENGINE3D) ENGINE3D.rotate(-1);
+  else if (k === 'e' && window.ENGINE3D) ENGINE3D.rotate(1);
+  else if (k === 'g') toggleVp('ghostPrev');
+  else if (k === '2') toggleVp('view2d');
+  else if (k === 'c') toggleVp('cutaway');
+  else if (k === 'f') toggleFullscreen();
+});
