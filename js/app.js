@@ -30,7 +30,10 @@ var MC_NAMES = {
   barrel:           { es_es: 'Barril',                        es_mx: 'Barril',                        en: 'Barrel' },
   composter:        { es_es: 'Compostador',                   es_mx: 'Compostador',                   en: 'Composter' },
   moss_carpet:      { es_es: 'Alfombra de musgo',             es_mx: 'Alfombra de musgo',             en: 'Moss Carpet' },
-  lantern:          { es_es: 'Farol',                         es_mx: 'Linterna',                      en: 'Lantern' }
+  lantern:            { es_es: 'Farol',                             es_mx: 'Linterna',                          en: 'Lantern' },
+  stone_brick_stairs: { es_es: 'Escaleras de ladrillos de piedra',  es_mx: 'Escaleras de ladrillos de piedra',  en: 'Stone Brick Stairs' },
+  moss:               { es_es: 'Bloque de musgo',                   es_mx: 'Bloque de musgo',                   en: 'Moss Block' },
+  chicken:            { es_es: 'Gallina',                           es_mx: 'Gallina',                           en: 'Chicken' }
 };
 
 function getBlockName(key) {
