@@ -333,3 +333,18 @@ main{padding:16px 16px 96px}
 @media (min-width:1080px){
   .wc-grid{grid-template-columns:minmax(0,1.95fr) minmax(275px,1fr);gap:18px;align-items:stretch}
 }
+
+/* ---------- Mejoras visor táctil, atajos y plantilla ---------- */
+.vp-canvas{touch-action:none}
+.vp-keys-hint{display:none;font-size:11px;color:var(--dim);text-align:center}
+.vp-keys-hint b{color:var(--mut);font-weight:600}
+.modal-field-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.modal-sample-btn{
+  background:transparent;border:0;color:#a999ff;font:inherit;font-size:11.5px;
+  font-weight:600;cursor:pointer;padding:0;
+}
+.modal-sample-btn:hover{color:#c4b5fd;text-decoration:underline}
+
+@media (min-width:860px){
+  .vp-keys-hint{display:block}
+}
