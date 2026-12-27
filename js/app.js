@@ -1,7 +1,7 @@
 /* ---------- Configuración de Supabase ---------- */
 // Pega aquí tus credenciales de Supabase (Project Settings -> API)
-var SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
-var SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_ANON_KEY';
+var SUPABASE_URL = 'https://dwspyhsnwpmuwgaxshjw.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_9Sb-Yixdh3bOjwxqTONI8Q_NrY4ImW6';
 
 var sb = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_ANON_KEY.length > 20)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
