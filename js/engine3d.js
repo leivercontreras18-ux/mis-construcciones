@@ -1,4 +1,4 @@
-/* ---------- Motor 3D Isométrico + Plano 2D con Texturas Pixel-Art y Táctil ---------- */
+/* ---------- Motor 3D Isométrico + Plano 2D con Texturas, Excavación 3D y Capas Sólidas ---------- */
 window.ENGINE3D = (function () {
   var canvas = null;
   var ctx = null;
@@ -69,7 +69,32 @@ window.ENGINE3D = (function () {
     g.fillStyle = base;
     g.fillRect(0, 0, S, S);
 
-    if (t === 'planks') {
+    if (t === 'grass_top') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 21);
+          if (r > 0.72) { g.fillStyle = light; g.fillRect(x, y, 1, 1); }
+          else if (r < 0.25) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+    } else if (t === 'dirt' || t === 'grass_side') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 22);
+          if (r > 0.76) { g.fillStyle = light; g.fillRect(x, y, 1, 1); }
+          else if (r < 0.24) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      if (t === 'grass_side') {
+        var grassC = acc || '#4b7a2c';
+        var grassD = shadeHex(grassC, -20);
+        for (x = 0; x < S; x++) {
+          var drop = 3 + Math.floor(pxHash(x, 0, 23) * 3);
+          g.fillStyle = (x % 2 === 0) ? grassC : grassD;
+          g.fillRect(x, 0, 1, drop);
+        }
+      }
+    } else if (t === 'planks') {
       for (y = 0; y < S; y++) {
         for (x = 0; x < S; x++) {
           r = pxHash(x, y, 1);
@@ -303,7 +328,7 @@ window.ENGINE3D = (function () {
     return { w: w, h: h };
   }
 
-  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur) {
+  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur, dimmed) {
     var topY = cy - h;
 
     if (texTop) {
@@ -345,9 +370,23 @@ window.ENGINE3D = (function () {
       ctx.fill();
     }
 
-    // Contorno nítido (más marcado en capa activa o bloque resaltado)
-    ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(10,12,18,0.55)' : 'rgba(10,12,18,0.32)');
-    ctx.lineWidth = isHi ? 1.9 : (isCur ? 0.9 : 0.65);
+    // Sombra sólida para capas anteriores (evita el efecto rayos X)
+    if (dimmed) {
+      ctx.beginPath();
+      ctx.moveTo(cx, topY - hh);
+      ctx.lineTo(cx + hw, topY);
+      ctx.lineTo(cx + hw, cy);
+      ctx.lineTo(cx, cy + hh);
+      ctx.lineTo(cx - hw, cy);
+      ctx.lineTo(cx - hw, topY);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(13, 16, 24, 0.54)';
+      ctx.fill();
+    }
+
+    // Contorno
+    ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(10,12,18,0.62)' : 'rgba(10,12,18,0.34)');
+    ctx.lineWidth = isHi ? 1.9 : (isCur ? 0.95 : 0.65);
     ctx.beginPath();
     ctx.moveTo(cx, topY - hh);
     ctx.lineTo(cx + hw, topY);
@@ -359,7 +398,7 @@ window.ENGINE3D = (function () {
     ctx.stroke();
   }
 
-  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi, isCur) {
+  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi, isCur, dimmed) {
     var hw = tw / 2;
     var hh = th / 2;
     var topC = blk.top || '#888';
@@ -372,65 +411,65 @@ window.ENGINE3D = (function () {
 
     if (shape === 'slab') {
       var yOff = half === 'top' ? bh * 0.5 : 0;
-      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'carpet' || shape === 'lily') {
-      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi, tTop, null, acc, isCur);
+      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi, tTop, null, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'trapdoor') {
       var ty = half === 'top' ? bh * 0.82 : 0;
-      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'water') {
       var prevA = ctx.globalAlpha;
-      ctx.globalAlpha = prevA * 0.8;
-      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi, 'water', 'water', acc, isCur);
+      ctx.globalAlpha = prevA * (dimmed ? 0.92 : 0.84);
+      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi, 'water', 'water', acc, isCur, dimmed);
       ctx.globalAlpha = prevA;
       return;
     }
 
     if (shape === 'fence' || shape === 'post') {
-      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'gate') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'lantern') {
-      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, '#3a414d', leftC, rightC, isHi, null, 'lantern_side', acc, isCur);
-      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi, null, null, null, isCur);
+      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, '#3a414d', leftC, rightC, isHi, null, 'lantern_side', acc, isCur, dimmed);
+      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi, null, null, null, isCur, dimmed);
       return;
     }
 
     if (shape === 'cane') {
-      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi, null, 'cane', acc, isCur);
-      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi, null, 'cane', acc, isCur);
+      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
+      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'stairs') {
-      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       var rDir = rotDir(dir, cam.rot);
       var ox = 0, oy = 0;
       if (rDir === 'N') { ox = hw * 0.25; oy = -hh * 0.25; }
       else if (rDir === 'S') { ox = -hw * 0.25; oy = hh * 0.25; }
       else if (rDir === 'E') { ox = hw * 0.25; oy = hh * 0.25; }
       else { ox = -hw * 0.25; oy = -hh * 0.25; }
-      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'composter') {
-      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, 'composter', acc, isCur);
+      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, 'composter', acc, isCur, dimmed);
       var topY = sy - bh;
       ctx.beginPath();
       ctx.moveTo(sx, topY - hh * 0.65);
@@ -438,20 +477,20 @@ window.ENGINE3D = (function () {
       ctx.lineTo(sx, topY + hh * 0.65);
       ctx.lineTo(sx - hw * 0.65, topY);
       ctx.closePath();
-      ctx.fillStyle = acc || '#3b2613';
+      ctx.fillStyle = dimmed ? '#1f160d' : (acc || '#3b2613');
       ctx.fill();
       return;
     }
 
     if (shape === 'chicken') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur);
-      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur);
-      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false, null, null, null, false);
-      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false, null, null, null, false);
+      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
+      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
+      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false, null, null, null, false, dimmed);
+      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false, null, null, null, false, dimmed);
       return;
     }
 
-    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
+    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
   }
 
   function getVisibleVoxels(H) {
@@ -471,6 +510,53 @@ window.ENGINE3D = (function () {
     });
   }
 
+  /* ---------- Terreno 3D excavado (Capa 0) ---------- */
+  function drawExcavation3D(H, W, D, tileW, tileH, blockH, ox, oy) {
+    var maxRz = (cam.rot % 2 === 0 ? D : W);
+    var maxRx = (cam.rot % 2 === 0 ? W : D);
+    var hw = tileW / 2;
+    var hh = tileH / 2;
+
+    for (var rz = 0; rz < maxRz; rz++) {
+      for (var rx = 0; rx < maxRx; rx++) {
+        var orig = invRotCoord(rx, rz, W, D, cam.rot);
+        var depth = H.digDepth ? H.digDepth(orig.x, orig.z) : 0;
+        var isHover = !!(hoverCell && hoverCell.x === orig.x && hoverCell.z === orig.z);
+        var checker = ((orig.x + orig.z) % 2 === 0);
+
+        if (depth === 0) {
+          // Bloque inferior de tierra (Y = -2 a -1)
+          var ptLow = isoProject(rx, -2, rz, tileW, tileH, blockH, ox, oy);
+          drawPrism(ptLow.sx, ptLow.sy, hw, hh, blockH, '#6b4a2f', '#5c3e26', '#4a311d', false, 'dirt', 'dirt', null, false, false);
+          // Bloque superior de césped (Y = -1 a 0)
+          var ptTop = isoProject(rx, -1, rz, tileW, tileH, blockH, ox, oy);
+          drawPrism(ptTop.sx, ptTop.sy, hw, hh, blockH, checker ? '#4b7a2c' : '#447027', '#6b4a2f', '#553a24', isHover, 'grass_top', 'grass_side', '#4b7a2c', false, false);
+        } else if (depth === 1) {
+          // Excavación -1 bloque (pabellón y camino): suelo hundido en tono ámbar/tierra
+          var ptD1 = isoProject(rx, -2, rz, tileW, tileH, blockH, ox, oy);
+          drawPrism(ptD1.sx, ptD1.sy, hw, hh, blockH, checker ? '#ca8a04' : '#b47804', '#713f12', '#572f0d', isHover, 'dirt', 'dirt', null, true, false);
+        } else {
+          // Excavación -2 bloques (canal en U): fondo profundo en tono naranja
+          var ptD2 = isoProject(rx, -2.2, rz, tileW, tileH, blockH, ox, oy);
+          drawPrism(ptD2.sx, ptD2.sy, hw, hh, blockH * 0.2, checker ? '#ea580c' : '#d44d0a', '#9a3412', '#7c2d12', isHover, 'dirt', 'dirt', null, true, false);
+        }
+
+        if (opts.showGrid) {
+          var ptGrid = isoProject(rx, -depth, rz, tileW, tileH, blockH, ox, oy);
+          ctx.beginPath();
+          ctx.moveTo(ptGrid.sx, ptGrid.sy - hh);
+          ctx.lineTo(ptGrid.sx + hw, ptGrid.sy);
+          ctx.lineTo(ptGrid.sx, ptGrid.sy + hh);
+          ctx.lineTo(ptGrid.sx - hw, ptGrid.sy);
+          ctx.closePath();
+          ctx.strokeStyle = depth > 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.10)';
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
   function draw3D(w, h) {
     var H = getH();
     var W = H.width, D = H.depth;
@@ -479,45 +565,42 @@ window.ENGINE3D = (function () {
     var tileH = tileW * 0.5;
     var blockH = tileW * 0.56;
     var ox = w / 2 + cam.panX;
-    var oy = h * 0.25 + cam.panY;
+    var oy = h * (opts.layer === 0 ? 0.22 : 0.25) + cam.panY;
 
-    // Suelo base y excavación
-    for (var rz = 0; rz < (cam.rot % 2 === 0 ? D : W); rz++) {
-      for (var rx = 0; rx < (cam.rot % 2 === 0 ? W : D); rx++) {
-        var orig = invRotCoord(rx, rz, W, D, cam.rot);
-        var depth = H.digDepth ? H.digDepth(orig.x, orig.z) : 0;
-        var pt = isoProject(rx, 0, rz, tileW, tileH, blockH, ox, oy);
+    if (opts.layer === 0) {
+      drawExcavation3D(H, W, D, tileW, tileH, blockH, ox, oy);
+    } else {
+      // Suelo base para capas 1..N
+      for (var rz = 0; rz < (cam.rot % 2 === 0 ? D : W); rz++) {
+        for (var rx = 0; rx < (cam.rot % 2 === 0 ? W : D); rx++) {
+          var orig = invRotCoord(rx, rz, W, D, cam.rot);
+          var pt = isoProject(rx, 0, rz, tileW, tileH, blockH, ox, oy);
 
-        ctx.beginPath();
-        ctx.moveTo(pt.sx, pt.sy - tileH / 2);
-        ctx.lineTo(pt.sx + tileW / 2, pt.sy);
-        ctx.lineTo(pt.sx, pt.sy + tileH / 2);
-        ctx.lineTo(pt.sx - tileW / 2, pt.sy);
-        ctx.closePath();
+          ctx.beginPath();
+          ctx.moveTo(pt.sx, pt.sy - tileH / 2);
+          ctx.lineTo(pt.sx + tileW / 2, pt.sy);
+          ctx.lineTo(pt.sx, pt.sy + tileH / 2);
+          ctx.lineTo(pt.sx - tileW / 2, pt.sy);
+          ctx.closePath();
 
-        if (opts.layer === 0 && depth > 0) {
-          ctx.fillStyle = depth >= 2 ? '#c2410c' : '#a16207';
-        } else {
           ctx.fillStyle = ((orig.x + orig.z) % 2 === 0) ? '#223120' : '#1d2b1c';
-        }
-        ctx.fill();
+          ctx.fill();
 
-        if (opts.showGrid) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
-        }
+          if (opts.showGrid) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
 
-        if (hoverCell && hoverCell.x === orig.x && hoverCell.z === orig.z) {
-          ctx.strokeStyle = '#a78bfa';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
+          if (hoverCell && hoverCell.x === orig.x && hoverCell.z === orig.z) {
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
         }
       }
-    }
 
-    // Bloques 3D
-    if (opts.layer >= 1) {
+      // Bloques 3D
       var list = getVisibleVoxels(H).map(function (v) {
         var rc = rotCoord(v.x, v.z, W, D, cam.rot);
         return { v: v, rx: rc.rx, rz: rc.rz };
@@ -534,29 +617,31 @@ window.ENGINE3D = (function () {
         var item = list[i];
         var v = item.v;
         var blk = H.blocks[v.t] || { top: '#888', left: '#777', right: '#666' };
-        var pt = isoProject(item.rx, v.y, item.rz, tileW, tileH, blockH, ox, oy);
+        var ptB = isoProject(item.rx, v.y, item.rz, tileW, tileH, blockH, ox, oy);
 
         var isCur = (v.layer === opts.layer);
-        var isHi = (opts.highlightBlock && v.t === opts.highlightBlock);
+        var isHi = !!(opts.highlightBlock && v.t === opts.highlightBlock);
+        var dimmed = false;
         var alpha = 1;
 
         if (opts.highlightBlock) {
-          alpha = isHi ? 1 : 0.14;
+          alpha = isHi ? 1 : 0.24;
         } else if (opts.ghostPrev && !opts.onlyLayer && !isCur) {
-          alpha = 0.28;
+          dimmed = true;
+          alpha = 1;
         }
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        drawIsoBlock(pt.sx, pt.sy, tileW, tileH, blockH, blk, v.half, v.dir, isHi, isCur);
+        drawIsoBlock(ptB.sx, ptB.sy, tileW, tileH, blockH, blk, v.half, v.dir, isHi, isCur, dimmed);
 
-        if (opts.showLights && v.t === 'lantern' && alpha > 0.5) {
-          var g = ctx.createRadialGradient(pt.sx, pt.sy - blockH * 0.4, 1, pt.sx, pt.sy - blockH * 0.4, tileW * 1.15);
+        if (opts.showLights && v.t === 'lantern' && !dimmed && alpha > 0.5) {
+          var g = ctx.createRadialGradient(ptB.sx, ptB.sy - blockH * 0.4, 1, ptB.sx, ptB.sy - blockH * 0.4, tileW * 1.15);
           g.addColorStop(0, 'rgba(255,215,90,0.48)');
           g.addColorStop(1, 'rgba(255,215,90,0)');
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy - blockH * 0.4, tileW * 1.15, 0, Math.PI * 2);
+          ctx.arc(ptB.sx, ptB.sy - blockH * 0.4, tileW * 1.15, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -625,14 +710,22 @@ window.ENGINE3D = (function () {
         var depth = H.digDepth ? H.digDepth(x2, z2) : 0;
 
         if (opts.layer === 0 && depth > 0) {
-          ctx.fillStyle = depth >= 2 ? '#c2410c' : '#a16207';
+          ctx.fillStyle = depth >= 2 ? '#ea580c' : '#ca8a04';
+          ctx.fillRect(px, py, cell, cell);
+          if (cell >= 14) {
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = '700 ' + Math.max(8, Math.floor(cell * 0.42)) + 'px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('-' + depth, px + cell / 2, py + cell / 2);
+          }
         } else {
           ctx.fillStyle = ((x2 + z2) % 2 === 0) ? '#223120' : '#1d2b1c';
+          ctx.fillRect(px, py, cell, cell);
         }
-        ctx.fillRect(px, py, cell, cell);
 
         if (opts.showGrid) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+          ctx.strokeStyle = 'rgba(255,255,255,0.1)';
           ctx.lineWidth = 0.6;
           ctx.strokeRect(px, py, cell, cell);
         }
@@ -658,25 +751,29 @@ window.ENGINE3D = (function () {
         var py = oy + v.z * cell;
         var isCur = (v.layer === opts.layer);
         var isHi = (opts.highlightBlock && v.t === opts.highlightBlock);
+        var isDim = (opts.ghostPrev && !opts.onlyLayer && !isCur && !opts.highlightBlock);
 
         ctx.save();
         ctx.imageSmoothingEnabled = false;
-        if (opts.highlightBlock) ctx.globalAlpha = isHi ? 1 : 0.15;
-        else if (opts.ghostPrev && !opts.onlyLayer && !isCur) ctx.globalAlpha = 0.28;
+        if (opts.highlightBlock) ctx.globalAlpha = isHi ? 1 : 0.22;
 
         var tex2d = getTex(blk.texTop || 'noise', blk.top || blk.swatch || '#888', blk.accent);
         ctx.drawImage(tex2d, px + 1, py + 1, Math.max(1, cell - 2), Math.max(1, cell - 2));
 
-        // Indicador de dirección para escaleras
+        if (isDim) {
+          ctx.fillStyle = 'rgba(13, 16, 24, 0.56)';
+          ctx.fillRect(px + 1, py + 1, Math.max(1, cell - 2), Math.max(1, cell - 2));
+        }
+
         if (blk.shape === 'stairs' && v.dir && dirArrow[v.dir] && cell >= 13) {
-          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillStyle = isDim ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.92)';
           ctx.font = '700 ' + Math.max(8, Math.floor(cell * 0.48)) + 'px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(dirArrow[v.dir], px + cell / 2, py + cell / 2);
         }
 
-        ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.45)');
+        ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(255,255,255,0.34)' : 'rgba(0,0,0,0.45)');
         ctx.lineWidth = isHi ? 2 : 0.8;
         ctx.strokeRect(px + 1, py + 1, Math.max(1, cell - 2), Math.max(1, cell - 2));
         ctx.restore();
@@ -720,7 +817,7 @@ window.ENGINE3D = (function () {
       var tileW = Math.min(w * 0.85 / span, h * 0.9 / (span * 0.55)) * cam.zoom;
       var tileH = tileW * 0.5;
       var ox3 = w / 2 + cam.panX;
-      var oy3 = h * 0.25 + cam.panY;
+      var oy3 = h * (opts.layer === 0 ? 0.22 : 0.25) + cam.panY;
       var dx = mx - ox3;
       var dy = my - oy3;
       var rx = Math.round((dx / (tileW / 2) + dy / (tileH / 2)) / 2);
