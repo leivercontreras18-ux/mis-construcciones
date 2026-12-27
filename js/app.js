@@ -1,6 +1,6 @@
 /* ---------- Configuración de Supabase ---------- */
 var SUPABASE_URL = 'https://dwspyhsnwpmuwgaxshjw.supabase.co';
-var SUPABASE_ANON_KEY = 'sb_publishable_9Sb-Yixdh3b0jwxqTONI8Q_NrY4ImW6';
+var SUPABASE_ANON_KEY = 'sb_publishable_9Sb-Yixdh3bOjwxqTONI8Q_NrY4ImW6';
 
 var sb = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_ANON_KEY.length > 20)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
