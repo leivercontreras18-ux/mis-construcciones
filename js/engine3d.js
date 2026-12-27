@@ -1,7 +1,8 @@
-/* ---------- Motor 3D Isométrico + Plano 2D con Regla y Resaltado ---------- */
+/* ---------- Motor 3D Isométrico + Plano 2D con Regla, Formas 3D y Táctil ---------- */
 window.ENGINE3D = (function () {
   var canvas = null;
   var ctx = null;
+  var resizeBound = false;
   var opts = {
     layer: 0,
     onlyLayer: false,
@@ -17,6 +18,7 @@ window.ENGINE3D = (function () {
 
   var cam = { rot: 0, zoom: 1.0, panX: 0, panY: 0 };
   var drag = { on: false, x: 0, y: 0 };
+  var pinch = { on: false, dist: 0, zoom: 1.0 };
   var hoverCell = null;
 
   function getH() { return window.HABITAT; }
@@ -41,6 +43,14 @@ window.ENGINE3D = (function () {
     return { x: W - 1 - rz, z: rx };
   }
 
+  function rotDir(dir, rot) {
+    if (!dir) return 'N';
+    var dirs = ['N', 'E', 'S', 'W'];
+    var idx = dirs.indexOf(dir);
+    if (idx < 0) return 'N';
+    return dirs[(idx + rot) % 4];
+  }
+
   function isoProject(rx, y, rz, tileW, tileH, blockH, ox, oy) {
     return {
       sx: ox + (rx - rz) * (tileW / 2),
@@ -49,7 +59,7 @@ window.ENGINE3D = (function () {
   }
 
   function resizeCanvas() {
-    if (!canvas) return;
+    if (!canvas) return null;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var rect = canvas.getBoundingClientRect();
     var w = Math.max(300, Math.round(rect.width));
@@ -62,67 +72,143 @@ window.ENGINE3D = (function () {
     return { w: w, h: h };
   }
 
-  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, isHi) {
-    var hw = tw / 2;
-    var hh = th / 2;
-    var h = bh;
-    var yOff = 0;
-
-    if (blk.shape === 'slab') {
-      h = bh * 0.5;
-      yOff = half === 'top' ? bh * 0.5 : 0;
-    } else if (blk.shape === 'carpet' || blk.shape === 'lily') {
-      h = bh * 0.14;
-    } else if (blk.shape === 'fence' || blk.shape === 'post' || blk.shape === 'lantern') {
-      hw *= 0.45; hh *= 0.45;
-      if (blk.shape === 'lantern') { h = bh * 0.55; yOff = bh * 0.12; }
-    }
-
-    var topY = sy - yOff - h;
-    var botY = sy - yOff;
+  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi) {
+    var topY = cy - h;
 
     // Cara superior
     ctx.beginPath();
-    ctx.moveTo(sx, topY - hh);
-    ctx.lineTo(sx + hw, topY);
-    ctx.lineTo(sx, topY + hh);
-    ctx.lineTo(sx - hw, topY);
+    ctx.moveTo(cx, topY - hh);
+    ctx.lineTo(cx + hw, topY);
+    ctx.lineTo(cx, topY + hh);
+    ctx.lineTo(cx - hw, topY);
     ctx.closePath();
-    ctx.fillStyle = blk.top || '#888';
+    ctx.fillStyle = topCol;
     ctx.fill();
 
     // Cara izquierda
     ctx.beginPath();
-    ctx.moveTo(sx - hw, topY);
-    ctx.lineTo(sx, topY + hh);
-    ctx.lineTo(sx, botY + hh);
-    ctx.lineTo(sx - hw, botY);
+    ctx.moveTo(cx - hw, topY);
+    ctx.lineTo(cx, topY + hh);
+    ctx.lineTo(cx, cy + hh);
+    ctx.lineTo(cx - hw, cy);
     ctx.closePath();
-    ctx.fillStyle = blk.left || blk.top || '#777';
+    ctx.fillStyle = leftCol;
     ctx.fill();
 
     // Cara derecha
     ctx.beginPath();
-    ctx.moveTo(sx + hw, topY);
-    ctx.lineTo(sx, topY + hh);
-    ctx.lineTo(sx, botY + hh);
-    ctx.lineTo(sx + hw, botY);
+    ctx.moveTo(cx + hw, topY);
+    ctx.lineTo(cx, topY + hh);
+    ctx.lineTo(cx, cy + hh);
+    ctx.lineTo(cx + hw, cy);
     ctx.closePath();
-    ctx.fillStyle = blk.right || blk.left || '#666';
+    ctx.fillStyle = rightCol;
     ctx.fill();
 
     // Contorno
     ctx.strokeStyle = isHi ? '#facc15' : 'rgba(10,12,18,0.34)';
     ctx.lineWidth = isHi ? 1.8 : 0.7;
     ctx.beginPath();
-    ctx.moveTo(sx, topY - hh);
-    ctx.lineTo(sx + hw, topY);
-    ctx.lineTo(sx + hw, botY);
-    ctx.lineTo(sx, botY + hh);
-    ctx.lineTo(sx - hw, botY);
-    ctx.lineTo(sx - hw, topY);
+    ctx.moveTo(cx, topY - hh);
+    ctx.lineTo(cx + hw, topY);
+    ctx.lineTo(cx + hw, cy);
+    ctx.lineTo(cx, cy + hh);
+    ctx.lineTo(cx - hw, cy);
+    ctx.lineTo(cx - hw, topY);
     ctx.closePath();
     ctx.stroke();
+  }
+
+  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi) {
+    var hw = tw / 2;
+    var hh = th / 2;
+    var topC = blk.top || '#888';
+    var leftC = blk.left || topC;
+    var rightC = blk.right || leftC;
+    var shape = blk.shape || 'cube';
+
+    if (shape === 'slab') {
+      var yOff = half === 'top' ? bh * 0.5 : 0;
+      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'carpet' || shape === 'lily') {
+      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'trapdoor') {
+      var ty = half === 'top' ? bh * 0.82 : 0;
+      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'water') {
+      var prevA = ctx.globalAlpha;
+      ctx.globalAlpha = prevA * 0.78;
+      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi);
+      ctx.globalAlpha = prevA;
+      return;
+    }
+
+    if (shape === 'fence' || shape === 'post') {
+      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'gate') {
+      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'lantern') {
+      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi);
+      return;
+    }
+
+    if (shape === 'cane') {
+      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi);
+      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'stairs') {
+      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi);
+      var rDir = rotDir(dir, cam.rot);
+      var ox = 0, oy = 0;
+      if (rDir === 'N') { ox = hw * 0.25; oy = -hh * 0.25; }
+      else if (rDir === 'S') { ox = -hw * 0.25; oy = hh * 0.25; }
+      else if (rDir === 'E') { ox = hw * 0.25; oy = hh * 0.25; }
+      else { ox = -hw * 0.25; oy = -hh * 0.25; }
+      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi);
+      return;
+    }
+
+    if (shape === 'composter') {
+      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi);
+      var topY = sy - bh;
+      ctx.beginPath();
+      ctx.moveTo(sx, topY - hh * 0.65);
+      ctx.lineTo(sx + hw * 0.65, topY);
+      ctx.lineTo(sx, topY + hh * 0.65);
+      ctx.lineTo(sx - hw * 0.65, topY);
+      ctx.closePath();
+      ctx.fillStyle = blk.accent || '#3b2613';
+      ctx.fill();
+      return;
+    }
+
+    if (shape === 'chicken') {
+      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi);
+      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi);
+      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false);
+      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false);
+      return;
+    }
+
+    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi);
   }
 
   function getVisibleVoxels(H) {
@@ -219,7 +305,7 @@ window.ENGINE3D = (function () {
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        drawIsoBlock(pt.sx, pt.sy, tileW, tileH, blockH, blk, v.half, isHi);
+        drawIsoBlock(pt.sx, pt.sy, tileW, tileH, blockH, blk, v.half, v.dir, isHi);
 
         if (opts.showLights && v.t === 'lantern' && alpha > 0.5) {
           var g = ctx.createRadialGradient(pt.sx, pt.sy - blockH * 0.4, 1, pt.sx, pt.sy - blockH * 0.4, tileW * 1.1);
@@ -234,28 +320,36 @@ window.ENGINE3D = (function () {
       }
     }
 
-    // Cotas
+    // Cotas con ancho dinámico
     var lInfo = H.layers && H.layers[opts.layer];
     if (opts.showCotas && lInfo && lInfo.calloutList) {
+      ctx.font = '600 11px Inter, sans-serif';
       lInfo.calloutList.forEach(function (c, idx) {
         var rc = rotCoord(c.x, c.z, W, D, cam.rot);
         var pt = isoProject(rc.rx, c.y + 1, rc.rz, tileW, tileH, blockH, ox, oy);
-        var lx = (c.slot === 'tl' || c.slot === 'bl') ? 16 : w - 210;
-        var ly = (c.slot === 'tl' || c.slot === 'tr') ? 22 + idx * 26 : h - 54 - idx * 24;
+        var maxBoxW = Math.max(140, w - 32);
+        var txt = c.text;
+        while (txt.length > 10 && ctx.measureText(txt).width + 16 > maxBoxW) {
+          txt = txt.slice(0, -2) + '…';
+        }
+        var boxW = Math.ceil(ctx.measureText(txt).width) + 14;
+        var lx = (c.slot === 'tl' || c.slot === 'bl') ? 14 : Math.max(14, w - boxW - 14);
+        var ly = (c.slot === 'tl' || c.slot === 'tr') ? 22 + idx * 28 : h - 56 - idx * 28;
 
         ctx.strokeStyle = c.color || '#cbd5e1';
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(pt.sx, pt.sy);
-        ctx.lineTo(lx + 90, ly + 8);
+        ctx.lineTo(lx + boxW / 2, ly + 5);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(17,19,26,0.9)';
-        ctx.fillRect(lx, ly - 6, 196, 22);
-        ctx.strokeRect(lx, ly - 6, 196, 22);
+        ctx.fillStyle = 'rgba(17,19,26,0.92)';
+        ctx.fillRect(lx, ly - 7, boxW, 22);
+        ctx.strokeRect(lx, ly - 7, boxW, 22);
         ctx.fillStyle = c.color || '#fff';
-        ctx.font = '600 11px Inter, sans-serif';
-        ctx.fillText(c.text.slice(0, 32), lx + 6, ly + 9);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(txt, lx + 7, ly + 8);
       });
     }
   }
@@ -343,6 +437,7 @@ window.ENGINE3D = (function () {
   function draw() {
     if (!canvas || !ctx || !getH()) return;
     var sz = resizeCanvas();
+    if (!sz) return;
     ctx.clearRect(0, 0, sz.w, sz.h);
     if (opts.view2d) draw2D(sz.w, sz.h);
     else draw3D(sz.w, sz.h);
@@ -401,11 +496,19 @@ window.ENGINE3D = (function () {
     }
   }
 
+  function touchDist(t1, t2) {
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
   function bind(el, newOpts) {
     canvas = el;
     ctx = canvas.getContext('2d');
+    canvas.style.touchAction = 'none';
     Object.assign(opts, newOpts || {});
 
+    // Ratón
     canvas.onmousedown = function (e) { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; };
     window.onmouseup = function () { drag.on = false; };
     canvas.onmousemove = function (e) {
@@ -424,6 +527,47 @@ window.ENGINE3D = (function () {
       cam.zoom = Math.max(0.5, Math.min(2.6, cam.zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
       draw();
     };
+
+    // Táctil (móvil / tablet)
+    canvas.ontouchstart = function (e) {
+      if (e.touches.length === 1) {
+        pinch.on = false;
+        drag.on = true;
+        drag.x = e.touches[0].clientX;
+        drag.y = e.touches[0].clientY;
+        var rect = canvas.getBoundingClientRect();
+        updateCursor(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+      } else if (e.touches.length === 2) {
+        drag.on = false;
+        pinch.on = true;
+        pinch.dist = touchDist(e.touches[0], e.touches[1]);
+        pinch.zoom = cam.zoom;
+      }
+    };
+    canvas.ontouchmove = function (e) {
+      e.preventDefault();
+      if (e.touches.length === 1 && drag.on) {
+        cam.panX += e.touches[0].clientX - drag.x;
+        cam.panY += e.touches[0].clientY - drag.y;
+        drag.x = e.touches[0].clientX;
+        drag.y = e.touches[0].clientY;
+        draw();
+      } else if (e.touches.length === 2 && pinch.on && pinch.dist > 0) {
+        var scale = touchDist(e.touches[0], e.touches[1]) / pinch.dist;
+        cam.zoom = Math.max(0.5, Math.min(2.6, pinch.zoom * scale));
+        draw();
+      }
+    };
+    canvas.ontouchend = function (e) {
+      if (e.touches.length < 2) pinch.on = false;
+      if (e.touches.length === 0) drag.on = false;
+    };
+
+    if (!resizeBound) {
+      resizeBound = true;
+      window.addEventListener('resize', draw);
+    }
+
     draw();
   }
 
