@@ -461,14 +461,27 @@ function downloadSampleJson() {
 function modalHtml() {
   if (!modalOpen) return '';
   return '<div class="modal-bg" onclick="if(event.target===this)closeNewProjectModal()">'
-    + '<div class="modal-field">'
-        + '<div class="modal-field-hd"><span>Archivo del plano (.json)</span><button type="button" class="modal-sample-btn" onclick="downloadSampleJson()">⬇ Descargar ejemplo .json</button></div>'
-        + '<label class="drop-zone" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
-          + '<span id="newProjJsonLbl">' + (draftJsonName ? '<span class="drop-ok">✓ ' + draftJsonName + '</span>' : 'Arrastra el archivo .json aquí o haz clic') + '</span>'
-          + '<input type="file" accept=".json,application/json" onchange="handleJsonFile(this)">'
+    + '<div class="modal-box">'
+      + '<div class="modal-hd">'
+        + '<h3 class="modal-title">+ Nuevo proyecto</h3>'
+        + '<button type="button" class="modal-close" onclick="closeNewProjectModal()">×</button>'
+      + '</div>'
+      + '<label class="modal-field">'
+        + '<span>Nombre de la construcción</span>'
+        + '<input id="newProjName" type="text" placeholder="Ej. Pabellón Japonés en L...">'
+      + '</label>'
+      + '<div class="modal-field">'
+        + '<span>Foto de portada</span>'
+        + '<label id="newProjPrev" class="drop-zone drop-zone-img" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
+          + (draftImg ? '<img src="' + draftImg + '" alt="Vista previa">' : '<span>Arrastra una foto aquí o haz clic para elegir</span>')
+          + '<input type="file" accept="image/*" onchange="handleCoverFile(this)">'
         + '</label>'
       + '</div>'
-      + '<div class="modal-field"><span>Archivo del plano (.json)</span>'
+      + '<div class="modal-field">'
+        + '<div class="modal-field-hd">'
+          + '<span>Archivo del plano (.json)</span>'
+          + '<button type="button" class="modal-sample-btn" onclick="downloadSampleJson()">⬇ Descargar ejemplo .json</button>'
+        + '</div>'
         + '<label class="drop-zone" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
           + '<span id="newProjJsonLbl">' + (draftJsonName ? '<span class="drop-ok">✓ ' + draftJsonName + '</span>' : 'Arrastra el archivo .json aquí o haz clic') + '</span>'
           + '<input type="file" accept=".json,application/json" onchange="handleJsonFile(this)">'
@@ -481,7 +494,6 @@ function modalHtml() {
     + '</div>'
   + '</div>';
 }
-
 /* ---------- Barra lateral y superior ---------- */
 function bnav() {
   var s = V.s;
