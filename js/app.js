@@ -1,4 +1,13 @@
-/* ---------- Sistema Multi-Proyecto + Estado en localStorage ---------- */
+/* ---------- Configuración de Supabase ---------- */
+// Pega aquí tus credenciales de Supabase (Project Settings -> API)
+var SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
+var SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_ANON_KEY';
+
+var sb = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_ANON_KEY.length > 20)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+/* ---------- Sistema Multi-Proyecto + Estado ---------- */
 var STORE_KEY = 'mc_habitat_v5';
 var CUSTOM_KEY = 'mc_custom_projects_v1';
 var BASE_HABITAT = window.HABITAT;
@@ -43,7 +52,7 @@ function hydrateProject(raw) {
   return p;
 }
 
-function loadCustomProjects() {
+function loadLocalCustomProjects() {
   try {
     var raw = localStorage.getItem(CUSTOM_KEY);
     if (!raw) return [];
@@ -59,7 +68,30 @@ function saveCustomRaw(list) {
   }
 }
 
-var CUSTOM_PROJECTS = loadCustomProjects();
+var CUSTOM_PROJECTS = sb ? [] : loadLocalCustomProjects();
+var cloudLoaded = !sb;
+
+async function loadCloudProjects() {
+  if (!sb) return;
+  try {
+    var res = await sb.from('projects').select('*').order('created_at', { ascending: true });
+    if (res.error) throw res.error;
+    CUSTOM_PROJECTS = (res.data || []).map(function (row) {
+      var raw = Object.assign({}, row.plan || {});
+      raw.id = row.id;
+      raw.name = row.name;
+      raw.image = row.image || '';
+      raw.isCustom = true;
+      raw.isCloud = true;
+      return hydrateProject(raw);
+    });
+    cloudLoaded = true;
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Error cargando proyectos de Supabase');
+  }
+}
 
 function getAllProjects() {
   return [BASE_HABITAT].concat(CUSTOM_PROJECTS);
@@ -137,7 +169,7 @@ function toast(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(toast.t);
-  toast.t = setTimeout(function () { el.style.display = 'none'; }, 2600);
+  toast.t = setTimeout(function () { el.style.display = 'none'; }, 2800);
 }
 
 function selectProject(id, phaseOverride) {
@@ -181,7 +213,7 @@ function imgNext(img) {
   else { img.style.display = 'none'; var fb = img.nextElementSibling; if (fb) fb.style.display = 'flex'; }
 }
 
-/* ---------- Modal: Nuevo Proyecto (Drag & Drop de Foto + JSON) ---------- */
+/* ---------- Modal: Nuevo Proyecto (Drag & Drop + Supabase) ---------- */
 function openNewProjectModal() {
   modalOpen = true; draftImg = ''; draftJson = null; draftJsonName = '';
   render();
@@ -198,13 +230,13 @@ function processCoverFile(file) {
   reader.onload = function (ev) {
     var img = new Image();
     img.onload = function () {
-      var maxW = 540;
+      var maxW = 640;
       var scale = Math.min(1, maxW / img.width);
       var c = document.createElement('canvas');
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      draftImg = c.toDataURL('image/jpeg', 0.78);
+      draftImg = c.toDataURL('image/jpeg', 0.8);
       var prev = document.getElementById('newProjPrev');
       if (prev) prev.innerHTML = '<img src="' + draftImg + '" alt="Vista previa"><input type="file" accept="image/*" onchange="handleCoverFile(this)">';
       toast('Foto de portada lista');
@@ -246,15 +278,8 @@ function handleJsonFile(input) {
   if (input.files && input.files[0]) processJsonFile(input.files[0]);
 }
 
-function onZoneDragOver(ev, el) {
-  ev.preventDefault();
-  el.classList.add('dragover');
-}
-
-function onZoneDragLeave(el) {
-  el.classList.remove('dragover');
-}
-
+function onZoneDragOver(ev, el) { ev.preventDefault(); el.classList.add('dragover'); }
+function onZoneDragLeave(el) { el.classList.remove('dragover'); }
 function onZoneDrop(ev, el) {
   ev.preventDefault();
   el.classList.remove('dragover');
@@ -268,17 +293,17 @@ function onZoneDrop(ev, el) {
   }
 }
 
-function createCustomProject() {
+async function createCustomProject() {
   var nameIn = document.getElementById('newProjName');
   var name = (nameIn ? nameIn.value.trim() : '') || (draftJson && draftJson.name) || '';
   if (!name) { toast('Escribe un nombre para el proyecto'); return; }
 
-  var id = 'custom_' + Date.now();
+  var id = 'proj_' + Date.now();
   var raw = draftJson ? Object.assign({}, draftJson) : {
     width: 15, depth: 15, maxBuildLayer: 1, maxLayer: 1,
     layers: [
-      { id: 0, phase: 'dig', short: 'Excavación', title: 'Capa 0: Terreno base', desc: 'Terreno inicial de 15×15 listo para tu plano.', steps: ['Importa un plano .json para ver los bloques capa por capa.'] },
-      { id: 1, phase: 'build', short: 'Base', title: 'Capa 1: Base inicial', desc: 'Estructura base del proyecto.', steps: ['Coloca el perímetro inicial.'] }
+      { id: 0, phase: 'dig', short: 'Excavación', title: 'Capa 0: Terreno base', desc: 'Terreno inicial de 15×15.', steps: ['Importa un plano .json para ver los bloques capa por capa.'] },
+      { id: 1, phase: 'build', short: 'Base', title: 'Capa 1: Base inicial', desc: 'Estructura base.', steps: ['Coloca el perímetro inicial.'] }
     ],
     excavation: [],
     voxels: [{ x: 7, y: 1, z: 7, t: 'dark_oak_log', layer: 1 }]
@@ -286,30 +311,69 @@ function createCustomProject() {
 
   raw.id = id;
   raw.name = name;
-  raw.image = draftImg || '';
   raw.isCustom = true;
 
+  if (sb) {
+    toast('Subiendo proyecto a Supabase...');
+    try {
+      var res = await sb.from('projects').insert({
+        id: id,
+        name: name,
+        image: draftImg || '',
+        plan: raw
+      });
+      if (res.error) throw res.error;
+      modalOpen = false;
+      V.activeId = id;
+      saveState();
+      await loadCloudProjects();
+      toast('¡"' + name + '" publicado en Supabase para todos!');
+    } catch (err) {
+      console.error(err);
+      toast('Error al guardar en Supabase: revisa la tabla y políticas');
+    }
+    return;
+  }
+
+  raw.image = draftImg || '';
   var saved = [];
   try { saved = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) {}
   saved.push(raw);
   saveCustomRaw(saved);
-  CUSTOM_PROJECTS = loadCustomProjects();
+  CUSTOM_PROJECTS = loadLocalCustomProjects();
 
   modalOpen = false;
   V.activeId = id;
   saveState();
-  toast('¡Proyecto "' + name + '" agregado!');
+  toast('¡Proyecto "' + name + '" guardado en local!');
   render();
 }
 
-function deleteCustomProject(id, ev) {
+async function deleteCustomProject(id, ev) {
   if (ev) ev.stopPropagation();
-  if (!confirm('¿Eliminar este proyecto de tu biblioteca local?')) return;
+  if (!confirm('¿Eliminar este proyecto?')) return;
+
+  if (sb) {
+    try {
+      var res = await sb.from('projects').delete().eq('id', id);
+      if (res.error) throw res.error;
+      delete V.proj[id];
+      if (V.activeId === id) V.activeId = BASE_HABITAT.id;
+      saveState();
+      await loadCloudProjects();
+      toast('Proyecto eliminado de Supabase');
+    } catch (err) {
+      console.error(err);
+      toast('Error eliminando en Supabase');
+    }
+    return;
+  }
+
   var saved = [];
   try { saved = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) {}
   saved = saved.filter(function (p) { return p.id !== id; });
   saveCustomRaw(saved);
-  CUSTOM_PROJECTS = loadCustomProjects();
+  CUSTOM_PROJECTS = loadLocalCustomProjects();
   delete V.proj[id];
   if (V.activeId === id) V.activeId = BASE_HABITAT.id;
   saveState();
@@ -322,7 +386,7 @@ function modalHtml() {
   return '<div class="modal-bg" onclick="if(event.target===this)closeNewProjectModal()">'
     + '<div class="modal-box">'
       + '<div class="modal-hd"><h3 class="modal-title">+ Nuevo proyecto</h3><button type="button" class="modal-close" onclick="closeNewProjectModal()">×</button></div>'
-      + '<label class="modal-field"><span>Nombre de la construcción</span><input id="newProjName" type="text" placeholder="Ej. Establo japonés, Invernadero..."></label>'
+      + '<label class="modal-field"><span>Nombre de la construcción</span><input id="newProjName" type="text" placeholder="Ej. Establo japonés de vacas..."></label>'
       + '<div class="modal-field"><span>Foto de portada</span>'
         + '<label id="newProjPrev" class="drop-zone drop-zone-img" ondragover="onZoneDragOver(event,this)" ondragleave="onZoneDragLeave(this)" ondrop="onZoneDrop(event,this)">'
           + (draftImg ? '<img src="' + draftImg + '" alt="Vista previa">' : '<span>Arrastra una foto aquí o haz clic para elegir</span>')
@@ -337,7 +401,7 @@ function modalHtml() {
       + '</div>'
       + '<div class="modal-foot">'
         + '<button type="button" class="vp-btn" onclick="closeNewProjectModal()">Cancelar</button>'
-        + '<button type="button" class="wc-cta" onclick="createCustomProject()">Guardar proyecto</button>'
+        + '<button type="button" class="wc-cta" onclick="createCustomProject()">' + (sb ? 'Publicar en Supabase' : 'Guardar proyecto') + '</button>'
       + '</div>'
     + '</div>'
   + '</div>';
@@ -386,19 +450,20 @@ function bnav() {
     + '<div class="bn-foot">'
       + '<div class="bn-user">'
         + '<div class="bn-uleft"><div class="steve-av"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div><div class="bn-umeta"><span class="bn-uname">Steve</span><span class="bn-ustatus"><span class="bn-dot"></span>En línea</span></div></div>'
-        + '<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v2.1.0</span></div>'
+        + '<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v2.2.0</span></div>'
       + '</div>'
     + '</div>'
   + '</nav>';
 }
 
 function topbar(section, current) {
+  var syncTxt = sb ? 'Conectado a Supabase' : 'Sincronizado local';
   return '<header class="wc-top">'
     + '<div class="wc-crumb"><span class="wc-crumb-mut">' + section + '</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">' + current + '</span></div>'
     + '<div class="wc-actions">'
       + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
-      + '<button class="wc-icbtn" type="button" onclick="toast(\'Progreso guardado en localStorage\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
-      + '<div class="wc-sync"><span class="wc-sync-dot"></span>Sincronizado local</div>'
+      + '<button class="wc-icbtn" type="button" onclick="toast(\'' + syncTxt + '\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
+      + '<div class="wc-sync"><span class="wc-sync-dot"></span>' + syncTxt + '</div>'
       + '<div class="steve-av wc-top-av" onclick="openCycle()"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
     + '</div>'
   + '</header>';
@@ -443,8 +508,8 @@ function screenWelcome() {
         + '</section>'
         + '<aside class="wc-card wc-env">'
           + '<div><h2 class="wc-env-hd">Estado del entorno</h2><div class="wc-env-list">'
-            + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Local · PWA</div><div class="wc-env-s">Listo para usar sin conexión</div></div></div>'
-            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">localStorage</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">' + (sb ? 'Nube · Supabase' : 'Local · PWA') + '</div><div class="wc-env-s">' + (sb ? 'Proyectos compartidos en vivo' : 'Listo para usar sin conexión') + '</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Progreso local</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
             + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Motor 3D + Multi-proyecto</div><div class="wc-env-s">Arrastra y suelta fotos y .json</div></div></div>'
           + '</div></div><div class="wc-env-ft">' + count + (count === 1 ? ' proyecto activo' : ' proyectos activos') + ' · ' + H.totalBlocks.toLocaleString() + ' bloques</div>'
         + '</aside>'
@@ -477,7 +542,7 @@ function screenHome() {
         + (prj.isCustom ? '<button type="button" class="hm-del-btn" onclick="deleteCustomProject(\'' + prj.id + '\',event)">Eliminar</button>' : '')
       + '</div>'
       + '<div class="hm-body">'
-        + '<span class="hm-badge">' + (ps.phase === 'done' ? 'Completado' : 'En construcción') + '</span>'
+        + '<span class="hm-badge">' + (ps.phase === 'done' ? 'Completado' : (prj.isCloud ? 'Publicado · Nube' : 'En construcción')) + '</span>'
         + '<h2 class="hm-card-title">' + prj.name + '</h2>'
         + '<p class="hm-card-specs">' + prj.width + ' × ' + prj.depth + ' · ' + prj.maxLayer + ' pasos · ' + prj.totalBlocks.toLocaleString() + ' bloques</p>'
         + '<div class="hm-prog"><div class="hm-prog-txt">Progreso: <b>' + pct + '%</b> · ' + capaTxt + '</div><div class="hm-prog-bar"><i class="hm-prog-fill" style="width:' + pct + '%"></i></div></div>'
@@ -495,7 +560,7 @@ function screenHome() {
         + '<div><div class="hm-title-row"><h1 class="hm-title">Proyectos</h1><span class="hm-count-pill">' + list.length + (list.length === 1 ? ' activo' : ' activos') + '</span></div><p class="hm-sub">Planos paso a paso, excavación, estructura limpia y decoración exterior/interior.</p></div>'
         + '<button type="button" class="hm-new-btn" onclick="openNewProjectModal()">+ Nuevo proyecto</button>'
       + '</section>'
-      + '<div class="hm-sec-lbl">Construcciones activas</div>'
+      + '<div class="hm-sec-lbl">Construcciones activas' + (sb && !cloudLoaded ? ' (cargando nube...)' : '') + '</div>'
       + '<section class="hm-grid">' + cards + '</section>'
     + '</main>' + bnav() + modalHtml();
 }
@@ -509,7 +574,7 @@ function stepperHtml() {
     { id: 'dig',       t: '2. Excavación',   s: 'Capa 0 · Terreno' },
     { id: 'build',     t: '3. Construcción', s: 'Capas 1–' + H.maxBuildLayer + ' · Estructura' },
     { id: 'deco',      t: '4. Decoración',   s: 'Afuera y Adentro' },
-    { id: 'done',      t: '5. Finalizado',   s: ps.phase === 'done' ? '100% listo' : 'Cierre del hábitat' }
+    { id: 'done',      t: '5. Finalizado',   s: ps.phase === 'done' ? '100% listo' : 'Cierre del proyecto' }
   ];
   var order = ['materials', 'dig', 'build', 'deco', 'done'];
   var curIdx = order.indexOf(ps.phase);
@@ -677,7 +742,7 @@ function screenCycle() {
     body = '<div class="build-grid">'
       + viewerCardHtml(H.maxLayer)
       + '<div class="gd-card"><div class="done-box"><b>¡Proyecto completado!</b> ' + H.name + ' (' + H.width + ' × ' + H.depth + ') está terminado.</div>'
-        + '<div class="stat-list"><div>Bloques colocados: <b>' + H.totalBlocks.toLocaleString() + '</b></div><div>Tierra excavada: <b>' + H.totalDig + ' bloques (' + H.formatStacks(H.totalDig) + ')</b></div><div>Estado: <b>Guardado en localStorage</b></div></div>'
+        + '<div class="stat-list"><div>Bloques colocados: <b>' + H.totalBlocks.toLocaleString() + '</b></div><div>Tierra excavada: <b>' + H.totalDig + ' bloques (' + H.formatStacks(H.totalDig) + ')</b></div><div>Estado: <b>Guardado</b></div></div>'
         + '<div class="gd-actions"><button class="wc-cta" onclick="go(\'home\')">Volver a Proyectos →</button><button class="vp-btn" onclick="resetProgress()">Reiniciar progreso</button></div></div>'
       + '</div>';
   } else {
@@ -795,3 +860,4 @@ function render() {
 }
 
 render();
+loadCloudProjects();
