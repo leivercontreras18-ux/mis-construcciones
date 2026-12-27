@@ -970,20 +970,26 @@ window.addEventListener('keydown', function (e) {
     if (V.hiBlock) { toggleHiBlock(null); return; }
   }
   if (modalOpen) return;
-  var tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  var el = document.activeElement;
+  var tag = el && el.tagName;
+  var isTextInput = (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && el.type !== 'range' && el.type !== 'checkbox'));
+  if (isTextInput) return;
   if (V.s !== 'cycle') return;
 
   var ps = getPState();
-  if (ps.phase === 'materials' || ps.phase === 'done') return;
+  if (ps.phase === 'materials') return;
 
   var k = e.key.toLowerCase();
-  if (e.key === 'ArrowLeft')  { e.preventDefault(); setLayer(ps.layer - 1); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); setLayer(ps.layer + 1); }
-  else if (k === 'q' && window.ENGINE3D) ENGINE3D.rotate(-1);
-  else if (k === 'e' && window.ENGINE3D) ENGINE3D.rotate(1);
-  else if (k === 'g') toggleVp('ghostPrev');
-  else if (k === '2') toggleVp('view2d');
-  else if (k === 'c') toggleVp('cutaway');
-  else if (k === 'f') toggleFullscreen();
+  if (k === '2') { toggleVp('view2d'); return; }
+  if (k === 'q' && window.ENGINE3D) { ENGINE3D.rotate(-1); return; }
+  if (k === 'e' && window.ENGINE3D) { ENGINE3D.rotate(1); return; }
+  if (k === 'g') { toggleVp('ghostPrev'); return; }
+  if (k === 'c') { toggleVp('cutaway'); return; }
+  if (k === 'f') { toggleFullscreen(); return; }
+
+  if (ps.phase !== 'done') {
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); setLayer(ps.layer - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setLayer(ps.layer + 1); }
+  }
 });
