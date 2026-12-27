@@ -1,4 +1,4 @@
-/* ---------- Motor 3D Isométrico + Plano 2D con Regla, Formas 3D y Táctil ---------- */
+/* ---------- Motor 3D Isométrico + Plano 2D con Texturas Pixel-Art y Táctil ---------- */
 window.ENGINE3D = (function () {
   var canvas = null;
   var ctx = null;
@@ -20,6 +20,7 @@ window.ENGINE3D = (function () {
   var drag = { on: false, x: 0, y: 0 };
   var pinch = { on: false, dist: 0, zoom: 1.0 };
   var hoverCell = null;
+  var texCache = {};
 
   function getH() { return window.HABITAT; }
 
@@ -29,6 +30,236 @@ window.ENGINE3D = (function () {
     return (H.blocks[key] && H.blocks[key].name) ? H.blocks[key].name : key;
   }
 
+  /* ---------- Generador procedural de texturas 16×16 ---------- */
+  function shadeHex(hex, amt) {
+    if (!hex || hex[0] !== '#') return hex || '#888888';
+    var h = hex.length === 4
+      ? hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3]
+      : hex.slice(1, 7);
+    var num = parseInt(h, 16);
+    var r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amt));
+    var g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amt));
+    var b = Math.max(0, Math.min(255, (num & 255) + amt));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function pxHash(x, y, seed) {
+    var n = Math.sin(x * 127.1 + y * 311.7 + (seed || 0) * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+
+  function getTex(type, baseCol, accentCol) {
+    var t = type || 'noise';
+    var base = baseCol || '#888888';
+    var acc = accentCol || shadeHex(base, 22);
+    var key = t + '|' + base + '|' + acc;
+    if (texCache[key]) return texCache[key];
+
+    var S = 16;
+    var c = document.createElement('canvas');
+    c.width = S;
+    c.height = S;
+    var g = c.getContext('2d');
+
+    var dark = shadeHex(base, -26);
+    var darker = shadeHex(base, -44);
+    var light = shadeHex(base, 18);
+    var x, y, r;
+
+    g.fillStyle = base;
+    g.fillRect(0, 0, S, S);
+
+    if (t === 'planks') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 1);
+          if (r > 0.72) { g.fillStyle = light; g.fillRect(x, y, 1, 1); }
+          else if (r < 0.22) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      g.fillStyle = darker;
+      [0, 4, 8, 12].forEach(function (row) { g.fillRect(0, row, S, 1); });
+      g.fillRect(5, 0, 1, 4);
+      g.fillRect(11, 4, 1, 4);
+      g.fillRect(3, 8, 1, 4);
+      g.fillRect(13, 12, 1, 4);
+      g.fillStyle = light;
+      [1, 5, 9, 13].forEach(function (row) { g.fillRect(0, row, S, 1); });
+    } else if (t === 'bricks') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 2);
+          if (r > 0.78) { g.fillStyle = light; g.fillRect(x, y, 1, 1); }
+          else if (r < 0.2) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      g.fillStyle = darker;
+      g.fillRect(0, 0, S, 1);
+      g.fillRect(0, 8, S, 1);
+      g.fillRect(7, 0, 1, 8);
+      g.fillRect(15, 8, 1, 8);
+      g.fillRect(0, 8, 1, 8);
+      g.fillStyle = light;
+      g.fillRect(1, 1, 6, 1);
+      g.fillRect(8, 1, 8, 1);
+      g.fillRect(1, 9, 14, 1);
+    } else if (t === 'cobble' || t === 'moss_cobble') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 3);
+          if (r > 0.72) g.fillStyle = light;
+          else if (r < 0.3) g.fillStyle = dark;
+          else continue;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+      g.fillStyle = darker;
+      [[0,4,16,1],[0,10,16,1],[5,0,1,4],[11,0,1,4],[2,4,1,6],[9,4,1,6],[14,4,1,6],[6,10,1,6],[12,10,1,6]].forEach(function (b) {
+        g.fillRect(b[0], b[1], b[2], b[3]);
+      });
+      if (t === 'moss_cobble') {
+        for (y = 0; y < S; y++) {
+          for (x = 0; x < S; x++) {
+            r = pxHash(x, y, 19);
+            if (r > 0.76) {
+              g.fillStyle = r > 0.88 ? '#4d7c2e' : '#3b6122';
+              g.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+      }
+    } else if (t === 'log') {
+      for (x = 0; x < S; x++) {
+        g.fillStyle = (x % 3 === 0) ? darker : ((x % 3 === 1) ? light : base);
+        g.fillRect(x, 0, 1, S);
+      }
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          if (pxHash(x, y, 4) > 0.8) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+    } else if (t === 'log_top') {
+      g.fillStyle = darker; g.fillRect(0, 0, S, S);
+      g.fillStyle = base;   g.fillRect(2, 2, S - 4, S - 4);
+      g.fillStyle = light;  g.fillRect(4, 4, S - 8, S - 8);
+      g.fillStyle = dark;   g.fillRect(6, 6, S - 12, S - 12);
+      g.fillStyle = light;  g.fillRect(7, 7, 2, 2);
+    } else if (t === 'hay') {
+      for (x = 0; x < S; x++) {
+        g.fillStyle = (x % 2 === 0) ? light : dark;
+        g.fillRect(x, 0, 1, S);
+      }
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          if (pxHash(x, y, 5) > 0.75) { g.fillStyle = base; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      g.fillStyle = acc;
+      g.fillRect(0, 4, S, 2);
+      g.fillRect(0, 11, S, 2);
+      g.fillStyle = shadeHex(acc, -30);
+      g.fillRect(0, 5, S, 1);
+      g.fillRect(0, 12, S, 1);
+    } else if (t === 'hay_top') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 6);
+          g.fillStyle = r > 0.65 ? light : (r < 0.35 ? dark : base);
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    } else if (t === 'water') {
+      g.fillStyle = light;
+      g.fillRect(2, 3, 5, 1);
+      g.fillRect(9, 7, 5, 1);
+      g.fillRect(1, 12, 6, 1);
+      g.fillStyle = acc;
+      g.fillRect(4, 5, 3, 1);
+      g.fillRect(10, 11, 4, 1);
+    } else if (t === 'leaves') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 7);
+          if (r < 0.26) g.fillStyle = darker;
+          else if (r > 0.72) g.fillStyle = acc;
+          else if (r > 0.5) g.fillStyle = light;
+          else continue;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    } else if (t === 'moss') {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 8);
+          if (r > 0.7) g.fillStyle = acc;
+          else if (r < 0.28) g.fillStyle = dark;
+          else continue;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    } else if (t === 'barrel') {
+      for (x = 0; x < S; x++) {
+        if (x % 4 === 0) { g.fillStyle = dark; g.fillRect(x, 0, 1, S); }
+      }
+      g.fillStyle = '#3f444e';
+      g.fillRect(0, 3, S, 2);
+      g.fillRect(0, 12, S, 2);
+      g.fillStyle = '#5c6370';
+      g.fillRect(0, 3, S, 1);
+      g.fillRect(0, 12, S, 1);
+    } else if (t === 'barrel_top') {
+      g.fillStyle = '#3f444e'; g.fillRect(0, 0, S, S);
+      g.fillStyle = base;      g.fillRect(2, 2, S - 4, S - 4);
+      g.fillStyle = dark;
+      g.fillRect(2, 6, S - 4, 1);
+      g.fillRect(2, 10, S - 4, 1);
+      g.fillStyle = '#262930';
+      g.fillRect(6, 7, 4, 2);
+    } else if (t === 'composter') {
+      g.fillStyle = darker;
+      [0, 3, 6, 9, 12, 15].forEach(function (row) { g.fillRect(0, row, S, 1); });
+      g.fillStyle = light;
+      [1, 4, 7, 10, 13].forEach(function (row) { g.fillRect(1, row, S - 2, 1); });
+    } else if (t === 'trapdoor') {
+      g.fillStyle = darker; g.fillRect(0, 0, S, S);
+      g.fillStyle = base;   g.fillRect(1, 1, S - 2, S - 2);
+      g.fillStyle = dark;   g.fillRect(3, 3, S - 6, S - 6);
+      g.fillStyle = light;  g.fillRect(4, 4, S - 8, 1);
+      g.fillStyle = '#2d313a';
+      g.fillRect(6, 2, 4, 1);
+      g.fillRect(6, 13, 4, 1);
+    } else if (t === 'cane') {
+      g.fillStyle = light; g.fillRect(0, 0, 5, S);
+      g.fillStyle = dark;
+      g.fillRect(0, 5, S, 1);
+      g.fillRect(0, 11, S, 1);
+    } else if (t === 'lantern_side') {
+      g.fillStyle = '#2e3440'; g.fillRect(0, 0, S, S);
+      g.fillStyle = '#f59e0b'; g.fillRect(3, 3, S - 6, S - 6);
+      g.fillStyle = '#fef08a'; g.fillRect(5, 5, S - 10, S - 10);
+    } else {
+      for (y = 0; y < S; y++) {
+        for (x = 0; x < S; x++) {
+          r = pxHash(x, y, 11);
+          if (r > 0.78) { g.fillStyle = light; g.fillRect(x, y, 1, 1); }
+          else if (r < 0.22) { g.fillStyle = dark; g.fillRect(x, y, 1, 1); }
+        }
+      }
+    }
+
+    texCache[key] = c;
+    return c;
+  }
+
+  function drawIsoFaceTex(tex, x0, y0, ux, uy, vx, vy) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.transform(ux / 16, uy / 16, vx / 16, vy / 16, x0, y0);
+    ctx.drawImage(tex, 0, 0, 16, 16);
+    ctx.restore();
+  }
+
+  /* ---------- Coordenadas y proyección ---------- */
   function rotCoord(x, z, W, D, rot) {
     if (rot === 0) return { rx: x, rz: z };
     if (rot === 1) return { rx: D - 1 - z, rz: x };
@@ -72,42 +303,51 @@ window.ENGINE3D = (function () {
     return { w: w, h: h };
   }
 
-  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi) {
+  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur) {
     var topY = cy - h;
 
-    // Cara superior
-    ctx.beginPath();
-    ctx.moveTo(cx, topY - hh);
-    ctx.lineTo(cx + hw, topY);
-    ctx.lineTo(cx, topY + hh);
-    ctx.lineTo(cx - hw, topY);
-    ctx.closePath();
-    ctx.fillStyle = topCol;
-    ctx.fill();
+    if (texTop) {
+      var tTop = getTex(texTop, topCol, accent);
+      drawIsoFaceTex(tTop, cx, topY - hh, hw, hh, -hw, hh);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx, topY - hh);
+      ctx.lineTo(cx + hw, topY);
+      ctx.lineTo(cx, topY + hh);
+      ctx.lineTo(cx - hw, topY);
+      ctx.closePath();
+      ctx.fillStyle = topCol;
+      ctx.fill();
+    }
 
-    // Cara izquierda
-    ctx.beginPath();
-    ctx.moveTo(cx - hw, topY);
-    ctx.lineTo(cx, topY + hh);
-    ctx.lineTo(cx, cy + hh);
-    ctx.lineTo(cx - hw, cy);
-    ctx.closePath();
-    ctx.fillStyle = leftCol;
-    ctx.fill();
+    if (texSide) {
+      var tLeft = getTex(texSide, leftCol, accent);
+      drawIsoFaceTex(tLeft, cx - hw, topY, hw, hh, 0, h);
+      var tRight = getTex(texSide, rightCol, accent);
+      drawIsoFaceTex(tRight, cx, topY + hh, hw, -hh, 0, h);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx - hw, topY);
+      ctx.lineTo(cx, topY + hh);
+      ctx.lineTo(cx, cy + hh);
+      ctx.lineTo(cx - hw, cy);
+      ctx.closePath();
+      ctx.fillStyle = leftCol;
+      ctx.fill();
 
-    // Cara derecha
-    ctx.beginPath();
-    ctx.moveTo(cx + hw, topY);
-    ctx.lineTo(cx, topY + hh);
-    ctx.lineTo(cx, cy + hh);
-    ctx.lineTo(cx + hw, cy);
-    ctx.closePath();
-    ctx.fillStyle = rightCol;
-    ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + hw, topY);
+      ctx.lineTo(cx, topY + hh);
+      ctx.lineTo(cx, cy + hh);
+      ctx.lineTo(cx + hw, cy);
+      ctx.closePath();
+      ctx.fillStyle = rightCol;
+      ctx.fill();
+    }
 
-    // Contorno
-    ctx.strokeStyle = isHi ? '#facc15' : 'rgba(10,12,18,0.34)';
-    ctx.lineWidth = isHi ? 1.8 : 0.7;
+    // Contorno nítido (más marcado en capa activa o bloque resaltado)
+    ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(10,12,18,0.55)' : 'rgba(10,12,18,0.32)');
+    ctx.lineWidth = isHi ? 1.9 : (isCur ? 0.9 : 0.65);
     ctx.beginPath();
     ctx.moveTo(cx, topY - hh);
     ctx.lineTo(cx + hw, topY);
@@ -119,75 +359,78 @@ window.ENGINE3D = (function () {
     ctx.stroke();
   }
 
-  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi) {
+  function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi, isCur) {
     var hw = tw / 2;
     var hh = th / 2;
     var topC = blk.top || '#888';
     var leftC = blk.left || topC;
     var rightC = blk.right || leftC;
+    var tTop = blk.texTop || 'noise';
+    var tSide = blk.texSide || 'noise';
+    var acc = blk.accent || null;
     var shape = blk.shape || 'cube';
 
     if (shape === 'slab') {
       var yOff = half === 'top' ? bh * 0.5 : 0;
-      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       return;
     }
 
     if (shape === 'carpet' || shape === 'lily') {
-      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi, tTop, null, acc, isCur);
       return;
     }
 
     if (shape === 'trapdoor') {
       var ty = half === 'top' ? bh * 0.82 : 0;
-      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       return;
     }
 
     if (shape === 'water') {
       var prevA = ctx.globalAlpha;
-      ctx.globalAlpha = prevA * 0.78;
-      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi);
+      ctx.globalAlpha = prevA * 0.8;
+      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi, 'water', 'water', acc, isCur);
       ctx.globalAlpha = prevA;
       return;
     }
 
     if (shape === 'fence' || shape === 'post') {
-      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       return;
     }
 
     if (shape === 'gate') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       return;
     }
 
     if (shape === 'lantern') {
-      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, topC, leftC, rightC, isHi);
-      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi);
+      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, '#3a414d', leftC, rightC, isHi, null, 'lantern_side', acc, isCur);
+      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi, null, null, null, isCur);
       return;
     }
 
     if (shape === 'cane') {
-      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi);
-      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi);
+      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi, null, 'cane', acc, isCur);
+      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi, null, 'cane', acc, isCur);
       return;
     }
 
     if (shape === 'stairs') {
-      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       var rDir = rotDir(dir, cam.rot);
       var ox = 0, oy = 0;
       if (rDir === 'N') { ox = hw * 0.25; oy = -hh * 0.25; }
       else if (rDir === 'S') { ox = -hw * 0.25; oy = hh * 0.25; }
       else if (rDir === 'E') { ox = hw * 0.25; oy = hh * 0.25; }
       else { ox = -hw * 0.25; oy = -hh * 0.25; }
-      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi);
+      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
       return;
     }
 
     if (shape === 'composter') {
-      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi);
+      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, 'composter', acc, isCur);
       var topY = sy - bh;
       ctx.beginPath();
       ctx.moveTo(sx, topY - hh * 0.65);
@@ -195,20 +438,20 @@ window.ENGINE3D = (function () {
       ctx.lineTo(sx, topY + hh * 0.65);
       ctx.lineTo(sx - hw * 0.65, topY);
       ctx.closePath();
-      ctx.fillStyle = blk.accent || '#3b2613';
+      ctx.fillStyle = acc || '#3b2613';
       ctx.fill();
       return;
     }
 
     if (shape === 'chicken') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi);
-      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi);
-      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false);
-      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false);
+      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur);
+      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur);
+      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false, null, null, null, false);
+      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false, null, null, null, false);
       return;
     }
 
-    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi);
+    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur);
   }
 
   function getVisibleVoxels(H) {
@@ -255,7 +498,7 @@ window.ENGINE3D = (function () {
         if (opts.layer === 0 && depth > 0) {
           ctx.fillStyle = depth >= 2 ? '#c2410c' : '#a16207';
         } else {
-          ctx.fillStyle = ((orig.x + orig.z) % 2 === 0) ? '#1f2b1e' : '#1b261b';
+          ctx.fillStyle = ((orig.x + orig.z) % 2 === 0) ? '#223120' : '#1d2b1c';
         }
         ctx.fill();
 
@@ -305,15 +548,15 @@ window.ENGINE3D = (function () {
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        drawIsoBlock(pt.sx, pt.sy, tileW, tileH, blockH, blk, v.half, v.dir, isHi);
+        drawIsoBlock(pt.sx, pt.sy, tileW, tileH, blockH, blk, v.half, v.dir, isHi, isCur);
 
         if (opts.showLights && v.t === 'lantern' && alpha > 0.5) {
-          var g = ctx.createRadialGradient(pt.sx, pt.sy - blockH * 0.4, 1, pt.sx, pt.sy - blockH * 0.4, tileW * 1.1);
-          g.addColorStop(0, 'rgba(255,215,90,0.45)');
+          var g = ctx.createRadialGradient(pt.sx, pt.sy - blockH * 0.4, 1, pt.sx, pt.sy - blockH * 0.4, tileW * 1.15);
+          g.addColorStop(0, 'rgba(255,215,90,0.48)');
           g.addColorStop(1, 'rgba(255,215,90,0)');
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy - blockH * 0.4, tileW * 1.1, 0, Math.PI * 2);
+          ctx.arc(pt.sx, pt.sy - blockH * 0.4, tileW * 1.15, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -384,7 +627,7 @@ window.ENGINE3D = (function () {
         if (opts.layer === 0 && depth > 0) {
           ctx.fillStyle = depth >= 2 ? '#c2410c' : '#a16207';
         } else {
-          ctx.fillStyle = ((x2 + z2) % 2 === 0) ? '#1f2b1e' : '#1b261b';
+          ctx.fillStyle = ((x2 + z2) % 2 === 0) ? '#223120' : '#1d2b1c';
         }
         ctx.fillRect(px, py, cell, cell);
 
@@ -396,7 +639,7 @@ window.ENGINE3D = (function () {
       }
     }
 
-    // Bloques 2D (capa más alta visible por celda)
+    // Bloques 2D con textura superior real + flechas en escaleras
     if (opts.layer >= 1) {
       var topMap = {};
       getVisibleVoxels(H).forEach(function (v) {
@@ -405,6 +648,8 @@ window.ENGINE3D = (function () {
           topMap[k] = v;
         }
       });
+
+      var dirArrow = { N: '▲', S: '▼', E: '▶', W: '◀' };
 
       Object.keys(topMap).forEach(function (k) {
         var v = topMap[k];
@@ -415,14 +660,25 @@ window.ENGINE3D = (function () {
         var isHi = (opts.highlightBlock && v.t === opts.highlightBlock);
 
         ctx.save();
+        ctx.imageSmoothingEnabled = false;
         if (opts.highlightBlock) ctx.globalAlpha = isHi ? 1 : 0.15;
-        else if (opts.ghostPrev && !opts.onlyLayer && !isCur) ctx.globalAlpha = 0.3;
+        else if (opts.ghostPrev && !opts.onlyLayer && !isCur) ctx.globalAlpha = 0.28;
 
-        ctx.fillStyle = blk.swatch || blk.top || '#888';
-        ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
-        ctx.strokeStyle = isHi ? '#facc15' : 'rgba(0,0,0,0.45)';
+        var tex2d = getTex(blk.texTop || 'noise', blk.top || blk.swatch || '#888', blk.accent);
+        ctx.drawImage(tex2d, px + 1, py + 1, Math.max(1, cell - 2), Math.max(1, cell - 2));
+
+        // Indicador de dirección para escaleras
+        if (blk.shape === 'stairs' && v.dir && dirArrow[v.dir] && cell >= 13) {
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.font = '700 ' + Math.max(8, Math.floor(cell * 0.48)) + 'px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(dirArrow[v.dir], px + cell / 2, py + cell / 2);
+        }
+
+        ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.45)');
         ctx.lineWidth = isHi ? 2 : 0.8;
-        ctx.strokeRect(px + 1, py + 1, cell - 2, cell - 2);
+        ctx.strokeRect(px + 1, py + 1, Math.max(1, cell - 2), Math.max(1, cell - 2));
         ctx.restore();
       });
     }
