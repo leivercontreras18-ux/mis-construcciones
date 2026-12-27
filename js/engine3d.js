@@ -1,4 +1,4 @@
-/* ---------- Motor 3D Isométrico + Plano 2D (Texturas, Plomada, Regla 3D, Vallas y Picking Exacto) ---------- */
+/* ---------- Motor 3D Isométrico + Plano 2D (Texturas, Plomada, Regla Limpia, Vallas y Picking Exacto) ---------- */
 window.ENGINE3D = (function () {
   var canvas = null;
   var ctx = null;
@@ -21,8 +21,8 @@ window.ENGINE3D = (function () {
   var pinch = { on: false, dist: 0, zoom: 1.0 };
   var hoverCell = null;
   var hoverVoxel = null;
-  var selectedSpan = null; // { t, coords: Set/array, label }
-  var hitBoxes = []; // [{ x0, y0, x1, y1, v, rx, rz }]
+  var selectedSpan = null;
+  var hitBoxes = [];
   var texCache = {};
 
   function getH() { return window.HABITAT; }
@@ -486,7 +486,6 @@ window.ENGINE3D = (function () {
 
     if (shape === 'fence' || shape === 'post') {
       drawBox(sx, sy, tw * 0.34, tw * 0.34, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
-      // Conexiones con vallas/muros adyacentes
       var nN = hasFenceNeighbor(H, v, 0, -1);
       var nS = hasFenceNeighbor(H, v, 0, 1);
       var nW = hasFenceNeighbor(H, v, -1, 0);
@@ -582,6 +581,25 @@ window.ENGINE3D = (function () {
     });
   }
 
+  /* ---------- Insignia discreta del área total ---------- */
+  function drawAreaBadge(H) {
+    if (!H || !H.width || !H.depth) return;
+    var label = 'Área: ' + H.width + ' × ' + H.depth;
+    ctx.save();
+    ctx.font = '600 11px Inter, sans-serif';
+    var bw = Math.ceil(ctx.measureText(label).width) + 18;
+    ctx.fillStyle = 'rgba(17,19,26,0.86)';
+    ctx.fillRect(14, 14, bw, 24);
+    ctx.strokeStyle = 'rgba(148,155,168,0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14, 14, bw, 24);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 23, 26);
+    ctx.restore();
+  }
+
   /* ---------- Brújula ---------- */
   function drawCompass(w) {
     var cx = w - 38, cy = 38, r = 22;
@@ -615,33 +633,40 @@ window.ENGINE3D = (function () {
     ctx.restore();
   }
 
-  /* ---------- Regla 3D cada 5 bloques y marca de ENTRADA ---------- */
+  /* ---------- Regla 3D limpia (sin encimar esquinas ni flotar en el borde final) ---------- */
   function draw3DRuler(W, D, tileW, tileH, blockH, ox, oy) {
     var maxRz = (cam.rot % 2 === 0 ? D : W);
     var maxRx = (cam.rot % 2 === 0 ? W : D);
     ctx.save();
-    ctx.font = '600 9.5px Inter, sans-serif';
+    ctx.font = '600 9px Inter, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-    // Eje X (borde rz = 0)
-    for (var rx = 0; rx < maxRx; rx += 5) {
+    // Eje X (borde rz = 0): solo ticks y etiquetas intermedias (sin encimar 0 ni borde final)
+    for (var rx = 5; rx < maxRx - 1; rx += 5) {
       var origX = invRotCoord(rx, 0, W, D, cam.rot);
-      var ptX = isoProject(rx, 0, -0.55, tileW, tileH, blockH, ox, oy);
+      var pTick = isoProject(rx, 0, 0, tileW, tileH, blockH, ox, oy);
+      var pLbl = isoProject(rx, 0, -0.55, tileW, tileH, blockH, ox, oy);
+      ctx.strokeStyle = 'rgba(226,232,240,0.45)';
+      ctx.beginPath(); ctx.moveTo(pTick.sx, pTick.sy); ctx.lineTo(pLbl.sx, pLbl.sy + 4); ctx.stroke();
       ctx.fillStyle = 'rgba(226,232,240,0.72)';
-      ctx.fillText('X:' + origX.x, ptX.sx, ptX.sy);
-    }
-    // Eje Z (borde rx = 0)
-    for (var rz = 0; rz < maxRz; rz += 5) {
-      var origZ = invRotCoord(0, rz, W, D, cam.rot);
-      var ptZ = isoProject(-0.65, 0, rz, tileW, tileH, blockH, ox, oy);
-      ctx.fillStyle = 'rgba(226,232,240,0.72)';
-      ctx.fillText('Z:' + origZ.z, ptZ.sx, ptZ.sy);
+      ctx.fillText('X' + origX.x, pLbl.sx, pLbl.sy - 2);
     }
 
-    // Marca ENTRADA en el frente (Z = D - 1)
+    // Eje Z (borde rx = 0): solo ticks y etiquetas intermedias
+    for (var rz = 5; rz < maxRz - 1; rz += 5) {
+      var origZ = invRotCoord(0, rz, W, D, cam.rot);
+      var pTickZ = isoProject(0, 0, rz, tileW, tileH, blockH, ox, oy);
+      var pLblZ = isoProject(-0.55, 0, rz, tileW, tileH, blockH, ox, oy);
+      ctx.strokeStyle = 'rgba(226,232,240,0.45)';
+      ctx.beginPath(); ctx.moveTo(pTickZ.sx, pTickZ.sy); ctx.lineTo(pLblZ.sx + 4, pLblZ.sy); ctx.stroke();
+      ctx.fillStyle = 'rgba(226,232,240,0.72)';
+      ctx.fillText('Z' + origZ.z, pLblZ.sx - 4, pLblZ.sy);
+    }
+
+    // Marca ENTRADA pegada al borde frontal
     var midX = Math.floor(W / 2);
     var frontPt = rotCoord(midX, D - 1, W, D, cam.rot);
-    var ptEnt = isoProject(frontPt.rx, 0, frontPt.rz + 0.9, tileW, tileH, blockH, ox, oy);
+    var ptEnt = isoProject(frontPt.rx, 0, frontPt.rz + 0.72, tileW, tileH, blockH, ox, oy);
     ctx.fillStyle = '#a78bfa';
     ctx.font = '700 10px Inter, sans-serif';
     ctx.fillText('▼ ENTRADA', ptEnt.sx, ptEnt.sy);
@@ -703,11 +728,11 @@ window.ENGINE3D = (function () {
 
     if (opts.layer === 0) {
       drawExcavation3D(H, W, D, tileW, tileH, blockH, ox, oy);
+      draw3DRuler(W, D, tileW, tileH, blockH, ox, oy);
     } else {
       var maxRz = (cam.rot % 2 === 0 ? D : W);
       var maxRx = (cam.rot % 2 === 0 ? W : D);
 
-      // Suelo base con marcas cada 5 bloques
       for (var rz = 0; rz < maxRz; rz++) {
         for (var rx = 0; rx < maxRx; rx++) {
           var orig = invRotCoord(rx, rz, W, D, cam.rot);
@@ -739,12 +764,9 @@ window.ENGINE3D = (function () {
         }
       }
 
-      // Marco de referencia de altura Y de la capa activa
-      var layerInfo = H.layers && H.layers[opts.layer];
-      var refY = 1;
       var vis = getVisibleVoxels(H);
       var curYs = vis.filter(function (v) { return v.layer === opts.layer; }).map(function (v) { return v.y; });
-      if (curYs.length) refY = Math.min.apply(null, curYs);
+      var refY = curYs.length ? Math.min.apply(null, curYs) : 1;
 
       if (refY >= 2 && opts.showGrid) {
         var c0 = isoProject(0, refY, 0, tileW, tileH, blockH, ox, oy);
@@ -813,7 +835,6 @@ window.ENGINE3D = (function () {
         ctx.restore();
       }
 
-      // Línea de plomada vertical desde el bloque hover hasta el suelo
       if (hoverVoxel && hoverVoxel.v.y > 0) {
         var hv = hoverVoxel.v;
         var topPt = isoProject(hoverVoxel.rx, hv.y + 0.4, hoverVoxel.rz, tileW, tileH, blockH, ox, oy);
@@ -822,17 +843,14 @@ window.ENGINE3D = (function () {
         ctx.setLineDash([4, 3]);
         ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(topPt.sx, topPt.sy);
-        ctx.lineTo(botPt.sx, botPt.sy);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(topPt.sx, topPt.sy); ctx.lineTo(botPt.sx, botPt.sy); ctx.stroke();
         ctx.restore();
       }
 
       draw3DRuler(W, D, tileW, tileH, blockH, ox, oy);
     }
 
-    // Cotas seguras
+    // Cotas seguras (con desglose de zonas en Capa 0)
     var lInfo = H.layers && H.layers[opts.layer];
     if (opts.showCotas && lInfo && lInfo.calloutList) {
       ctx.font = '600 11px Inter, sans-serif';
@@ -860,7 +878,7 @@ window.ENGINE3D = (function () {
         var isLeft = (slot === 'tl' || slot === 'bl');
         var isTop = (slot === 'tl' || slot === 'tr');
 
-        var lx = isLeft ? pad : (w - boxW - (isTop ? 68 : pad));
+        var lx = isLeft ? (pad + (isTop && stackIdx === 0 ? 116 : 0)) : (w - boxW - (isTop ? 68 : pad));
         var ly = isTop ? (pad + stackIdx * 27) : (h - 46 - boxH - stackIdx * 27);
 
         lx = clamp(lx, pad, w - boxW - pad);
@@ -884,6 +902,7 @@ window.ENGINE3D = (function () {
       });
     }
 
+    drawAreaBadge(H);
     drawCompass(w);
   }
 
@@ -980,6 +999,7 @@ window.ENGINE3D = (function () {
       ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
       ctx.strokeRect(ox + hoverCell.x * cell, oy + hoverCell.z * cell, cell, cell);
     }
+    drawAreaBadge(H);
     drawCompass(w);
   }
 
@@ -1007,12 +1027,10 @@ window.ENGINE3D = (function () {
     var map = {};
     vis.forEach(function (o) { if (o.y === v.y && o.t === v.t) map[o.x + ',' + o.z] = o; });
 
-    // Buscar hilera en X
     var xMin = v.x, xMax = v.x;
     while (map[(xMin - 1) + ',' + v.z]) xMin--;
     while (map[(xMax + 1) + ',' + v.z]) xMax++;
 
-    // Buscar hilera en Z
     var zMin = v.z, zMax = v.z;
     while (map[v.x + ',' + (zMin - 1)]) zMin--;
     while (map[v.x + ',' + (zMax + 1)]) zMax++;
@@ -1072,7 +1090,9 @@ window.ENGINE3D = (function () {
     if (gx >= 0 && gx < W && gz >= 0 && gz < D) {
       hoverCell = { x: gx, z: gz };
       if (opts.layer === 0) {
-        el.textContent = 'X:' + gx + ' · Z:' + gz + ' — ' + (H.digZoneName ? H.digZoneName(gx, gz) : 'Terreno');
+        var depth = H.digDepth ? H.digDepth(gx, gz) : 0;
+        var zone = H.digZoneName ? H.digZoneName(gx, gz) : 'Terreno';
+        el.textContent = 'X:' + gx + ' · Z:' + gz + ' — ' + zone + (depth > 0 ? ' (Prof. -' + depth + ')' : ' (Nivel 0)');
       } else {
         var found = hoverVoxel ? hoverVoxel.v : null;
         if (!found) {
