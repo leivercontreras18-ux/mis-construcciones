@@ -1,5 +1,4 @@
 /* ---------- Configuración de Supabase ---------- */
-// Pega aquí tus credenciales de Supabase (Project Settings -> API)
 var SUPABASE_URL = 'https://dwspyhsnwpmuwgaxshjw.supabase.co';
 var SUPABASE_ANON_KEY = 'sb_publishable_9Sb-Yixdh3bOjwxqTONI8Q_NrY4ImW6';
 
@@ -7,8 +6,42 @@ var sb = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+/* ---------- Diccionario oficial de Minecraft (Java ES España / ES Latam / EN) ---------- */
+var MC_NAMES = {
+  cobble:           { es_es: 'Adoquín',                       es_mx: 'Piedra labrada',                en: 'Cobblestone' },
+  moss_stone:       { es_es: 'Adoquín musgoso',               es_mx: 'Piedra labrada musgosa',        en: 'Mossy Cobblestone' },
+  stone_brick:      { es_es: 'Ladrillos de piedra',           es_mx: 'Ladrillos de piedra',           en: 'Stone Bricks' },
+  stone_brick_slab: { es_es: 'Losa de ladrillos de piedra',   es_mx: 'Losa de ladrillos de piedra',   en: 'Stone Brick Slab' },
+  dark_oak_log:     { es_es: 'Tronco de roble oscuro',        es_mx: 'Tronco de roble oscuro',        en: 'Dark Oak Log' },
+  dark_oak_planks:  { es_es: 'Tablones de roble oscuro',      es_mx: 'Tablones de roble oscuro',      en: 'Dark Oak Planks' },
+  dark_oak_slab:    { es_es: 'Losa de roble oscuro',          es_mx: 'Losa de roble oscuro',          en: 'Dark Oak Slab' },
+  spruce_planks:    { es_es: 'Tablones de abeto',             es_mx: 'Tablones de abeto',             en: 'Spruce Planks' },
+  spruce_stairs:    { es_es: 'Escaleras de abeto',            es_mx: 'Escaleras de abeto',            en: 'Spruce Stairs' },
+  spruce_slab:      { es_es: 'Losa de abeto',                 es_mx: 'Losa de abeto',                 en: 'Spruce Slab' },
+  spruce_trapdoor:  { es_es: 'Trampilla de abeto',            es_mx: 'Escotilla de abeto',            en: 'Spruce Trapdoor' },
+  fence:            { es_es: 'Valla de roble oscuro',         es_mx: 'Cerca de roble oscuro',         en: 'Dark Oak Fence' },
+  gate:             { es_es: 'Puerta de valla de abeto',      es_mx: 'Puerta de cerca de abeto',      en: 'Spruce Fence Gate' },
+  water:            { es_es: 'Cubo de agua',                  es_mx: 'Cubeta de agua',                en: 'Water Bucket' },
+  coarse_dirt:      { es_es: 'Tierra estéril',                es_mx: 'Tierra infértil',               en: 'Coarse Dirt' },
+  lily:             { es_es: 'Nenúfar',                       es_mx: 'Nenúfar',                       en: 'Lily Pad' },
+  sugarcane:        { es_es: 'Caña de azúcar',                es_mx: 'Caña de azúcar',                en: 'Sugar Cane' },
+  leaves:           { es_es: 'Hojas de roble',                es_mx: 'Hojas de roble',                en: 'Oak Leaves' },
+  hay:              { es_es: 'Bala de heno',                  es_mx: 'Fardo de heno',                 en: 'Hay Bale' },
+  barrel:           { es_es: 'Barril',                        es_mx: 'Barril',                        en: 'Barrel' },
+  composter:        { es_es: 'Compostador',                   es_mx: 'Compostador',                   en: 'Composter' },
+  moss_carpet:      { es_es: 'Alfombra de musgo',             es_mx: 'Alfombra de musgo',             en: 'Moss Carpet' },
+  lantern:          { es_es: 'Farol',                         es_mx: 'Linterna',                      en: 'Lantern' }
+};
+
+function getBlockName(key) {
+  var lang = V.lang || 'es_es';
+  if (MC_NAMES[key] && MC_NAMES[key][lang]) return MC_NAMES[key][lang];
+  var H = getActiveProject();
+  return (H.blocks[key] && H.blocks[key].name) ? H.blocks[key].name : key;
+}
+
 /* ---------- Sistema Multi-Proyecto + Estado ---------- */
-var STORE_KEY = 'mc_habitat_v5';
+var STORE_KEY = 'mc_habitat_v6';
 var CUSTOM_KEY = 'mc_custom_projects_v1';
 var BASE_HABITAT = window.HABITAT;
 
@@ -98,15 +131,18 @@ function getAllProjects() {
 }
 
 function defaultProjState() {
-  return { phase: 'materials', layer: 0, mats: {}, excDone: {} };
+  return { phase: 'materials', layer: 0, mats: {}, excDone: {}, stepsDone: {} };
 }
 
 function defaultState() {
   return {
     s: 'welcome',
     activeId: BASE_HABITAT.id,
+    lang: 'es_es',
     proj: {},
     onlyLayer: false,
+    ghostPrev: true,
+    hiBlock: null,
     cutaway: false,
     showCotas: true,
     showGrid: true,
@@ -138,6 +174,13 @@ function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(V)); } catch (e) {}
 }
 
+function setLang(lang) {
+  V.lang = lang;
+  saveState();
+  toast('Idioma de bloques actualizado');
+  render();
+}
+
 function getActiveProject() {
   var list = getAllProjects();
   for (var i = 0; i < list.length; i++) {
@@ -150,7 +193,22 @@ function getActiveProject() {
 function getPState(id) {
   var pid = id || V.activeId;
   if (!V.proj[pid]) V.proj[pid] = defaultProjState();
+  if (!V.proj[pid].stepsDone) V.proj[pid].stepsDone = {};
   return V.proj[pid];
+}
+
+function getLayerYRange(H, layerNum) {
+  if (layerNum === 0) return 'Terreno (Y = 0 a -2)';
+  var minY = 999, maxY = -999, cnt = 0;
+  H.voxels.forEach(function (v) {
+    if (v.layer === layerNum) {
+      if (v.y < minY) minY = v.y;
+      if (v.y > maxY) maxY = v.y;
+      cnt++;
+    }
+  });
+  if (!cnt) return 'Sin bloques nuevos';
+  return (minY === maxY ? 'Altura Y = ' + minY : 'Altura Y = ' + minY + ' a ' + maxY) + ' · ' + cnt + ' bloques nuevos';
 }
 
 function progressPct(id) {
@@ -174,11 +232,13 @@ function toast(msg) {
 
 function selectProject(id, phaseOverride) {
   V.activeId = id;
+  V.hiBlock = null;
   go('cycle', phaseOverride || getPState(id).phase);
 }
 
 function go(screen, phaseOverride) {
   V.s = screen;
+  V.hiBlock = null;
   var ps = getPState();
   var H = getActiveProject();
   if (phaseOverride) {
@@ -214,15 +274,8 @@ function imgNext(img) {
 }
 
 /* ---------- Modal: Nuevo Proyecto (Drag & Drop + Supabase) ---------- */
-function openNewProjectModal() {
-  modalOpen = true; draftImg = ''; draftJson = null; draftJsonName = '';
-  render();
-}
-
-function closeNewProjectModal() {
-  modalOpen = false;
-  render();
-}
+function openNewProjectModal() { modalOpen = true; draftImg = ''; draftJson = null; draftJsonName = ''; render(); }
+function closeNewProjectModal() { modalOpen = false; render(); }
 
 function processCoverFile(file) {
   if (!file) return;
@@ -270,16 +323,10 @@ function processJsonFile(file) {
   reader.readAsText(file);
 }
 
-function handleCoverFile(input) {
-  if (input.files && input.files[0]) processCoverFile(input.files[0]);
-}
-
-function handleJsonFile(input) {
-  if (input.files && input.files[0]) processJsonFile(input.files[0]);
-}
-
+function handleCoverFile(input) { if (input.files && input.files[0]) processCoverFile(input.files[0]); }
+function handleJsonFile(input)  { if (input.files && input.files[0]) processJsonFile(input.files[0]); }
 function onZoneDragOver(ev, el) { ev.preventDefault(); el.classList.add('dragover'); }
-function onZoneDragLeave(el) { el.classList.remove('dragover'); }
+function onZoneDragLeave(el)    { el.classList.remove('dragover'); }
 function onZoneDrop(ev, el) {
   ev.preventDefault();
   el.classList.remove('dragover');
@@ -316,12 +363,7 @@ async function createCustomProject() {
   if (sb) {
     toast('Subiendo proyecto a Supabase...');
     try {
-      var res = await sb.from('projects').insert({
-        id: id,
-        name: name,
-        image: draftImg || '',
-        plan: raw
-      });
+      var res = await sb.from('projects').insert({ id: id, name: name, image: draftImg || '', plan: raw });
       if (res.error) throw res.error;
       modalOpen = false;
       V.activeId = id;
@@ -407,7 +449,7 @@ function modalHtml() {
   + '</div>';
 }
 
-/* ---------- Barra lateral ---------- */
+/* ---------- Barra lateral y superior ---------- */
 function bnav() {
   var s = V.s;
   var ps = getPState();
@@ -450,7 +492,7 @@ function bnav() {
     + '<div class="bn-foot">'
       + '<div class="bn-user">'
         + '<div class="bn-uleft"><div class="steve-av"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div><div class="bn-umeta"><span class="bn-uname">Steve</span><span class="bn-ustatus"><span class="bn-dot"></span>En línea</span></div></div>'
-        + '<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v2.2.0</span></div>'
+        + '<div class="bn-uright"><span class="bn-role">Constructor</span><span class="bn-ver">v2.3.0</span></div>'
       + '</div>'
     + '</div>'
   + '</nav>';
@@ -462,7 +504,11 @@ function topbar(section, current) {
     + '<div class="wc-crumb"><span class="wc-crumb-mut">' + section + '</span><span class="wc-crumb-sep">/</span><span class="wc-crumb-cur">' + current + '</span></div>'
     + '<div class="wc-actions">'
       + '<label class="wc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar planos, capas..." onkeydown="wcSearch(event,this)"></label>'
-      + '<button class="wc-icbtn" type="button" onclick="toast(\'' + syncTxt + '\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>'
+      + '<select class="wc-lang" onchange="setLang(this.value)" title="Idioma de bloques en Minecraft">'
+        + '<option value="es_es"' + (V.lang === 'es_es' ? ' selected' : '') + '>ES España</option>'
+        + '<option value="es_mx"' + (V.lang === 'es_mx' ? ' selected' : '') + '>ES Latam</option>'
+        + '<option value="en"' + (V.lang === 'en' ? ' selected' : '') + '>English</option>'
+      + '</select>'
       + '<div class="wc-sync"><span class="wc-sync-dot"></span>' + syncTxt + '</div>'
       + '<div class="steve-av wc-top-av" onclick="openCycle()"><svg viewBox="0 0 8 8"><use href="#steve-face"/></svg></div>'
     + '</div>'
@@ -485,7 +531,7 @@ function screenWelcome() {
         + '<section class="wc-card wc-hero">'
           + '<div class="wc-hero-copy">'
             + '<h1 class="wc-hero-title">Construye sin perderte</h1>'
-            + '<p class="wc-hero-desc">Sigue tus planos de Minecraft capa por capa. Primero levanta la estructura limpia y al final decora por fuera y por dentro con iluminación y mobiliario.</p>'
+            + '<p class="wc-hero-desc">Sigue tus planos de Minecraft capa por capa. Capas anteriores tenues, clic por material y checklist paso a paso para que no falles ningún bloque.</p>'
             + '<div class="wc-hero-actions">'
               + '<button class="wc-cta" type="button" onclick="go(\'home\')">Entrar a mis proyectos →</button>'
               + '<button class="wc-cta wc-cta-sec" type="button" onclick="openCycle()">' + resumeLbl + ' ⟳</button>'
@@ -510,13 +556,13 @@ function screenWelcome() {
           + '<div><h2 class="wc-env-hd">Estado del entorno</h2><div class="wc-env-list">'
             + '<div class="wc-env-item"><div class="wc-env-ic ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="9" fill="#19422e"/><polyline points="8.5 12.3 11 14.8 15.8 9.5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">' + (sb ? 'Nube · Supabase' : 'Local · PWA') + '</div><div class="wc-env-s">' + (sb ? 'Proyectos compartidos en vivo' : 'Listo para usar sin conexión') + '</div></div></div>'
             + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Progreso local</div><div class="wc-env-s">Persistencia activa</div></div><span class="wc-env-pill">' + pct + '% guardado</span></div>'
-            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Motor 3D + Multi-proyecto</div><div class="wc-env-s">Arrastra y suelta fotos y .json</div></div></div>'
+            + '<div class="wc-env-item"><div class="wc-env-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="wc-env-copy"><div class="wc-env-t">Visor 3D/2D Preciso</div><div class="wc-env-s">Capas tenues y filtro por bloque</div></div></div>'
           + '</div></div><div class="wc-env-ft">' + count + (count === 1 ? ' proyecto activo' : ' proyectos activos') + ' · ' + H.totalBlocks.toLocaleString() + ' bloques</div>'
         + '</aside>'
       + '</div>'
       + '<section class="wc-feats">'
         + '<article class="wc-card wc-feat" onclick="go(\'home\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="14" y1="12" x2="14" y2="20"/></svg></div><h3 class="wc-feat-t">1. Elegir plano</h3><p class="wc-feat-d">Explora tu biblioteca o sube construcciones nuevas.</p><span class="wc-tag">' + count + (count === 1 ? ' activo' : ' activos') + '</span></article>'
-        + '<article class="wc-card wc-feat" onclick="openCycle(\'build\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div><h3 class="wc-feat-t">2. Estructura limpia</h3><p class="wc-feat-d">Levanta cimientos, muros y techo sin estorbos.</p><span class="wc-tag">Capa por capa</span></article>'
+        + '<article class="wc-card wc-feat" onclick="openCycle(\'build\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div><h3 class="wc-feat-t">2. Estructura limpia</h3><p class="wc-feat-d">Levanta cimientos, muros y techo resaltando solo lo nuevo.</p><span class="wc-tag">Capa por capa</span></article>'
         + '<article class="wc-card wc-feat" onclick="openCycle(\'deco\')"><div class="wc-feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z"/></svg></div><h3 class="wc-feat-t">3. Decorar afuera y adentro</h3><p class="wc-feat-d">Añade vegetación, mobiliario interior con corte 3D y faroles.</p><span class="wc-tag">Fase 4A–4C</span></article>'
       + '</section>'
     + '</main>' + bnav() + modalHtml();
@@ -590,6 +636,17 @@ function stepperHtml() {
 
 function toggleMat(key) { var ps = getPState(); ps.mats[key] = !ps.mats[key]; saveState(); render(); }
 function toggleExc(id)  { var ps = getPState(); ps.excDone[id] = !ps.excDone[id]; saveState(); render(); }
+function toggleStep(layerNum, idx) {
+  var ps = getPState();
+  var k = layerNum + '_' + idx;
+  ps.stepsDone[k] = !ps.stepsDone[k];
+  saveState();
+  render();
+}
+function toggleHiBlock(key) {
+  V.hiBlock = (V.hiBlock === key) ? null : key;
+  render();
+}
 
 function screenMaterials() {
   var H = getActiveProject();
@@ -612,7 +669,7 @@ function screenMaterials() {
         var chk = ps.mats[r.key] ? 'checked' : '';
         return '<label class="mat-row"><input type="checkbox" ' + chk + ' onchange="toggleMat(\'' + r.key + '\')">'
           + '<span class="mat-swatch" style="background:' + (r.block.swatch || r.block.top) + '"></span>'
-          + '<span>' + r.block.name + '</span>'
+          + '<span>' + getBlockName(r.key) + '</span>'
           + '<span class="mat-cnt">' + H.formatStacks(r.count) + '</span></label>';
       }).join('') + '</div>';
   }).join('') + '</section>'
@@ -625,6 +682,7 @@ function setLayer(n) {
   var ps = getPState();
   n = Math.max(0, Math.min(H.maxLayer, +n));
   ps.layer = n;
+  V.hiBlock = null;
   if (n === 0) { ps.phase = 'dig'; V.cutaway = false; }
   else if (n <= H.maxBuildLayer) { ps.phase = 'build'; V.cutaway = false; }
   else { ps.phase = 'deco'; V.cutaway = (n === H.maxBuildLayer + 2); }
@@ -638,6 +696,7 @@ function setDecoStep(layerNum) {
   ps.phase = 'deco';
   ps.layer = Math.min(H.maxLayer, layerNum);
   V.cutaway = (ps.layer === H.maxBuildLayer + 2);
+  V.hiBlock = null;
   saveState();
   render();
 }
@@ -645,6 +704,7 @@ function setDecoStep(layerNum) {
 function nextCycleStep() {
   var H = getActiveProject();
   var ps = getPState();
+  V.hiBlock = null;
   if (ps.phase === 'dig') {
     ps.phase = 'build'; ps.layer = 1; V.cutaway = false;
     toast('Excavación lista · Iniciando Capa 1');
@@ -676,14 +736,6 @@ function nextCycleStep() {
 function toggleVp(opt) {
   V[opt] = !V[opt];
   saveState();
-  window.ENGINE3D.setOptions({
-    onlyLayer: V.onlyLayer,
-    cutaway: V.cutaway,
-    showCotas: V.showCotas,
-    showGrid: V.showGrid,
-    showLights: V.showLights,
-    view2d: V.view2d
-  });
   render();
 }
 
@@ -709,6 +761,7 @@ function toggleFullscreen() {
 function resetProgress() {
   V.proj[V.activeId] = defaultProjState();
   V.s = 'home';
+  V.hiBlock = null;
   saveState();
   toast('Progreso del proyecto reiniciado');
   render();
@@ -753,7 +806,7 @@ function screenCycle() {
     var excBox = '';
     if (ps.layer === 0 && H.excavationSpecs && H.excavationSpecs.length) {
       excBox = '<div class="gd-tool-pill">⛏️ Pala recomendada · ' + H.totalDig + ' bloques de Tierra (' + H.formatStacks(H.totalDig) + ')</div>'
-        + '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de Tierra antes de colocar Cubo de agua o muros.</div>'
+        + '<div class="gd-warn"><b>Excavación:</b> Retira ' + H.totalDig + ' bloques de Tierra antes de colocar agua o muros.</div>'
         + '<div class="mat-hd"><span>Medidas exactas por excavación</span></div>'
         + '<div class="exc-list">'
           + H.excavationSpecs.map(function (sp) {
@@ -767,6 +820,10 @@ function screenCycle() {
         + '</div>';
     }
 
+    var hiBanner = V.hiBlock
+      ? '<div class="hi-banner"><span>Resaltando: <b>' + getBlockName(V.hiBlock) + '</b></span><button type="button" onclick="toggleHiBlock(null)">Mostrar todo</button></div>'
+      : '';
+
     var ctaLabel = ps.layer === 0
       ? 'Excavación lista · Pasar a Capa 1 →'
       : (ps.layer < H.maxBuildLayer ? 'Capa ' + ps.layer + ' lista · Pasar a Capa ' + (ps.layer + 1) + ' →'
@@ -777,15 +834,22 @@ function screenCycle() {
       + viewerCardHtml(ps.layer)
       + '<div class="gd-card">'
         + '<h2 class="gd-title">' + info.title + '</h2>'
+        + '<div class="gd-y-pill">' + getLayerYRange(H, ps.layer) + '</div>'
         + (ps.phase === 'deco' ? decoTabsHtml(ps.layer) : '')
         + '<p class="gd-desc">' + info.desc + '</p>'
         + excBox
-        + (keys.length ? '<div class="mat-hd"><span>Bloques de este paso (nombres de Minecraft)</span><span>' + keys.length + ' tipos</span></div>'
+        + hiBanner
+        + (keys.length ? '<div class="mat-hd"><span>Bloques de esta capa (clic para iluminar)</span><span>' + keys.length + ' tipos</span></div>'
             + '<div>' + keys.map(function (k) {
               var b = H.blocks[k];
-              return '<div class="mat-row"><span class="mat-swatch" style="background:' + (b.swatch || b.top) + '"></span><span>' + b.name + '</span><span class="mat-cnt">' + H.formatStacks(counts[k]) + '</span></div>';
+              var hiCls = (V.hiBlock === k) ? ' is-hi' : '';
+              return '<div class="mat-row' + hiCls + '" onclick="toggleHiBlock(\'' + k + '\')"><span class="mat-swatch" style="background:' + (b.swatch || b.top) + '"></span><span>' + getBlockName(k) + '</span><span class="mat-cnt">' + H.formatStacks(counts[k]) + '</span></div>';
             }).join('') + '</div>' : '')
-        + '<div class="mat-hd"><span>Instrucciones</span></div><ol class="gd-steps">' + info.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>'
+        + '<div class="mat-hd"><span>Checklist de instrucciones</span></div>'
+        + '<div class="step-list">' + info.steps.map(function (s, idx) {
+            var done = !!ps.stepsDone[ps.layer + '_' + idx];
+            return '<label class="step-item' + (done ? ' done' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="toggleStep(' + ps.layer + ',' + idx + ')"><span>' + s + '</span></label>';
+          }).join('') + '</div>'
         + '<div class="gd-actions">'
           + '<button class="wc-cta" onclick="nextCycleStep()">✓ ' + ctaLabel + '</button>'
           + '<div class="gd-row">'
@@ -814,24 +878,25 @@ function viewerCardHtml(layerNum) {
     : '<div class="vp-slider-row"><span>0 Excavación</span><input type="range" min="0" max="' + H.maxLayer + '" value="' + layerNum + '" oninput="setLayer(this.value)"><span>' + H.maxLayer + ' Final</span></div>';
 
   return '<div id="vpCard" class="vp-card">'
-    + '<div class="vp-top"><span class="vp-title">' + (V.view2d ? 'Plano 2D cenital' : 'Vista 3D isométrica') + ' · ' + info.short + '</span>'
+    + '<div class="vp-top"><span class="vp-title">' + (V.view2d ? 'Plano 2D cenital (con regla X/Z)' : 'Vista 3D isométrica') + ' · ' + info.short + '</span>'
       + '<div class="vp-ctrls">'
         + '<button class="vp-btn" onclick="ENGINE3D.rotate(-1)">Girar -90°</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.rotate(1)">Girar +90°</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom-0.15)">Zoom −</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.setZoom(ENGINE3D.getState().zoom+0.15)">Zoom +</button>'
         + '<button class="vp-btn" onclick="ENGINE3D.resetView()">Centrar</button>'
+        + '<button class="vp-btn ' + (isDig ? 'dim' : (V.ghostPrev ? 'on' : '')) + '" onclick="toggleVp(\'ghostPrev\')">Capas tenues</button>'
+        + '<button class="vp-btn ' + (isDig ? 'dim' : (V.onlyLayer ? 'on' : '')) + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
         + '<button class="vp-btn ' + (V.showGrid ? 'on' : '') + '" onclick="toggleVp(\'showGrid\')">Cuadrícula</button>'
         + '<button class="vp-btn ' + (V.showCotas ? 'on' : '') + '" onclick="toggleVp(\'showCotas\')">Cotas</button>'
         + '<button class="vp-btn ' + (canCut ? (V.cutaway ? 'on' : '') : 'dim') + '" onclick="toggleVp(\'cutaway\')">Corte interior</button>'
-        + '<button class="vp-btn ' + (isDig ? 'dim' : (V.onlyLayer ? 'on' : '')) + '" onclick="toggleVp(\'onlyLayer\')">Solo capa</button>'
         + '<button class="vp-btn ' + (hasLights ? (V.showLights ? 'on' : '') : 'dim') + '" onclick="toggleVp(\'showLights\')">Luces</button>'
         + '<button class="vp-btn" onclick="toggleFullscreen()">⛶ Pantalla completa</button>'
       + '</div>'
     + '</div>'
     + '<div class="vp-wrap">'
       + '<canvas id="vpCanvas" class="vp-canvas"></canvas>'
-      + '<div id="vpCursor" class="vp-cursor">Pasa el cursor sobre el terreno para ver coordenadas (X, Z)</div>'
+      + '<div id="vpCursor" class="vp-cursor">Pasa el cursor sobre el terreno para ver coordenadas (X, Y, Z) y bloque exacto</div>'
     + '</div>'
     + bottomCtrl
     + '</div>';
@@ -850,11 +915,14 @@ function render() {
     window.ENGINE3D.bind(canvas, {
       layer: layerNum,
       onlyLayer: V.onlyLayer,
+      ghostPrev: V.ghostPrev,
+      highlightBlock: V.hiBlock,
       cutaway: V.cutaway,
       showCotas: V.showCotas,
       showGrid: V.showGrid,
       showLights: V.showLights,
-      view2d: V.view2d
+      view2d: V.view2d,
+      getBlockName: getBlockName
     });
   }
 }
