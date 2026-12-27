@@ -1,4 +1,4 @@
-/* ---------- Motor 3D Isométrico + Plano 2D con Texturas, Excavación 3D y Capas Sólidas ---------- */
+/* ---------- Motor 3D Isométrico + Plano 2D con Texturas, Escaleras Reales, Cotas Seguras y Brújula ---------- */
 window.ENGINE3D = (function () {
   var canvas = null;
   var ctx = null;
@@ -328,57 +328,57 @@ window.ENGINE3D = (function () {
     return { w: w, h: h };
   }
 
-  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur, dimmed) {
+  /* ---------- Primitiva 3D general (soporta rectángulos fraccionarios ux/uz para escaleras) ---------- */
+  function drawBox(cx, cy, uLen, vLen, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur, dimmed) {
     var topY = cy - h;
+    // uLen = vector sobre eje +rx (abajo-derecha), vLen = vector sobre eje +rz (abajo-izquierda)
+    var ux = uLen * 0.5, uy = uLen * 0.25;
+    var vx = -vLen * 0.5, vy = vLen * 0.25;
 
+    // Vértices de la cara superior: atrás(p0), derecha(p1), frente(p2), izquierda(p3)
+    var p0x = cx - (ux + vx) * 0.5, p0y = topY - (uy + vy) * 0.5;
+    var p1x = p0x + ux, p1y = p0y + uy;
+    var p2x = p1x + vx, p2y = p1y + vy;
+    var p3x = p0x + vx, p3y = p0y + vy;
+
+    // Cara superior
     if (texTop) {
-      var tTop = getTex(texTop, topCol, accent);
-      drawIsoFaceTex(tTop, cx, topY - hh, hw, hh, -hw, hh);
+      drawIsoFaceTex(getTex(texTop, topCol, accent), p0x, p0y, ux, uy, vx, vy);
     } else {
       ctx.beginPath();
-      ctx.moveTo(cx, topY - hh);
-      ctx.lineTo(cx + hw, topY);
-      ctx.lineTo(cx, topY + hh);
-      ctx.lineTo(cx - hw, topY);
+      ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.lineTo(p3x, p3y);
       ctx.closePath();
       ctx.fillStyle = topCol;
       ctx.fill();
     }
 
+    // Cara izquierda (p3 -> p2 -> abajo)
     if (texSide) {
-      var tLeft = getTex(texSide, leftCol, accent);
-      drawIsoFaceTex(tLeft, cx - hw, topY, hw, hh, 0, h);
-      var tRight = getTex(texSide, rightCol, accent);
-      drawIsoFaceTex(tRight, cx, topY + hh, hw, -hh, 0, h);
+      drawIsoFaceTex(getTex(texSide, leftCol, accent), p3x, p3y, ux, uy, 0, h);
     } else {
       ctx.beginPath();
-      ctx.moveTo(cx - hw, topY);
-      ctx.lineTo(cx, topY + hh);
-      ctx.lineTo(cx, cy + hh);
-      ctx.lineTo(cx - hw, cy);
+      ctx.moveTo(p3x, p3y); ctx.lineTo(p2x, p2y); ctx.lineTo(p2x, p2y + h); ctx.lineTo(p3x, p3y + h);
       ctx.closePath();
       ctx.fillStyle = leftCol;
       ctx.fill();
+    }
 
+    // Cara derecha (p2 -> p1 -> abajo)
+    if (texSide) {
+      drawIsoFaceTex(getTex(texSide, rightCol, accent), p2x, p2y, -vx, -vy, 0, h);
+    } else {
       ctx.beginPath();
-      ctx.moveTo(cx + hw, topY);
-      ctx.lineTo(cx, topY + hh);
-      ctx.lineTo(cx, cy + hh);
-      ctx.lineTo(cx + hw, cy);
+      ctx.moveTo(p2x, p2y); ctx.lineTo(p1x, p1y); ctx.lineTo(p1x, p1y + h); ctx.lineTo(p2x, p2y + h);
       ctx.closePath();
       ctx.fillStyle = rightCol;
       ctx.fill();
     }
 
-    // Sombra sólida para capas anteriores (evita el efecto rayos X)
+    // Sombra sólida para capas anteriores (evita rayos X)
     if (dimmed) {
       ctx.beginPath();
-      ctx.moveTo(cx, topY - hh);
-      ctx.lineTo(cx + hw, topY);
-      ctx.lineTo(cx + hw, cy);
-      ctx.lineTo(cx, cy + hh);
-      ctx.lineTo(cx - hw, cy);
-      ctx.lineTo(cx - hw, topY);
+      ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p1x, p1y + h);
+      ctx.lineTo(p2x, p2y + h); ctx.lineTo(p3x, p3y + h); ctx.lineTo(p3x, p3y);
       ctx.closePath();
       ctx.fillStyle = 'rgba(13, 16, 24, 0.54)';
       ctx.fill();
@@ -388,14 +388,14 @@ window.ENGINE3D = (function () {
     ctx.strokeStyle = isHi ? '#facc15' : (isCur ? 'rgba(10,12,18,0.62)' : 'rgba(10,12,18,0.34)');
     ctx.lineWidth = isHi ? 1.9 : (isCur ? 0.95 : 0.65);
     ctx.beginPath();
-    ctx.moveTo(cx, topY - hh);
-    ctx.lineTo(cx + hw, topY);
-    ctx.lineTo(cx + hw, cy);
-    ctx.lineTo(cx, cy + hh);
-    ctx.lineTo(cx - hw, cy);
-    ctx.lineTo(cx - hw, topY);
+    ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.lineTo(p1x, p1y + h);
+    ctx.lineTo(p2x, p2y + h); ctx.lineTo(p3x, p3y + h); ctx.lineTo(p3x, p3y);
     ctx.closePath();
     ctx.stroke();
+  }
+
+  function drawPrism(cx, cy, hw, hh, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur, dimmed) {
+    drawBox(cx, cy, hw * 2, hw * 2, h, topCol, leftCol, rightCol, isHi, texTop, texSide, accent, isCur, dimmed);
   }
 
   function drawIsoBlock(sx, sy, tw, th, bh, blk, half, dir, isHi, isCur, dimmed) {
@@ -411,65 +411,73 @@ window.ENGINE3D = (function () {
 
     if (shape === 'slab') {
       var yOff = half === 'top' ? bh * 0.5 : 0;
-      drawPrism(sx, sy - yOff, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+      drawBox(sx, sy - yOff, tw, tw, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'carpet' || shape === 'lily') {
-      drawPrism(sx, sy, hw * 0.96, hh * 0.96, bh * 0.14, topC, leftC, rightC, isHi, tTop, null, acc, isCur, dimmed);
+      drawBox(sx, sy, tw * 0.96, tw * 0.96, bh * 0.14, topC, leftC, rightC, isHi, tTop, null, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'trapdoor') {
       var ty = half === 'top' ? bh * 0.82 : 0;
-      drawPrism(sx, sy - ty, hw * 0.96, hh * 0.96, bh * 0.18, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+      drawBox(sx, sy - ty, tw * 0.96, tw * 0.96, bh * 0.18, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'water') {
       var prevA = ctx.globalAlpha;
       ctx.globalAlpha = prevA * (dimmed ? 0.92 : 0.84);
-      drawPrism(sx, sy, hw, hh, bh * 0.82, topC, leftC, rightC, isHi, 'water', 'water', acc, isCur, dimmed);
+      drawBox(sx, sy, tw, tw, bh * 0.82, topC, leftC, rightC, isHi, 'water', 'water', acc, isCur, dimmed);
       ctx.globalAlpha = prevA;
       return;
     }
 
     if (shape === 'fence' || shape === 'post') {
-      drawPrism(sx, sy, hw * 0.36, hh * 0.36, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+      drawBox(sx, sy, tw * 0.36, tw * 0.36, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'gate') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.78, hh * 0.28, bh * 0.68, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+      drawBox(sx, sy - bh * 0.16, tw * 0.78, tw * 0.3, bh * 0.68, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'lantern') {
-      drawPrism(sx, sy - bh * 0.1, hw * 0.38, hh * 0.38, bh * 0.52, '#3a414d', leftC, rightC, isHi, null, 'lantern_side', acc, isCur, dimmed);
-      drawPrism(sx, sy - bh * 0.62, hw * 0.24, hh * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi, null, null, null, isCur, dimmed);
+      drawBox(sx, sy - bh * 0.1, tw * 0.38, tw * 0.38, bh * 0.52, '#3a414d', leftC, rightC, isHi, null, 'lantern_side', acc, isCur, dimmed);
+      drawBox(sx, sy - bh * 0.62, tw * 0.24, tw * 0.24, bh * 0.14, '#3a414d', '#2b303a', '#1f232b', isHi, null, null, null, isCur, dimmed);
       return;
     }
 
     if (shape === 'cane') {
-      drawPrism(sx - hw * 0.28, sy, hw * 0.2, hh * 0.2, bh, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
-      drawPrism(sx + hw * 0.26, sy - hh * 0.12, hw * 0.2, hh * 0.2, bh * 0.94, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
+      drawBox(sx - hw * 0.28, sy, tw * 0.2, tw * 0.2, bh, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
+      drawBox(sx + hw * 0.26, sy - hh * 0.12, tw * 0.2, tw * 0.2, bh * 0.94, topC, leftC, rightC, isHi, null, 'cane', acc, isCur, dimmed);
       return;
     }
 
+    /* ---------- Escaleras continuas reales (ancho completo, sin huecos) ---------- */
     if (shape === 'stairs') {
-      drawPrism(sx, sy, hw, hh, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       var rDir = rotDir(dir, cam.rot);
-      var ox = 0, oy = 0;
-      if (rDir === 'N') { ox = hw * 0.25; oy = -hh * 0.25; }
-      else if (rDir === 'S') { ox = -hw * 0.25; oy = hh * 0.25; }
-      else if (rDir === 'E') { ox = hw * 0.25; oy = hh * 0.25; }
-      else { ox = -hw * 0.25; oy = -hh * 0.25; }
-      drawPrism(sx + ox, sy - bh * 0.5 + oy, hw * 0.52, hh * 0.52, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+      var baseY = half === 'top' ? bh * 0.5 : 0;
+      var stepY = half === 'top' ? 0 : bh * 0.5;
+
+      // Mitad base completa
+      drawBox(sx, sy - baseY, tw, tw, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+
+      // Respaldar de ancho completo según dirección (N/S/E/W)
+      var uLen = tw, vLen = tw, ox = 0, oy = 0;
+      if (rDir === 'N') { vLen = tw * 0.5; ox = hw * 0.25; oy = -hh * 0.25; }
+      else if (rDir === 'S') { vLen = tw * 0.5; ox = -hw * 0.25; oy = hh * 0.25; }
+      else if (rDir === 'E') { uLen = tw * 0.5; ox = -hw * 0.25; oy = -hh * 0.25; }
+      else { uLen = tw * 0.5; ox = hw * 0.25; oy = hh * 0.25; }
+
+      drawBox(sx + ox, sy - stepY + oy, uLen, vLen, bh * 0.5, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
       return;
     }
 
     if (shape === 'composter') {
-      drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, 'composter', acc, isCur, dimmed);
+      drawBox(sx, sy, tw, tw, bh, topC, leftC, rightC, isHi, tTop, 'composter', acc, isCur, dimmed);
       var topY = sy - bh;
       ctx.beginPath();
       ctx.moveTo(sx, topY - hh * 0.65);
@@ -483,14 +491,14 @@ window.ENGINE3D = (function () {
     }
 
     if (shape === 'chicken') {
-      drawPrism(sx, sy - bh * 0.16, hw * 0.42, hh * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
-      drawPrism(sx, sy - bh * 0.52, hw * 0.24, hh * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
-      drawPrism(sx + hw * 0.16, sy - bh * 0.56, hw * 0.12, hh * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false, null, null, null, false, dimmed);
-      drawPrism(sx + hw * 0.14, sy - bh * 0.48, hw * 0.08, hh * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false, null, null, null, false, dimmed);
+      drawBox(sx, sy - bh * 0.16, tw * 0.42, tw * 0.42, bh * 0.36, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
+      drawBox(sx, sy - bh * 0.52, tw * 0.24, tw * 0.24, bh * 0.28, '#ffffff', '#e2e8f0', '#cbd5e1', isHi, null, null, null, isCur, dimmed);
+      drawBox(sx + hw * 0.16, sy - bh * 0.56, tw * 0.12, tw * 0.1, bh * 0.1, '#f59e0b', '#d97706', '#b45309', false, null, null, null, false, dimmed);
+      drawBox(sx + hw * 0.14, sy - bh * 0.48, tw * 0.08, tw * 0.08, bh * 0.1, '#e11d48', '#be123c', '#9f1239', false, null, null, null, false, dimmed);
       return;
     }
 
-    drawPrism(sx, sy, hw, hh, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
+    drawBox(sx, sy, tw, tw, bh, topC, leftC, rightC, isHi, tTop, tSide, acc, isCur, dimmed);
   }
 
   function getVisibleVoxels(H) {
@@ -510,6 +518,53 @@ window.ENGINE3D = (function () {
     });
   }
 
+  /* ---------- Brújula de orientación (esquina superior derecha) ---------- */
+  function drawCompass(w) {
+    var cx = w - 38;
+    var cy = 38;
+    var r = 22;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(17,19,26,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148,155,168,0.4)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    var labels = opts.view2d
+      ? [
+          { t: 'N', x: cx, y: cy - r + 7, c: '#f87171' },
+          { t: 'S', x: cx, y: cy + r - 7, c: '#94a3b8' },
+          { t: 'E', x: cx + r - 7, y: cy, c: '#94a3b8' },
+          { t: 'O', x: cx - r + 7, y: cy, c: '#94a3b8' }
+        ]
+      : [
+          { t: 'N', ang: -Math.PI * 0.75 + cam.rot * Math.PI * 0.5, c: '#f87171' },
+          { t: 'E', ang: -Math.PI * 0.25 + cam.rot * Math.PI * 0.5, c: '#94a3b8' },
+          { t: 'S', ang:  Math.PI * 0.25 + cam.rot * Math.PI * 0.5, c: '#94a3b8' },
+          { t: 'O', ang:  Math.PI * 0.75 + cam.rot * Math.PI * 0.5, c: '#94a3b8' }
+        ];
+
+    ctx.font = '700 9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    labels.forEach(function (l) {
+      var lx = l.x !== undefined ? l.x : cx + Math.cos(l.ang) * (r - 8);
+      var ly = l.y !== undefined ? l.y : cy + Math.sin(l.ang) * (r - 8);
+      ctx.fillStyle = l.c;
+      ctx.fillText(l.t, lx, ly);
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#a78bfa';
+    ctx.fill();
+    ctx.restore();
+  }
+
   /* ---------- Terreno 3D excavado (Capa 0) ---------- */
   function drawExcavation3D(H, W, D, tileW, tileH, blockH, ox, oy) {
     var maxRz = (cam.rot % 2 === 0 ? D : W);
@@ -525,18 +580,14 @@ window.ENGINE3D = (function () {
         var checker = ((orig.x + orig.z) % 2 === 0);
 
         if (depth === 0) {
-          // Bloque inferior de tierra (Y = -2 a -1)
           var ptLow = isoProject(rx, -2, rz, tileW, tileH, blockH, ox, oy);
           drawPrism(ptLow.sx, ptLow.sy, hw, hh, blockH, '#6b4a2f', '#5c3e26', '#4a311d', false, 'dirt', 'dirt', null, false, false);
-          // Bloque superior de césped (Y = -1 a 0)
           var ptTop = isoProject(rx, -1, rz, tileW, tileH, blockH, ox, oy);
           drawPrism(ptTop.sx, ptTop.sy, hw, hh, blockH, checker ? '#4b7a2c' : '#447027', '#6b4a2f', '#553a24', isHover, 'grass_top', 'grass_side', '#4b7a2c', false, false);
         } else if (depth === 1) {
-          // Excavación -1 bloque (pabellón y camino): suelo hundido en tono ámbar/tierra
           var ptD1 = isoProject(rx, -2, rz, tileW, tileH, blockH, ox, oy);
           drawPrism(ptD1.sx, ptD1.sy, hw, hh, blockH, checker ? '#ca8a04' : '#b47804', '#713f12', '#572f0d', isHover, 'dirt', 'dirt', null, true, false);
         } else {
-          // Excavación -2 bloques (canal en U): fondo profundo en tono naranja
           var ptD2 = isoProject(rx, -2.2, rz, tileW, tileH, blockH, ox, oy);
           drawPrism(ptD2.sx, ptD2.sy, hw, hh, blockH * 0.2, checker ? '#ea580c' : '#d44d0a', '#9a3412', '#7c2d12', isHover, 'dirt', 'dirt', null, true, false);
         }
@@ -557,6 +608,10 @@ window.ENGINE3D = (function () {
     }
   }
 
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
   function draw3D(w, h) {
     var H = getH();
     var W = H.width, D = H.depth;
@@ -570,7 +625,6 @@ window.ENGINE3D = (function () {
     if (opts.layer === 0) {
       drawExcavation3D(H, W, D, tileW, tileH, blockH, ox, oy);
     } else {
-      // Suelo base para capas 1..N
       for (var rz = 0; rz < (cam.rot % 2 === 0 ? D : W); rz++) {
         for (var rx = 0; rx < (cam.rot % 2 === 0 ? W : D); rx++) {
           var orig = invRotCoord(rx, rz, W, D, cam.rot);
@@ -600,7 +654,6 @@ window.ENGINE3D = (function () {
         }
       }
 
-      // Bloques 3D
       var list = getVisibleVoxels(H).map(function (v) {
         var rc = rotCoord(v.x, v.z, W, D, cam.rot);
         return { v: v, rx: rc.rx, rz: rc.rz };
@@ -648,38 +701,66 @@ window.ENGINE3D = (function () {
       }
     }
 
-    // Cotas con ancho dinámico
+    // Cotas seguras (clamped dentro del canvas, nunca se cortan ni chocan con la brújula)
     var lInfo = H.layers && H.layers[opts.layer];
     if (opts.showCotas && lInfo && lInfo.calloutList) {
       ctx.font = '600 11px Inter, sans-serif';
-      lInfo.calloutList.forEach(function (c, idx) {
+      var pad = 12;
+      var slotCount = { tl: 0, tr: 0, bl: 0, br: 0 };
+
+      lInfo.calloutList.forEach(function (c) {
+        var slot = c.slot || 'tl';
+        var stackIdx = slotCount[slot] || 0;
+        slotCount[slot] = stackIdx + 1;
+
         var rc = rotCoord(c.x, c.z, W, D, cam.rot);
         var pt = isoProject(rc.rx, c.y + 1, rc.rz, tileW, tileH, blockH, ox, oy);
-        var maxBoxW = Math.max(140, w - 32);
+        var anchorX = clamp(pt.sx, pad, w - pad);
+        var anchorY = clamp(pt.sy, pad, h - pad);
+
+        var maxBoxW = Math.max(120, Math.min(260, w - 84));
         var txt = c.text;
         while (txt.length > 10 && ctx.measureText(txt).width + 16 > maxBoxW) {
           txt = txt.slice(0, -2) + '…';
         }
         var boxW = Math.ceil(ctx.measureText(txt).width) + 14;
-        var lx = (c.slot === 'tl' || c.slot === 'bl') ? 14 : Math.max(14, w - boxW - 14);
-        var ly = (c.slot === 'tl' || c.slot === 'tr') ? 22 + idx * 28 : h - 56 - idx * 28;
+        var boxH = 22;
+
+        var isLeft = (slot === 'tl' || slot === 'bl');
+        var isTop = (slot === 'tl' || slot === 'tr');
+
+        var lx = isLeft ? pad : (w - boxW - (isTop ? 68 : pad));
+        var ly = isTop ? (pad + stackIdx * 27) : (h - 46 - boxH - stackIdx * 27);
+
+        lx = clamp(lx, pad, w - boxW - pad);
+        ly = clamp(ly, pad, h - boxH - 40);
+
+        var targetX = isLeft ? lx + boxW : lx;
+        var targetY = ly + boxH / 2;
 
         ctx.strokeStyle = c.color || '#cbd5e1';
         ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(pt.sx, pt.sy);
-        ctx.lineTo(lx + boxW / 2, ly + 5);
+        ctx.moveTo(anchorX, anchorY);
+        ctx.lineTo(targetX, targetY);
         ctx.stroke();
 
+        ctx.beginPath();
+        ctx.arc(anchorX, anchorY, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = c.color || '#cbd5e1';
+        ctx.fill();
+
         ctx.fillStyle = 'rgba(17,19,26,0.92)';
-        ctx.fillRect(lx, ly - 7, boxW, 22);
-        ctx.strokeRect(lx, ly - 7, boxW, 22);
+        ctx.fillRect(lx, ly, boxW, boxH);
+        ctx.strokeRect(lx, ly, boxW, boxH);
         ctx.fillStyle = c.color || '#fff';
         ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText(txt, lx + 7, ly + 8);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, lx + 7, ly + boxH / 2);
       });
     }
+
+    drawCompass(w);
   }
 
   function draw2D(w, h) {
@@ -690,7 +771,6 @@ window.ENGINE3D = (function () {
     var ox = (w - W * cell) / 2 + cam.panX;
     var oy = (h - D * cell) / 2 + cam.panY;
 
-    // Regla numérica X (arriba) y Z (izquierda)
     ctx.fillStyle = '#949ba8';
     ctx.font = '600 10px Inter, sans-serif';
     ctx.textAlign = 'center';
@@ -702,7 +782,6 @@ window.ENGINE3D = (function () {
       ctx.fillText(String(z), ox - 14, oy + z * cell + cell / 2);
     }
 
-    // Suelo y excavación
     for (var z2 = 0; z2 < D; z2++) {
       for (var x2 = 0; x2 < W; x2++) {
         var px = ox + x2 * cell;
@@ -732,7 +811,6 @@ window.ENGINE3D = (function () {
       }
     }
 
-    // Bloques 2D con textura superior real + flechas en escaleras
     if (opts.layer >= 1) {
       var topMap = {};
       getVisibleVoxels(H).forEach(function (v) {
@@ -785,6 +863,8 @@ window.ENGINE3D = (function () {
       ctx.lineWidth = 2;
       ctx.strokeRect(ox + hoverCell.x * cell, oy + hoverCell.z * cell, cell, cell);
     }
+
+    drawCompass(w);
   }
 
   function draw() {
@@ -861,7 +941,6 @@ window.ENGINE3D = (function () {
     canvas.style.touchAction = 'none';
     Object.assign(opts, newOpts || {});
 
-    // Ratón
     canvas.onmousedown = function (e) { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; };
     window.onmouseup = function () { drag.on = false; };
     canvas.onmousemove = function (e) {
@@ -881,7 +960,6 @@ window.ENGINE3D = (function () {
       draw();
     };
 
-    // Táctil (móvil / tablet)
     canvas.ontouchstart = function (e) {
       if (e.touches.length === 1) {
         pinch.on = false;
